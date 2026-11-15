@@ -7,6 +7,8 @@ romper compatibilidad.
 
 ## [Unreleased]
 
-Todavía nada visible para quien usa.
+### Added
+
+- Leer tu export de Letterboxd en `/importar`, como zip o como la carpeta que descomprime Safari. Se lee en el navegador y no se sube.
 
 [Unreleased]: https://github.com/malenitaa/afinidad/commits/main
