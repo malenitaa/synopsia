@@ -35,6 +35,8 @@ Decide un modelo estadístico, no un LLM. Cómo se calcula y cómo se validó va
 - **El servidor de afinidad:** recibe títulos o ids para buscar metadata, nunca tus puntajes,
   y no los guarda.
 - **El link para compartir:** lleva el resultado, no tu historial.
+- **Tu código de perfil:** lleva lo que elijas, solo tu watchlist o tu historial con puntajes.
+  No pasa por el servidor. Quien lo recibe ve lo que lleva.
 
 ## Correr y probar
 

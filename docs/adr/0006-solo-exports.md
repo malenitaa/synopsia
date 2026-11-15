@@ -22,8 +22,10 @@ navegador un código de perfil y lo comparte.**
 - Se retiran los criterios del perfil público y el adaptador `letterboxd-publico` que
   nombraban los ADR 0001, 0002 y 0003. El servidor sigue haciendo falta para el catálogo
   (la clave de TMDB no va al navegador).
-- El código de perfil lleva la watchlist y el perfil resumido, nunca puntajes por película, y
-  la pantalla muestra qué lleva antes de compartirlo.
+- El código de perfil lleva lo que la persona elige: solo su watchlist, que alcanza para
+  elegir en grupo, o su historial con puntajes, que hace falta para comparar a distancia. La
+  pantalla muestra qué lleva antes de compartirlo. No pasa por el servidor: quien lo recibe lo
+  abre en su navegador.
 
 ## Alternativas consideradas
 
@@ -38,6 +40,9 @@ navegador un código de perfil y lo comparte.**
 - Más fricción: cada persona del grupo tiene que exportar. La primera pantalla explica cómo,
   en dos pasos.
 - Nadie puede comparar a otra persona sin que esa persona haya traído su export o su código.
+- Quien recibe un código con historial ve todos los puntajes de quien lo mandó. Es la misma
+  información que un perfil público de Letterboxd, pero acá la comparte la persona a quien
+  ella elige.
 - Find Similar Users arranca sin población: solo perfiles con consentimiento.
 - Queda por revisar la cláusula 6.4 (no recrear funciones de las cuentas pagas) y la 6.9 (no
   operar un negocio que compita).
