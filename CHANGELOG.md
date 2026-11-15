@@ -10,5 +10,6 @@ romper compatibilidad.
 ### Added
 
 - Leer tu export de Letterboxd en `/importar`, como zip o como la carpeta que descomprime Safari. Se lee en el navegador y no se sube.
+- Tirar el dado en `/dado`: una película al azar de tu watchlist.
 
 [Unreleased]: https://github.com/malenitaa/afinidad/commits/main

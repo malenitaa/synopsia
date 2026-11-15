@@ -2,9 +2,14 @@
   // Página mínima para traer el export. El diseño llega con la dirección visual.
   import type { ErrorDeImportacion, Historial, Resultado } from '#dominio/historial.ts';
   import { mensajeDeImportacion } from '#interfaz/mensajes-importacion.ts';
+  import { sesion } from '#interfaz/sesion.svelte.ts';
   import { importarCarpetaDeLetterboxd, importarZipDeLetterboxd } from '../../composicion.ts';
 
   let resultado = $state<Resultado<Historial, ErrorDeImportacion> | null>(null);
+
+  $effect(() => {
+    if (resultado?.ok) sesion.historial = resultado.valor;
+  });
 
   async function desdeZip(e: Event) {
     const archivo = (e.currentTarget as HTMLInputElement).files?.[0];
@@ -55,6 +60,7 @@
     <dt>En la watchlist</dt>
     <dd>{h.watchlist.length}</dd>
   </dl>
+  <a href="/dado">Tirar el dado sobre mi watchlist</a>
 {:else if resultado}
   <p role="alert">{mensajeDeImportacion(resultado.error)}</p>
 {/if}

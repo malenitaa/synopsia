@@ -27,7 +27,8 @@ e2e/             flujos de Playwright
 
 - Un puerto por necesidad del dominio, no por sistema externo: `Catalogo` resuelve una
   película a su metadata, venga de TMDB o de otra fuente.
-- `src/dominio/` no importa nada fuera de `src/dominio/`. Un test lo exige.
+- `src/dominio/` solo importa de `src/dominio/` y de `src/puertos/`, y los puertos solo del
+  dominio. Un test lo exige.
 
 ## Alternativas consideradas
 
@@ -43,5 +44,5 @@ e2e/             flujos de Playwright
 
 ## Cómo se verifica
 
-`test/arquitectura/dominio-aislado.test.ts` falla si un archivo de `src/dominio/` importa algo
-de afuera o usa `fetch`.
+`test/arquitectura/dominio-aislado.test.ts` falla si un archivo de `src/dominio/` o de
+`src/puertos/` importa algo de afuera o usa `fetch`.

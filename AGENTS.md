@@ -5,8 +5,8 @@ Este archivo es para agentes y personas que desarrollan afinidad. Para usarlo, l
 
 ## Estructura
 
-- `src/dominio/`: tipos y casos de uso: señales, perfil de gustos, compatibilidad, grupo. No
-  importa nada fuera de `src/dominio/` ni usa `fetch`; `test/arquitectura/` lo exige.
+- `src/dominio/`: tipos y casos de uso: señales, perfil de gustos, compatibilidad, grupo. Solo
+  importa de `src/dominio/` y `src/puertos/`, y no usa `fetch`; `test/arquitectura/` lo exige.
 - `src/puertos/`: interfaces que pide el dominio (historial, catálogo, población, cartelera,
   azar con semilla).
 - `src/adaptadores/`: una carpeta por fuente externa (exports, TMDB, Wikidata, población,
