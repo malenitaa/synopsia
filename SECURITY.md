@@ -36,8 +36,8 @@ Cuenta como vulnerabilidad:
 - **Datos de una persona que quedan guardados** en el servidor, en logs o en caché.
 - **Un link compartido que deja reconstruir el historial.**
 - **Acceso a perfiles guardados de otra persona** (etapa 3).
-- **Inyección desde un archivo o una página leída** (CSV, perfil público, respuesta de TMDB)
+- **Inyección desde un archivo o una página leída** (CSV de un export, código de perfil, respuesta de TMDB)
   que ejecuta código en la página.
 
-Queda fuera, porque se ve por diseño: lo que muestra un perfil público de Letterboxd y el
-resultado que alguien elige compartir.
+Queda fuera, porque se ve por diseño: el resultado que alguien elige compartir y lo que
+lleva un código de perfil, que la pantalla muestra antes de compartirlo.

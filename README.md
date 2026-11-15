@@ -1,7 +1,7 @@
 # afinidad
 
-**Compará tu gusto de cine con el de otra persona a partir de Letterboxd o IMDb, y elijan qué
-ver juntas en la cartelera de Buenos Aires.**
+**Herramientas de cine a partir de tu export de Letterboxd o IMDb: qué ver de tu watchlist,
+qué tan compatible sos con otra persona y qué ver en grupo en la cartelera de Buenos Aires.**
 
 > Estado: **esqueleto**. Todavía no compara nada: hay estructura, criterios y tests
 > pendientes. El roadmap está en [Issues](https://github.com/malenitaa/afinidad/issues).
@@ -9,13 +9,22 @@ ver juntas en la cartelera de Buenos Aires.**
 
 ## Qué va a hacer
 
-- **Comparar dos personas:** soltás tu export de Letterboxd o IMDb y el de otra persona, y ves
-  qué tan compatibles son, con un intervalo que se ensancha cuando hay pocos datos.
+Las herramientas que daba Toolboxd, que cierra el 20 de noviembre de 2026, más las propias.
+Todo sale del export que cada persona trae: afinidad no lee tu cuenta de Letterboxd.
+
+- **Tirar el dado:** una película al azar de tu watchlist.
+- **Elegir en grupo:** cada persona arma su código de perfil y salen las películas que más
+  gente del grupo tiene en la watchlist.
+- **Comparar dos personas:** qué tan compatibles son, con un intervalo que se ensancha cuando
+  hay pocos datos y leyendo cada puntaje en la escala de quien lo puso.
 - **Mostrar lo que tienen en común:** directores, actores, décadas, países y compositores, de
   lo más raro a lo más común, la película que una vio y a la otra le va a encantar, y dónde
   chocan.
-- **Elegir en grupo:** de 3 a 6 personas, la película de la cartelera donde es más probable
-  que nadie salga arrepentido.
+- **Recomendaciones, películas parecidas y un mapa** de diez mil películas con tu historial
+  encima.
+- **La cartelera de Buenos Aires:** de 3 a 6 personas, la película donde es más probable que
+  nadie salga arrepentido.
+- **Gente con tu gusto,** solo entre quienes eligieron aparecer.
 
 Decide un modelo estadístico, no un LLM. Cómo se calcula y cómo se validó va a estar en
 [docs/metodologia.md](docs/metodologia.md).
