@@ -3,7 +3,7 @@
 set -euo pipefail
 PERMITIDO=(
   README.md LICENSE CONTRIBUTING.md SECURITY.md CHANGELOG.md AGENTS.md CLAUDE.md
-  .gitignore .npmrc .nvmrc .env.example
+  .gitignore .gitattributes .npmrc .nvmrc .env.example
   package.json package-lock.json biome.json tsconfig.json vite.config.ts playwright.config.ts
   Dockerfile compose.yml .dockerignore
   '.github/*' 'scripts/*.sh'

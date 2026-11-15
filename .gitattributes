@@ -1,0 +1,2 @@
+# Los fixtures replican exports reales byte a byte: fin de línea CRLF incluido.
+*.csv -text
