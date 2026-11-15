@@ -7,6 +7,9 @@ export interface Pelicula {
   anio: number | null;
 }
 
+/** Hasta cruzar con el catálogo, dos películas son la misma si coinciden título y año. */
+export const clavePelicula = (p: Pelicula) => `${p.titulo}|${p.anio ?? ''}`;
+
 /** Escala de puntajes de la fuente: cada persona se lee después contra su propio uso de ella. */
 export interface Escala {
   min: number;

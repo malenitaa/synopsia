@@ -1,11 +1,12 @@
 // Lee el export de Letterboxd en el navegador. El archivo nunca sale del dispositivo.
 import { unzipSync } from 'fflate';
-import type {
-  ErrorDeImportacion,
-  Historial,
-  Pelicula,
-  Resultado,
-  Vista,
+import {
+  clavePelicula,
+  type ErrorDeImportacion,
+  type Historial,
+  type Pelicula,
+  type Resultado,
+  type Vista,
 } from '#dominio/historial.ts';
 import { tablaConColumnas } from '../csv.ts';
 
@@ -84,7 +85,7 @@ function leer(archivos: ArchivosDeExport): Historial {
     if (existente) return existente;
     const nueva: Vista = { ...pelicula(archivo, f, i), puntaje: null, like: false, revistas: 0 };
     vistas.set(id, nueva);
-    porTituloYAnio.set(clave(nueva), nueva);
+    porTituloYAnio.set(clavePelicula(nueva), nueva);
     return nueva;
   };
 
@@ -99,12 +100,12 @@ function leer(archivos: ArchivosDeExport): Historial {
     puntaje('diary.csv', f.Rating ?? '', i, true);
     if (f.Rewatch !== 'Yes') continue;
     const p = pelicula('diary.csv', f, i);
-    const v = porTituloYAnio.get(clave(p));
+    const v = porTituloYAnio.get(clavePelicula(p));
     if (v) v.revistas++;
     else {
       const nueva: Vista = { ...p, puntaje: null, like: false, revistas: 1 };
-      vistas.set(`diario:${clave(p)}`, nueva);
-      porTituloYAnio.set(clave(p), nueva);
+      vistas.set(`diario:${clavePelicula(p)}`, nueva);
+      porTituloYAnio.set(clavePelicula(p), nueva);
     }
   }
 
@@ -115,8 +116,6 @@ function leer(archivos: ArchivosDeExport): Historial {
     watchlist: tabla('watchlist.csv').map((f, i) => pelicula('watchlist.csv', f, i)),
   };
 }
-
-const clave = (p: Pelicula) => `${p.titulo}|${p.anio ?? ''}`;
 
 // Las filas se cuentan como en una planilla: la 1 es el encabezado.
 function pelicula(archivo: Archivo, f: Fila, i: number): Pelicula {

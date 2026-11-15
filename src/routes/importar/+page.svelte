@@ -2,30 +2,14 @@
   // Página mínima para traer el export. El diseño llega con la dirección visual.
   import type { ErrorDeImportacion, Historial, Resultado } from '#dominio/historial.ts';
   import { mensajeDeImportacion } from '#interfaz/mensajes-importacion.ts';
+  import SelectorDeExport from '#interfaz/SelectorDeExport.svelte';
   import { sesion } from '#interfaz/sesion.svelte.ts';
-  import { importarCarpetaDeLetterboxd, importarZipDeLetterboxd } from '../../composicion.ts';
 
   let resultado = $state<Resultado<Historial, ErrorDeImportacion> | null>(null);
 
-  $effect(() => {
-    if (resultado?.ok) sesion.historial = resultado.valor;
-  });
-
-  async function desdeZip(e: Event) {
-    const archivo = (e.currentTarget as HTMLInputElement).files?.[0];
-    if (!archivo) return;
-    resultado = importarZipDeLetterboxd(new Uint8Array(await archivo.arrayBuffer()));
-  }
-
-  // Safari en Mac descomprime el zip solo: también se acepta la carpeta.
-  async function desdeCarpeta(e: Event) {
-    const lista = (e.currentTarget as HTMLInputElement).files;
-    if (!lista) return;
-    const archivos = new Map<string, Uint8Array>();
-    for (const f of lista) {
-      archivos.set(f.webkitRelativePath || f.name, new Uint8Array(await f.arrayBuffer()));
-    }
-    resultado = importarCarpetaDeLetterboxd(archivos);
+  function alLeer(r: Resultado<Historial, ErrorDeImportacion>) {
+    resultado = r;
+    if (r.ok) sesion.historial = r.valor;
   }
 </script>
 
@@ -36,15 +20,7 @@
 <h1>Traé tu export de Letterboxd</h1>
 <p>Se lee en tu teléfono o tu compu. No se sube a ningún lado.</p>
 
-<label>
-  El zip que bajaste
-  <input type="file" accept=".zip,application/zip" onchange={desdeZip} />
-</label>
-
-<label>
-  O la carpeta, si tu navegador lo descomprimió
-  <input type="file" webkitdirectory multiple onchange={desdeCarpeta} />
-</label>
+<SelectorDeExport {alLeer} />
 
 {#if resultado?.ok}
   {@const h = resultado.valor}
@@ -60,7 +36,10 @@
     <dt>En la watchlist</dt>
     <dd>{h.watchlist.length}</dd>
   </dl>
-  <a href="/dado">Tirar el dado sobre mi watchlist</a>
+  <nav>
+    <a href="/dado">Tirar el dado sobre mi watchlist</a>
+    <a href="/comparar">Comparar con otra persona</a>
+  </nav>
 {:else if resultado}
   <p role="alert">{mensajeDeImportacion(resultado.error)}</p>
 {/if}

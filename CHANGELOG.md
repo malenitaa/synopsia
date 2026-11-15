@@ -11,5 +11,6 @@ romper compatibilidad.
 
 - Leer tu export de Letterboxd en `/importar`, como zip o como la carpeta que descomprime Safari. Se lee en el navegador y no se sube.
 - Tirar el dado en `/dado`: una película al azar de tu watchlist.
+- Comparar dos exports en `/comparar`: qué vio cada una, quién puntúa más alto, en qué coinciden, dónde chocan y las favoritas de una que la otra no vio. Coincidencias y choques leen cada puntaje contra la media de quien lo puso.
 
 [Unreleased]: https://github.com/malenitaa/afinidad/commits/main

@@ -6,6 +6,12 @@ import {
   archivosDesdeZip,
   leerExportLetterboxd,
 } from '#adaptadores/letterboxd-export/leer-export.ts';
+import {
+  contar,
+  dondeChocan,
+  enQueCoinciden,
+  favoritasQueLaOtraNoVio,
+} from '#dominio/comparacion.ts';
 import { type ErrorDelDado, tirarDado } from '#dominio/dado.ts';
 import type { ErrorDeImportacion, Historial, Pelicula, Resultado } from '#dominio/historial.ts';
 import type { Azar } from '#puertos/azar.ts';
@@ -26,4 +32,16 @@ let azar: Azar | undefined;
 export function tirarElDado(watchlist: readonly Pelicula[]): Resultado<Pelicula, ErrorDelDado> {
   azar ??= azarConSemilla(semillaDelSistema());
   return tirarDado(watchlist, azar);
+}
+
+const CUANTAS_POR_LISTA = 10;
+
+export function compararHistoriales(a: Historial, b: Historial) {
+  return {
+    conteos: contar(a, b),
+    coinciden: enQueCoinciden(a, b, CUANTAS_POR_LISTA),
+    chocan: dondeChocan(a, b, CUANTAS_POR_LISTA),
+    favoritasDeA: favoritasQueLaOtraNoVio(a, b, CUANTAS_POR_LISTA),
+    favoritasDeB: favoritasQueLaOtraNoVio(b, a, CUANTAS_POR_LISTA),
+  };
 }
