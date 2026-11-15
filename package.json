@@ -1,0 +1,40 @@
+{
+  "name": "afinidad",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Compatibilidad de gusto de cine entre personas a partir de Letterboxd o IMDb.",
+  "license": "MIT",
+  "type": "module",
+  "imports": {
+    "#dominio/*": "./src/dominio/*",
+    "#puertos/*": "./src/puertos/*",
+    "#adaptadores/*": "./src/adaptadores/*",
+    "#interfaz/*": "./src/interfaz/*"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "lint": "biome ci . && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && bash scripts/arbol-publico.sh",
+    "format": "biome check --write ."
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.6",
+    "@playwright/test": "1.65.0",
+    "@sveltejs/adapter-node": "6.0.1",
+    "@sveltejs/kit": "3.1.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@types/node": "24.19.2",
+    "svelte": "5.57.3",
+    "svelte-check": "4.7.8",
+    "typescript": "6.0.3",
+    "vite": "8.3.6",
+    "vitest": "5.1.0"
+  }
+}

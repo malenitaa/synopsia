@@ -1,0 +1,24 @@
+# Dependencias y builds
+node_modules/
+build/
+.svelte-kit/
+coverage/
+
+# Playwright
+test-results/
+playwright-report/
+
+# Secretos y archivos locales
+.env
+.env.*
+!.env.example
+*.local.*
+
+# Datos de terceros: no se versionan (MovieLens, cachés de TMDB, exports de prueba reales)
+datos/
+
+# Docs internas: spec, handoff, planes, notas de sesiones
+docs/interno/
+
+# Sistema
+.DS_Store

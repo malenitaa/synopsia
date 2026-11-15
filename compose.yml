@@ -1,0 +1,7 @@
+# Servicios en el VPS. Caddy, HTTPS y la base de la etapa 3 los suma el agente devops.
+services:
+  web:
+    build: .
+    env_file: .env
+    restart: unless-stopped
+    read_only: true
