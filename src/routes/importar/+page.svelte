@@ -39,6 +39,7 @@
   <nav>
     <a href="/dado">Tirar el dado sobre mi watchlist</a>
     <a href="/comparar">Comparar con otra persona</a>
+    <a href="/codigo">Armar mi código de perfil</a>
   </nav>
 {:else if resultado}
   <p role="alert">{mensajeDeImportacion(resultado.error)}</p>

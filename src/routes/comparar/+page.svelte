@@ -1,26 +1,40 @@
 <script lang="ts">
   // Página mínima de la comparación sin modelo. El diseño llega con la dirección visual.
   import type { ErrorDeImportacion, Historial, Pelicula, Resultado } from '#dominio/historial.ts';
+  import type { ErrorDeCodigo, PerfilCompartido } from '#dominio/perfil-compartido.ts';
+  import { mensajeDeCodigo } from '#interfaz/mensajes-codigo.ts';
   import { mensajeDeImportacion } from '#interfaz/mensajes-importacion.ts';
+  import SelectorDeCodigo from '#interfaz/SelectorDeCodigo.svelte';
   import SelectorDeExport from '#interfaz/SelectorDeExport.svelte';
   import { sesion } from '#interfaz/sesion.svelte.ts';
   import { compararHistoriales } from '../../composicion.ts';
 
   let otra = $state<Historial | null>(null);
-  let error = $state<ErrorDeImportacion | null>(null);
+  let aviso = $state<string | null>(null);
 
   const comparacion = $derived(
     sesion.historial && otra ? compararHistoriales(sesion.historial, otra) : null,
   );
 
   function alLeerElMio(r: Resultado<Historial, ErrorDeImportacion>) {
-    error = r.ok ? null : r.error;
+    aviso = r.ok ? null : mensajeDeImportacion(r.error);
     if (r.ok) sesion.historial = r.valor;
   }
 
   function alLeerElOtro(r: Resultado<Historial, ErrorDeImportacion>) {
-    error = r.ok ? null : r.error;
+    aviso = r.ok ? null : mensajeDeImportacion(r.error);
     if (r.ok) otra = r.valor;
+  }
+
+  function alAbrirSuCodigo(r: Resultado<PerfilCompartido, ErrorDeCodigo>) {
+    if (!r.ok) aviso = mensajeDeCodigo(r.error);
+    else if (r.valor.nivel === 'watchlist') {
+      aviso =
+        'Ese código lleva solo la watchlist. Para comparar hace falta uno con historial: pedile que lo arme eligiendo "Mi historial con puntajes".';
+    } else {
+      aviso = null;
+      otra = r.valor.historial;
+    }
   }
 
   const nombre = (p: Pelicula) => (p.anio === null ? p.titulo : `${p.titulo} (${p.anio})`);
@@ -31,7 +45,10 @@
 </svelte:head>
 
 <h1>Comparar con otra persona</h1>
-<p>Hacen falta los dos exports. Se leen acá y no se suben a ningún lado.</p>
+<p>
+  Hace falta tu export y el de la otra persona, o el código de perfil que te mande. Se leen acá
+  y no se suben a ningún lado.
+</p>
 
 <section>
   <h2>Vos</h2>
@@ -45,14 +62,16 @@
 <section>
   <h2>La otra persona</h2>
   {#if otra}
-    <p data-testid="otro-listo">Su export ya está: {otra.vistas.length} vistas.</p>
+    <p data-testid="otro-listo">Su historial ya está: {otra.vistas.length} vistas.</p>
   {:else}
+    <SelectorDeCodigo alAbrir={alAbrirSuCodigo} />
+    <p>O su export, si lo tenés en este dispositivo:</p>
     <SelectorDeExport alLeer={alLeerElOtro} />
   {/if}
 </section>
 
-{#if error}
-  <p role="alert">{mensajeDeImportacion(error)}</p>
+{#if aviso}
+  <p role="alert">{aviso}</p>
 {/if}
 
 {#if comparacion}
