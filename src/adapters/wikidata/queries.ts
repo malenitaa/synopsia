@@ -1,0 +1,77 @@
+// The SPARQL queries that build the catalog from the Wikidata query service.
+import type { Attribute } from '#domain/catalog.ts';
+
+/** A slice of films small enough for one query: a class, a range of sitelinks, maybe a year. */
+export interface FilmSet {
+  class: string;
+  minSitelinks: number;
+  maxSitelinks: number;
+  /** Only films released that year. */
+  year?: number;
+}
+
+export const PROPERTY: Record<Attribute, string> = {
+  directors: 'P57',
+  cast: 'P161',
+  countries: 'P495',
+  composers: 'P86',
+  genres: 'P136',
+};
+
+const FILM = 'Q11424';
+// Wikidata types some films only as one of these, so they are asked for apart.
+const OTHER_CLASSES = ['Q202866', 'Q506240', 'Q24862', 'Q226730'];
+// Sitelinks stand in for popularity. The ranges keep each query under the service's time limit.
+const RANGES: [number, number][] = [
+  [40, 9999],
+  [25, 39],
+  [18, 24],
+  [14, 17],
+  [12, 13],
+  [10, 11],
+  [8, 9],
+  [7, 7],
+  [6, 6],
+  [5, 5],
+];
+const RECENT_YEARS = 5;
+
+/** Films with 5 or more sitelinks, plus recent ones that have not gathered articles yet. */
+export function filmSets(currentYear: number): FilmSet[] {
+  const sets: FilmSet[] = RANGES.map(([minSitelinks, maxSitelinks]) => ({
+    class: FILM,
+    minSitelinks,
+    maxSitelinks,
+  }));
+  for (const cls of OTHER_CLASSES) sets.push({ class: cls, minSitelinks: 5, maxSitelinks: 9999 });
+  for (let year = currentYear - RECENT_YEARS + 1; year <= currentYear; year++) {
+    sets.push({ class: FILM, minSitelinks: 2, maxSitelinks: 4, year });
+  }
+  return sets;
+}
+
+export function selector(set: FilmSet): string {
+  const range = `?f wdt:P31 wd:${set.class} ; wikibase:sitelinks ?s . FILTER(?s >= ${set.minSitelinks} && ?s <= ${set.maxSitelinks})`;
+  return set.year === undefined
+    ? range
+    : `${range} ?f wdt:P577 ?released . FILTER(YEAR(?released) = ${set.year})`;
+}
+
+/**
+ * One row per film. Since 2024 Wikidata stores many titles as a "mul" (multilingual) label
+ * instead of an "en" one, so both are asked for: with "en" alone a third of the most linked
+ * films would come back without a title.
+ */
+export function filmsQuery(set: FilmSet): string {
+  return `SELECT ?f (SAMPLE(?en) AS ?label) (SAMPLE(?mul) AS ?any) (MIN(YEAR(?d)) AS ?year) (SAMPLE(?i) AS ?imdb) (SAMPLE(?m) AS ?tmdb) WHERE { ${selector(set)} OPTIONAL { ?f rdfs:label ?en FILTER(LANG(?en) = 'en') } OPTIONAL { ?f rdfs:label ?mul FILTER(LANG(?mul) = 'mul') } OPTIONAL { ?f wdt:P577 ?d } OPTIONAL { ?f wdt:P345 ?i } OPTIONAL { ?f wdt:P4947 ?m } } GROUP BY ?f`;
+}
+
+/** Every title of each film. A film can have several, in several languages. */
+export function titlesQuery(set: FilmSet): string {
+  return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} ?f wdt:P1476 ?v }`;
+}
+
+/** One row per film and value. Values that are not an item, such as "unknown", are left out. */
+export function attributeQuery(set: FilmSet, attribute: Attribute): string {
+  return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} ?f wdt:${PROPERTY[attribute]} ?v . FILTER(isIRI(?v)) }`;
+}

@@ -19,6 +19,8 @@ This file is for agents and people who develop afinidad. To use afinidad, read t
 - `test/criteria/`: one file per acceptance criterion, `ac-NN-…`.
 - `test/fakes/`: fake ports to test the domain without network.
 - `e2e/`: Playwright flows in a phone viewport.
+- `scripts/`: what runs outside the app. `build-catalog.ts` builds the film catalog from
+  Wikidata into `data/catalog/`, which git ignores.
 - `docs/`: methodology and decisions (`docs/adr/`).
 
 ## Build and test
@@ -28,6 +30,7 @@ npm test            # Vitest: unit and integration
 npm run lint        # Biome + svelte-check + public tree
 npm run test:e2e    # Playwright
 npm run build       # production build in build/
+npm run catalog     # builds data/catalog/ from Wikidata: about 130 queries, several minutes
 ```
 
 ## Conventions

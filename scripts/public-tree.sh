@@ -6,7 +6,7 @@ ALLOWED=(
   .gitignore .gitattributes .npmrc .nvmrc .env.example
   package.json package-lock.json biome.json tsconfig.json vite.config.ts playwright.config.ts
   Dockerfile compose.yml .dockerignore
-  '.github/*' 'scripts/*.sh'
+  '.github/*' 'scripts/*.sh' 'scripts/*.ts'
   'src/*' 'static/*' 'test/*' 'e2e/*'
   'docs/*.md' 'docs/adr/*.md'
 )

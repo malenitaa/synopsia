@@ -1,0 +1,182 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { buildCatalog, type SetAnswers } from '#adapters/wikidata/catalog.ts';
+import {
+  attributeQuery,
+  type FilmSet,
+  filmSets,
+  filmsQuery,
+  titlesQuery,
+} from '#adapters/wikidata/queries.ts';
+import { ATTRIBUTES } from '#domain/catalog.ts';
+
+// Answers recorded from the Wikidata query service for four films, with the production queries.
+// Three of them only have a multilingual label; one has an English label.
+const recorded = (name: string) => readFileSync(`test/fixtures/wikidata/${name}.csv`, 'utf8');
+const RECORDED: SetAnswers = {
+  films: recorded('films'),
+  titles: recorded('titles'),
+  attributes: {
+    directors: recorded('directors'),
+    cast: recorded('cast'),
+    countries: recorded('countries'),
+    composers: recorded('composers'),
+    genres: recorded('genres'),
+  },
+};
+
+const NO_PAIRS = 'f,v\r\n';
+const answers = (films: string): SetAnswers => ({
+  films,
+  titles: NO_PAIRS,
+  attributes: {
+    directors: NO_PAIRS,
+    cast: NO_PAIRS,
+    countries: NO_PAIRS,
+    composers: NO_PAIRS,
+    genres: NO_PAIRS,
+  },
+});
+const HEADER = 'f,label,any,year,imdb,tmdb\r\n';
+const ENTITY = 'http://www.wikidata.org/entity/';
+
+describe('Wikidata catalog', () => {
+  it('keeps the films that only have a multilingual label', () => {
+    const { films, summary } = buildCatalog([RECORDED]);
+    expect(films.map((f) => f.title).sort()).toEqual([
+      'Forrest Gump',
+      'Star Wars: Episode III – Revenge of the Sith',
+      'The Godfather',
+      'Titanic',
+    ]);
+    expect(summary.titledByMulOnly).toBe(3);
+    expect(summary.withoutTitle).toBe(0);
+  });
+
+  it('reads the year, the ids and the attributes of a film', () => {
+    const titanic = buildCatalog([RECORDED]).films.find((f) => f.id === 'Q44578');
+    expect(titanic).toMatchObject({
+      title: 'Titanic',
+      year: 1997,
+      imdbId: 'tt0120338',
+      tmdbId: '597',
+      directors: ['Q42574'],
+      composers: ['Q106221'],
+    });
+    expect(titanic?.countries).toContain('Q30');
+    expect(titanic?.cast.length).toBeGreaterThan(10);
+    expect(titanic?.genres.length).toBeGreaterThan(0);
+  });
+
+  it('keeps the other titles of a film and leaves out its own', () => {
+    const starWars = buildCatalog([RECORDED]).films.find((f) => f.id === 'Q42051');
+    expect(starWars?.otherTitles).toContain('Star Wars Episode III');
+    expect(starWars?.otherTitles).not.toContain(starWars?.title);
+    const titanic = buildCatalog([RECORDED]).films.find((f) => f.id === 'Q44578');
+    expect(titanic?.otherTitles).toEqual([]);
+  });
+
+  it('counts how many films have each thing', () => {
+    expect(buildCatalog([RECORDED]).summary).toEqual({
+      films: 4,
+      withYear: 4,
+      withImdbId: 4,
+      withTmdbId: 4,
+      titledByMulOnly: 3,
+      withoutTitle: 0,
+      withAttribute: { directors: 4, cast: 4, countries: 4, composers: 4, genres: 4 },
+    });
+  });
+
+  it('keeps once a film that shows up in two sets', () => {
+    expect(buildCatalog([RECORDED, RECORDED])).toEqual(buildCatalog([RECORDED]));
+  });
+
+  it('writes films and lists in a stable order', () => {
+    const { films } = buildCatalog([RECORDED]);
+    expect(films.map((f) => f.id)).toEqual(['Q42051', 'Q44578', 'Q47703', 'Q134773']);
+    for (const film of films) {
+      for (const attribute of ATTRIBUTES) {
+        expect(film[attribute]).toEqual([...film[attribute]].sort());
+      }
+    }
+  });
+
+  it('leaves out and counts a film with no title, and accepts one with no year or ids', () => {
+    const { films, summary } = buildCatalog([
+      answers(`${HEADER}${ENTITY}Q1,,,2001,tt1,1\r\n${ENTITY}Q2,Only a title,,,,\r\n`),
+    ]);
+    expect(summary.withoutTitle).toBe(1);
+    expect(films).toEqual([
+      {
+        id: 'Q2',
+        title: 'Only a title',
+        otherTitles: [],
+        year: null,
+        imdbId: null,
+        tmdbId: null,
+        directors: [],
+        cast: [],
+        countries: [],
+        composers: [],
+        genres: [],
+      },
+    ]);
+  });
+
+  it('reads a title with commas and quotes', () => {
+    const { films } = buildCatalog([
+      answers(`${HEADER}${ENTITY}Q3,"Me, ""Myself"" and I",,1999,,\r\n`),
+    ]);
+    expect(films[0]?.title).toBe('Me, "Myself" and I');
+  });
+
+  it('stops with a clear error when the service answers something else', () => {
+    expect(() => buildCatalog([answers('<html>Too many requests</html>')])).toThrow(
+      'films: missing columns f, label, any, year, imdb, tmdb',
+    );
+  });
+});
+
+describe('Wikidata queries', () => {
+  const set: FilmSet = { class: 'Q11424', minSitelinks: 10, maxSitelinks: 11 };
+
+  it('ask for English and multilingual labels', () => {
+    expect(filmsQuery(set)).toContain("LANG(?en) = 'en'");
+    expect(filmsQuery(set)).toContain("LANG(?mul) = 'mul'");
+  });
+
+  it('ask for each attribute by its property and skip values that are not items', () => {
+    expect(attributeQuery(set, 'directors')).toContain('wdt:P57 ?v');
+    expect(attributeQuery(set, 'cast')).toContain('wdt:P161 ?v');
+    expect(attributeQuery(set, 'countries')).toContain('wdt:P495 ?v');
+    expect(attributeQuery(set, 'composers')).toContain('wdt:P86 ?v');
+    expect(attributeQuery(set, 'genres')).toContain('wdt:P136 ?v');
+    expect(attributeQuery(set, 'cast')).toContain('isIRI(?v)');
+    expect(titlesQuery(set)).toContain('wdt:P1476 ?v');
+  });
+
+  it('cover every film with 5 or more sitelinks, with no gap and no overlap', () => {
+    const ranges = filmSets(2026)
+      .filter((s) => s.class === 'Q11424' && s.year === undefined)
+      .map((s) => [s.minSitelinks, s.maxSitelinks] as const)
+      .sort((a, b) => a[0] - b[0]);
+    expect(ranges[0]?.[0]).toBe(5);
+    for (let i = 1; i < ranges.length; i++) {
+      expect(ranges[i]?.[0]).toBe((ranges[i - 1]?.[1] ?? 0) + 1);
+    }
+    expect(ranges.at(-1)?.[1]).toBeGreaterThanOrEqual(9999);
+  });
+
+  it('add the films of the last 5 years with 2 to 4 sitelinks', () => {
+    const recent = filmSets(2026).filter((s) => s.year !== undefined);
+    expect(recent.map((s) => s.year)).toEqual([2022, 2023, 2024, 2025, 2026]);
+    for (const s of recent) expect([s.minSitelinks, s.maxSitelinks]).toEqual([2, 4]);
+    expect(filmsQuery(recent[0] as FilmSet)).toContain('YEAR(?released) = 2022');
+  });
+
+  it('add animated, television, short and silent films', () => {
+    const classes = new Set(filmSets(2026).map((s) => s.class));
+    expect([...classes].sort()).toEqual(['Q11424', 'Q202866', 'Q226730', 'Q24862', 'Q506240']);
+  });
+});
