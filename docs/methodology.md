@@ -3,10 +3,11 @@
 How afinidad computes compatibility, with which data, and how it was checked. To use the web,
 see the [README](../README.md).
 
-> Status: the model is specified and prototyped. It is not in the app yet. The numbers below
-> come from a prototype run on 2026-11-16 on the small MovieLens dataset, not from the final
-> validation. The model is not published in the app until that validation is written here and
-> shows that it beats the baselines.
+> Status: the model is specified and prototyped. It is not in the app yet. The reference
+> population is built from MovieLens 32M. The other numbers below come from a prototype run on
+> 2026-11-16 on the small MovieLens dataset, not from the final validation. The model is not
+> published in the app until that validation is written here and shows that it beats the
+> baselines.
 
 ## What the percentage means
 
@@ -108,14 +109,40 @@ it is believed sooner:
 
 ## Reference population and its biases
 
-- **Where it comes from.** How each film does in general, and how much it splits opinions,
-  come from MovieLens ratings. The attributes of each film come from Wikidata.
+Built on 2026-11-16 from MovieLens 32M with `npm run population`. Two runs over the same
+dataset write the same file.
+
+| What                                                | Number             |
+| --------------------------------------------------- | ------------------ |
+| People                                              | 200,547 of 200,948 |
+| Ratings of films found in the Wikidata catalog      | 31,249,220 (97.7%) |
+| MovieLens films found in the catalog                | 43,720 of 87,585   |
+| MovieLens films with 20 ratings or more found in it | 20,211 of 23,350   |
+| Films in the file                                   | 20,179             |
+| Typical spread of a film, in deviations             | 0.914              |
+| Films in common on which a pair agrees              | 57.9%              |
+
+- **What the file holds.** Per film, how it does in general and how much it splits opinions.
+  No person and no single rating.
+- **How a film's numbers are computed.** Each rating is first read on the scale of the person
+  who gave it. The film's general score is the mean of those, and its spread is how far apart
+  they are. Both start from an average film, worth 5 ratings: a film with few ratings stays
+  near average.
+- **The 401 people left out** gave every film the same rating, so there is nothing to tell
+  apart.
+- **Films with fewer than 20 ratings are left out,** so no single rating can be read back from
+  the file. They count as an average film with a typical spread, like a film MovieLens does
+  not have.
+- **Half of the MovieLens films are not in the catalog,** but they are little-rated ones: they
+  add up to 2.3% of the ratings. Films are matched by IMDb id.
+- **How the 57.9% is measured.** 2,000 people are drawn with a fixed seed; every pair of them
+  with 25 films in common or more counts, 334,252 pairs. Drawing other people moved it between
+  57.5% and 57.9%. Asking for 10 films in common gave 57.6%, and for 50, 58.2%.
+- **The weights are mild.** A film weighs its spread over the typical one, kept between 0.5
+  and 2. Eight films in ten weigh between 0.82 and 1.16; 6 films reach 2 and none goes down
+  to 0.5.
 - **MovieLens is not Letterboxd.** It has more studio films and its ratings end in 2023. "Only
   X% of profiles" against it can overstate how rare a taste is.
-- **Films with no ratings there** have no general score and no measure of how much they split
-  opinions. For those the model has only the attributes, and the film counts as average.
-- **98.0% of the ratings** of the small MovieLens dataset are of films found in the Wikidata
-  catalog by their IMDb id.
 
 ## Validation
 
@@ -167,7 +194,12 @@ M4). Not measured on a phone.
   so the interval was checked only for narrowing with more films in common.
 - **The prior strength.** The prototype chose 64; at that value 5 films in common give an
   interval 19 points wide. It is set in the final validation.
-- **Scale.** 607 people is a small population.
+- **Scale.** The validation ran on 607 people. Only the reference population comes from
+  MovieLens 32M so far.
+- **Two numbers of the reference population.** That a film starts worth 5 ratings comes from
+  the prototype, and the minimum of 20 ratings is a choice. Neither was tuned on MovieLens 32M.
+- **How fast each kind of attribute is believed, and the noise,** on MovieLens 32M. They need
+  the taste profile in the app's code.
 - **The code.** The prototype is separate from the app. The final validation runs the app's
   code.
 

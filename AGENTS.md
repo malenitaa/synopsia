@@ -22,7 +22,8 @@ This file is for agents and people who develop afinidad. To use afinidad, read t
 - `test/fakes/`: fake ports to test the domain without network.
 - `e2e/`: Playwright flows in a phone viewport.
 - `scripts/`: what runs outside the app. `build-catalog.ts` builds the film catalog from
-  Wikidata into `data/catalog/`, which git ignores.
+  Wikidata into `data/catalog/`, which git ignores. `build-population.ts` builds the reference
+  population from MovieLens 32M into `data/population/`, with the notice of its license.
 - `docs/`: methodology and decisions (`docs/adr/`).
 
 ## Build and test
@@ -33,6 +34,7 @@ npm run lint        # Biome + svelte-check + public tree
 npm run test:e2e    # Playwright
 npm run build       # production build in build/
 npm run catalog     # builds data/catalog/ from Wikidata: about 130 queries, several minutes
+npm run population  # builds data/population/ from data/movielens/ml-32m/ and the catalog
 ```
 
 ## Conventions
