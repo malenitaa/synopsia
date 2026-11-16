@@ -21,3 +21,16 @@ export function history(rows: Row[], scale: Scale = LETTERBOXD): History {
     watchlist: [],
   };
 }
+
+/** Two people who rate `films` films the same way, half of them high and half low. */
+export function twins(films: number): [History, History] {
+  const rows: Row[] = Array.from({ length: films }, (_, i) => [`Film ${i}`, i % 2 === 0 ? 5 : 2]);
+  return [history(rows), history(rows)];
+}
+
+/** Two people who rate `films` films the opposite way. */
+export function opposites(films: number): [History, History] {
+  const a: Row[] = Array.from({ length: films }, (_, i) => [`Film ${i}`, i % 2 === 0 ? 5 : 2]);
+  const b: Row[] = Array.from({ length: films }, (_, i) => [`Film ${i}`, i % 2 === 0 ? 2 : 5]);
+  return [history(a), history(b)];
+}
