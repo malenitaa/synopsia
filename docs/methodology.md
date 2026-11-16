@@ -1,37 +1,173 @@
 # Methodology
 
-How afinidad calculates compatibility, with what data and how it was validated. To use the web
-app, see the [README](../README.md).
+How afinidad computes compatibility, with which data, and how it was checked. To use the web,
+see the [README](../README.md).
 
-> Pending. This page is completed with the MovieLens validation. The model is not published
-> until this page is written and shows that the model beats the baseline.
+> Status: the model is specified and prototyped. It is not in the app yet. The numbers below
+> come from a prototype run on 2026-11-16 on the small MovieLens dataset, not from the final
+> validation. The model is not published in the app until that validation is written here and
+> shows that it beats the baselines.
 
 ## What the percentage means
 
-Pending.
+The compatibility of two people is the probability that, for a film both watch, both land on
+the same side of their own average: both liked it more than they usually like films, or both
+liked it less.
+
+- **Each rating is read on the scale of the person who gave it.** A 3 from someone who rates
+  low is worth a 4.5 from someone who rates high.
+- **Films that split opinions count more.** Each film has a weight between 0.5 and 2,
+  proportional to how spread its ratings are in the reference population. Agreeing on a film
+  nearly everyone likes still counts, at least half as much as an average film.
+- **How rare a film is does not change the percentage.** Only how much it splits opinions does.
+- **It always comes with a 90% interval.** Fewer films in common, wider interval.
+
+What the numbers look like, in the prototype:
+
+| Pair                                | Compatibility | 90% interval |
+| ----------------------------------- | ------------- | ------------ |
+| The average pair                    | 58.5%         |              |
+| Nothing in common yet               | 59%           | 48 to 68     |
+| 5 films in common, 4 agreements     | 60%           | 50 to 70     |
+| 200 films in common, 130 agreements | 63%           | 59 to 68     |
+| 200 films in common, all agreements | 90%           | 87 to 93     |
+| 200 films in common, no agreements  | 14%           | 11 to 18     |
+
+The estimates for real pairs in that dataset landed between about 47% and 72%. A 58% is an
+average pair, not a bad one: two people picked at random agree on a little more than half of
+the films.
+
+## How it is shown
+
+The probability goes as it is, with its interval, and next to it where the pair falls among
+pairs: "more compatible than 80% of pairs".
+
+- **The probability is not rescaled.** Stretched to run from 0 to 100 it would look better and
+  stop being a probability: it could no longer be checked against what happens.
+- **The place among pairs comes from the reference population:** the share of its pairs whose
+  compatibility is lower. It is given for both ends of the interval too, so with few films in
+  common it reads as a range.
+- **It is a comparison with MovieLens pairs,** not with Letterboxd members.
+
+## How it is computed
+
+1. **Own scale.** Each rating becomes a number of deviations above or below that person's own
+   mean.
+2. **Films in common.** For each film both rated, they agree if both are above their mean or
+   both below. Agreements and disagreements are added up with the weight of each film.
+3. **Taste profiles.** For a set of reference films, each person's taste profile gives the
+   probability that they would like each one. From those, the probability that the two agree.
+   This is what is left when there are few or no films in common.
+4. **Putting them together.** The result is a Beta distribution: the taste profiles set where
+   it starts, worth a fixed number of films, and the films in common move it. In the prototype
+   that number came out between 32 and 64 films.
+5. **The interval** is the 5th to the 95th percentile of that distribution.
+
+## The taste profile
+
+For each person, the model explains each of their ratings as a sum:
+
+    rating on own scale = how the film does in general
+                        + what this person adds for its genres, decade, countries,
+                          directors, cast and composers
+                        + noise
+
+- **Each kind of attribute contributes the average of its values.** A film with 15 cast
+  members contributes the average of what the person adds for those 15.
+- **Every effect starts at zero and needs evidence to move.** How much evidence is set per
+  kind of attribute. A director the person saw once barely moves, so a prediction for that
+  director leans on the genre, decade and country of the film.
+- **The answer is exact, not sampled.** With normal priors and normal noise the posterior has
+  a closed form. It gives each prediction its own uncertainty.
+- **At most 600 attributes per person,** the ones that show up in the most of their films.
+
+How fast each kind of attribute is believed, as found by the prototype. A lower number means
+it is believed sooner:
+
+| Genre | Cast | Director | Decade | Country | Composer |
+| ----- | ---- | -------- | ------ | ------- | -------- |
+| 2     | 2    | 5        | 10     | 10      | 50       |
 
 ## Signals used
 
-Pending.
+| Signal                         | How it enters                                                                                                | Checked?                                |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
+| Rating                         | On the person's own scale                                                                                    | Yes, in the prototype                   |
+| Like without a rating          | As the average of that person's own rated and liked films; 1.0 deviations above their mean if they have none | No: MovieLens has no likes              |
+| Rewatch without a rating       | As the average of that person's own rated and rewatched films; 0.8 above their mean if they have none        | No: MovieLens has no rewatches          |
+| Watched, no rating and no like | Weakly positive: 0.25 above their mean, counted as a quarter of a rating                                     | No: these two numbers are an assumption |
+| On the watchlist               | Not an opinion. It never counts as agreement or disagreement                                                 | Not applicable                          |
 
 ## Reference population and its biases
 
-Pending.
+- **Where it comes from.** How each film does in general, and how much it splits opinions,
+  come from MovieLens ratings. The attributes of each film come from Wikidata.
+- **MovieLens is not Letterboxd.** It has more studio films and its ratings end in 2023. "Only
+  X% of profiles" against it can overstate how rare a taste is.
+- **Films with no ratings there** have no general score and no measure of how much they split
+  opinions. For those the model has only the attributes, and the film counts as average.
+- **98.0% of the ratings** of the small MovieLens dataset are of films found in the Wikidata
+  catalog by their IMDb id.
 
 ## Validation
 
+All of this is the prototype on `ml-latest-small`: 607 people, 98,788 ratings. The final
+validation runs the app's own code on MovieLens 32M.
+
 ### Predicting hidden ratings
 
-Pending.
+20% of each person's ratings were hidden and predicted. Hyperparameters were chosen on a
+separate 10%, never on the hidden part.
+
+| Prediction                   | Error (RMSE) on own scale | In stars |
+| ---------------------------- | ------------------------- | -------- |
+| The person's own mean        | 1.027                     | 0.945    |
+| How the film does in general | 0.956                     | 0.879    |
+| The model                    | 0.908                     | 0.833    |
+
+The model's error is 5.0% lower than the film's general score and 11.6% lower than the
+person's mean. Its 90% interval contained 86.2% of the hidden ratings: slightly too narrow.
+The noise was estimated on ratings the model had seen; it has to be estimated on ratings it
+has not.
 
 ### Calibration
 
-Pending.
+A sample of 6,717 pairs of people with at least 25 films in common, half to choose the prior
+strength and half to evaluate. 20% of the films in common of each pair were hidden.
 
-### Synthetic profiles
+| It said | It happened |
+| ------- | ----------- |
+| 47.8%   | 47.8%       |
+| 52.9%   | 52.8%       |
+| 57.5%   | 57.3%       |
+| 62.2%   | 62.7%       |
+| 66.9%   | 64.1%       |
+| 71.2%   | 74.4%       |
 
-Pending.
+Calibration error: 0.41 points. Whether two people agree on one given film stays hard to
+predict: the model improves on always answering the base rate by about 1%.
+
+### Speed
+
+Two profiles of 3,000 films with 1,000 in common: 150 ms in total on a laptop (Node 24, Apple
+M4). Not measured on a phone.
+
+## What is not validated yet
+
+- **Likes, rewatches and watched-only films.** MovieLens only has ratings.
+- **The interval of the compatibility.** The true compatibility of a pair cannot be observed,
+  so the interval was checked only for narrowing with more films in common.
+- **The prior strength.** The prototype chose 64; at that value 5 films in common give an
+  interval 19 points wide. It is set in the final validation.
+- **Scale.** 607 people is a small population.
+- **The code.** The prototype is separate from the app. The final validation runs the app's
+  code.
 
 ## Data and licenses
 
-Pending.
+- **Wikidata:** CC0. It gives the attributes of each film.
+- **MovieLens:** F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets:
+  History and Context. ACM Transactions on Interactive Intelligent Systems (TiiS) 5, 4:
+  19:1–19:19. https://doi.org/10.1145/2827872. Used for research, not for commercial purposes.
+  Files derived from it ship under its license conditions.
+- **TMDB:** only for posters. It does not feed the model.
