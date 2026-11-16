@@ -52,6 +52,16 @@ describe('AC-52 · language', () => {
     }
   });
 
+  it('given a count of one, when a message is built, then it says one film and not one films', () => {
+    expect(en.group.person(2, 1)).toBe('Person 2: 1 film on their watchlist');
+    expect(en.group.person(2, 3)).toBe('Person 2: 3 films on their watchlist');
+    expect(es.group.person(2, 1)).toBe('Persona 2: 1 película en su watchlist');
+    expect(es.group.you(3)).toBe('Vos: 3 películas en tu watchlist');
+    expect(en.code.historyContents(1, 1, 1)).toContain('(1 film)');
+    expect(en.code.historyContents(1, 1, 1)).toContain('1 rating,');
+    expect(es.code.historyContents(1, 1, 1)).toContain('1 puntaje,');
+  });
+
   it('given a message that takes values, when it is built in either language, then every value shows up', () => {
     const english = flatten(en);
     const spanish = flatten(es);

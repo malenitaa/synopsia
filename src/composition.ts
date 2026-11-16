@@ -14,6 +14,7 @@ import {
   whereTheyClash,
 } from '#domain/comparison.ts';
 import { type DiceError, rollDice } from '#domain/dice.ts';
+import { type GroupError, type GroupPick, pickFromWatchlists } from '#domain/group-watchlist.ts';
 import type { Film, History, ImportError, Result } from '#domain/history.ts';
 import type { CodeError, CodeLevel, SharedProfile } from '#domain/shared-profile.ts';
 import type { Random } from '#ports/random.ts';
@@ -54,4 +55,10 @@ export function buildProfileCode(history: History, level: CodeLevel): string {
 
 export function openProfileCode(text: string): Result<SharedProfile, CodeError> {
   return openCode(text);
+}
+
+export function pickForTheGroup(
+  watchlists: readonly (readonly Film[])[],
+): Result<GroupPick[], GroupError> {
+  return pickFromWatchlists(watchlists);
 }

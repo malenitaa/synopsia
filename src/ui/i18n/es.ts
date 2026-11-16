@@ -6,6 +6,9 @@ const COMO_EXPORTAR =
 const COMO_CONSEGUIR_UN_CODIGO =
   'Hay que armarlo de nuevo: pedile a la otra persona que lo genere otra vez desde afinidad y te lo mande entero.';
 
+const peliculas = (n: number) => `${n} ${n === 1 ? 'película' : 'películas'}`;
+const puntajes = (n: number) => `${n} ${n === 1 ? 'puntaje' : 'puntajes'}`;
+
 export const es: Messages = {
   nav: {
     label: 'Herramientas',
@@ -13,6 +16,7 @@ export const es: Messages = {
     dice: 'Tirar el dado',
     compare: 'Comparar con otra persona',
     code: 'Armar mi código de perfil',
+    group: 'Elegir en grupo',
   },
   language: { label: 'Idioma' },
   import: {
@@ -87,9 +91,9 @@ export const es: Messages = {
     watchlistOnly: 'Solo mi watchlist, para elegir qué ver en grupo',
     withHistory: 'Mi historial con puntajes, para que comparen su gusto con el mío',
     watchlistOnlyContents: (inWatchlist) =>
-      `Este código lleva tu watchlist (${inWatchlist} películas). No lleva tus puntajes ni lo que viste.`,
+      `Este código lleva tu watchlist (${peliculas(inWatchlist)}). No lleva tus puntajes ni lo que viste.`,
     historyContents: (inWatchlist, watched, rated) =>
-      `Este código lleva tu watchlist (${inWatchlist} películas) y tus ${watched} películas vistas, con ${rated} puntajes, tus likes y tus revistas. Quien lo reciba ve todos tus puntajes.`,
+      `Este código lleva tu watchlist (${peliculas(inWatchlist)}) y lo que viste (${peliculas(watched)}), con ${puntajes(rated)}, tus likes y tus revistas. Quien lo reciba ve todos tus puntajes.`,
     copy: 'Copiar el código',
     copied: 'Copiado',
     download: 'Bajarlo como archivo',
@@ -104,5 +108,27 @@ export const es: Messages = {
         `Ese código es de una versión de afinidad que no conocemos (la ${version}). Recargá la página y, si sigue igual, hay que armarlo de nuevo.`,
       invalid: `Ese código tiene datos que no esperábamos y no lo abrimos. ${COMO_CONSEGUIR_UN_CODIGO}`,
     },
+  },
+  group: {
+    pageTitle: 'Elegir en grupo · afinidad',
+    heading: 'Elegir en grupo',
+    intro:
+      'Sumá el código de perfil de cada persona. Salen las películas que están en más de una watchlist, primero las que más gente quiere ver. Los códigos se leen acá y no se suben a ningún lado.',
+    people: 'Quiénes van',
+    you: (inWatchlist) => `Vos: ${peliculas(inWatchlist)} en tu watchlist`,
+    person: (number, inWatchlist) => `Persona ${number}: ${peliculas(inWatchlist)} en su watchlist`,
+    remove: 'Sacar',
+    addPerson: 'Sumar a una persona',
+    bringYours: 'Para incluir tu propia watchlist, primero traé tu export.',
+    full: (max) => `El grupo está completo: hasta ${max} personas.`,
+    groupSize: (min, max, people) =>
+      people < min
+        ? `Un grupo es de ${min} a ${max} personas. Sumá al menos un código más.`
+        : `Un grupo es de ${min} a ${max} personas. Sacá a alguien para seguir.`,
+    results: 'Qué podrían ver',
+    film: 'Película',
+    wantedBy: 'En cuántas watchlists',
+    outOf: (people, group) => `${people} de ${group}`,
+    nothingShared: 'Todavía no hay ninguna película que esté en dos de estas watchlists.',
   },
 };

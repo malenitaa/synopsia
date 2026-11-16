@@ -23,6 +23,7 @@
     <a href="/dice">{i18n.t.nav.dice}</a>
     <a href="/compare">{i18n.t.nav.compare}</a>
     <a href="/code">{i18n.t.nav.code}</a>
+    <a href="/group">{i18n.t.nav.group}</a>
   </nav>
   <div role="group" aria-label={i18n.t.language.label}>
     {#each LOCALES as locale (locale)}

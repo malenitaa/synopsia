@@ -1,5 +1,6 @@
 // Turns domain errors and facts into the sentence of the current language.
 import type { DiceError } from '#domain/dice.ts';
+import type { GroupError } from '#domain/group-watchlist.ts';
 import type { ImportError } from '#domain/history.ts';
 import type { CodeContents, CodeError } from '#domain/shared-profile.ts';
 import type { Messages } from './i18n/en.ts';
@@ -39,4 +40,11 @@ export function codeContentsDescription(t: Messages, contents: CodeContents): st
   return contents.watched === 0
     ? t.code.watchlistOnlyContents(contents.inWatchlist)
     : t.code.historyContents(contents.inWatchlist, contents.watched, contents.rated);
+}
+
+export function groupErrorMessage(t: Messages, error: GroupError): string {
+  switch (error.kind) {
+    case 'group-size':
+      return t.group.groupSize(error.min, error.max, error.people);
+  }
 }

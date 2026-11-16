@@ -10,9 +10,20 @@
   const i18n = useI18n();
   let pasted = $state('');
 
+  // After a code opens, the box is emptied so the next one can be pasted.
+  function openPasted() {
+    const result = openProfileCode(pasted);
+    if (result.ok) pasted = '';
+    onOpen(result);
+  }
+
   async function fromFile(e: Event) {
-    const file = (e.currentTarget as HTMLInputElement).files?.[0];
-    if (file) onOpen(openProfileCode(await file.text()));
+    const input = e.currentTarget as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) return;
+    onOpen(openProfileCode(await file.text()));
+    // Lets the same file be chosen again.
+    input.value = '';
   }
 </script>
 
@@ -24,7 +35,7 @@
 <button
   type="button"
   disabled={pasted.trim() === ''}
-  onclick={() => onOpen(openProfileCode(pasted))}
+  onclick={openPasted}
 >
   {i18n.t.code.open}
 </button>

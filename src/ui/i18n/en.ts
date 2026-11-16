@@ -4,6 +4,9 @@ const HOW_TO_EXPORT =
 const HOW_TO_GET_A_CODE =
   'It has to be built again: ask the other person to generate it again from afinidad and send it whole.';
 
+const films = (n: number) => `${n} ${n === 1 ? 'film' : 'films'}`;
+const ratings = (n: number) => `${n} ${n === 1 ? 'rating' : 'ratings'}`;
+
 export const en = {
   nav: {
     label: 'Tools',
@@ -11,6 +14,7 @@ export const en = {
     dice: 'Roll the dice',
     compare: 'Compare with someone',
     code: 'Build my profile code',
+    group: 'Pick as a group',
   },
   language: { label: 'Language' },
   import: {
@@ -85,9 +89,9 @@ export const en = {
     watchlistOnly: 'Only my watchlist, to pick what to watch as a group',
     withHistory: 'My history with ratings, so they can compare their taste with mine',
     watchlistOnlyContents: (inWatchlist: number) =>
-      `This code carries your watchlist (${inWatchlist} films). It does not carry your ratings or what you watched.`,
+      `This code carries your watchlist (${films(inWatchlist)}). It does not carry your ratings or what you watched.`,
     historyContents: (inWatchlist: number, watched: number, rated: number) =>
-      `This code carries your watchlist (${inWatchlist} films) and your ${watched} watched films, with ${rated} ratings, your likes and your rewatches. Whoever receives it sees all your ratings.`,
+      `This code carries your watchlist (${films(inWatchlist)}) and what you watched (${films(watched)}), with ${ratings(rated)}, your likes and your rewatches. Whoever receives it sees all your ratings.`,
     copy: 'Copy the code',
     copied: 'Copied',
     download: 'Download it as a file',
@@ -102,6 +106,29 @@ export const en = {
         `That code is from a version of afinidad we do not know (version ${version}). Reload the page and, if it is still the same, it has to be built again.`,
       invalid: `That code has data we did not expect, so we did not open it. ${HOW_TO_GET_A_CODE}`,
     },
+  },
+  group: {
+    pageTitle: 'Pick as a group · afinidad',
+    heading: 'Pick as a group',
+    intro:
+      'Add the profile code of each person. You get the films that are on more than one watchlist, first the ones the most people want. Codes are read here and not uploaded anywhere.',
+    people: 'Who is in',
+    you: (inWatchlist: number) => `You: ${films(inWatchlist)} on your watchlist`,
+    person: (number: number, inWatchlist: number) =>
+      `Person ${number}: ${films(inWatchlist)} on their watchlist`,
+    remove: 'Remove',
+    addPerson: 'Add a person',
+    bringYours: 'To include your own watchlist, bring your export first.',
+    full: (max: number) => `The group is full: up to ${max} people.`,
+    groupSize: (min: number, max: number, people: number) =>
+      people < min
+        ? `A group needs from ${min} to ${max} people. Add at least one more code.`
+        : `A group needs from ${min} to ${max} people. Remove someone to continue.`,
+    results: 'What you could watch',
+    film: 'Film',
+    wantedBy: 'On how many watchlists',
+    outOf: (people: number, group: number) => `${people} of ${group}`,
+    nothingShared: 'No film is on two of these watchlists yet.',
   },
 };
 
