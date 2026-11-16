@@ -7,7 +7,8 @@ showtimes.**
 > Status: **work in progress**. It reads a Letterboxd export, rolls the dice on your
 > watchlist, compares two exports and builds a profile code, all still unstyled. The rest is
 > pending: [CHANGELOG.md](CHANGELOG.md) lists what exists. The roadmap is in
-> [Issues](https://github.com/malenitaa/afinidad/issues). Working name.
+> [Issues](https://github.com/malenitaa/afinidad/issues). Working name. afinidad is not affiliated with
+> Letterboxd.
 
 ## What it will do
 
@@ -64,4 +65,5 @@ npm run dev         # http://localhost:5173
 ## License
 
 [MIT](LICENSE). It covers the code. The data from TMDB, MovieLens and the showtimes belongs to
-its owners and is not in this repo.
+its owners and is not in this repo. Files derived from MovieLens ship under the MovieLens
+license conditions, not under MIT.

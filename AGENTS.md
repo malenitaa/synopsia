@@ -10,8 +10,9 @@ This file is for agents and people who develop afinidad. To use afinidad, read t
   enforces it.
 - `src/ports/`: interfaces the domain asks for (history, catalog, population, showtimes,
   seeded random).
-- `src/adapters/`: one folder per external source (exports, TMDB, Wikidata, population,
-  showtimes, errors). afinidad does not read Letterboxd: no scraping and no API.
+- `src/adapters/`: one folder per external source (exports, the catalog built from Wikidata,
+  TMDB posters, population, showtimes, errors). afinidad does not read Letterboxd: no scraping
+  and no API.
 - `src/ui/`: Svelte components.
 - `src/routes/`: SvelteKit pages and endpoints. They only call `src/composition.ts`.
 - `src/composition.ts`: the only place that plugs adapters into use cases.
@@ -37,6 +38,12 @@ npm run build       # production build in build/
   in a component: they live in the catalogs `src/ui/i18n/en.ts` and `src/ui/i18n/es.ts`
   (Rioplatense voseo), and both must have every key.
 - Film titles are data: render them with `translate="no"`.
+- The model never uses TMDB data: film attributes come from the Wikidata catalog. TMDB is
+  only for showing posters.
+- No personal statistics: a person's taste is shown only inside a comparison between people,
+  never as a page of their own most-watched counts or a year in review.
+- MovieLens: only `ml-32m`, never versioned. Files derived from it ship under the MovieLens
+  license conditions with its citation, not under MIT.
 - SvelteKit 3: the configuration goes in `vite.config.ts` (`sveltekit({...})`); there is no
   `svelte.config.js`. Imports between rings use the subpath imports in `package.json`
   (`#domain/…`, `#ports/…`), not aliases or `$lib`.

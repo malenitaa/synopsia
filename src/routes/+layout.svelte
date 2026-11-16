@@ -40,3 +40,7 @@
 </header>
 
 {@render children()}
+
+<footer>
+  <p>{i18n.t.footer.notAffiliated}</p>
+</footer>

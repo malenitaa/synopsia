@@ -17,6 +17,7 @@ export const en = {
     group: 'Pick as a group',
   },
   language: { label: 'Language' },
+  footer: { notAffiliated: 'afinidad is not affiliated with Letterboxd.' },
   import: {
     pageTitle: 'Bring your export · afinidad',
     heading: 'Bring your Letterboxd export',

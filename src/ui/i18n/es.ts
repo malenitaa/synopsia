@@ -19,6 +19,7 @@ export const es: Messages = {
     group: 'Elegir en grupo',
   },
   language: { label: 'Idioma' },
+  footer: { notAffiliated: 'afinidad no está afiliada a Letterboxd.' },
   import: {
     pageTitle: 'Traé tu export · afinidad',
     heading: 'Traé tu export de Letterboxd',
