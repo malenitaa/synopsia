@@ -95,12 +95,13 @@ describe('AC-13 · always with an interval', () => {
     expect(evidenceFromFilmsInCommon(A, flat)).toEqual({ agreements: 0, disagreements: 0 });
   });
 
-  it('given a film one of the two did not rate, when the evidence is added up, then it does not count', () => {
-    const unrated = history([
+  it('given a film one of the two only watched, when the evidence is added up, then it counts a quarter', () => {
+    const partly = history([
       ['F1', null],
       ['F2', 5],
       ['F3', 1],
     ]);
-    expect(evidenceFromFilmsInCommon(A, unrated)).toEqual({ agreements: 2, disagreements: 0 });
+    // F1 is above the mean for A and a weak positive for the other: an agreement worth 0.25.
+    expect(evidenceFromFilmsInCommon(A, partly)).toEqual({ agreements: 2.25, disagreements: 0 });
   });
 });

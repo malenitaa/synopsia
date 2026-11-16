@@ -53,8 +53,10 @@ pairs: "more compatible than 80% of pairs".
 
 1. **Own scale.** Each rating becomes a number of deviations above or below that person's own
    mean.
-2. **Films in common.** For each film both rated, they agree if both are above their mean or
-   both below. Agreements and disagreements are added up with the weight of each film.
+2. **Films in common.** For each film both watched, they agree if both are above their mean or
+   both below. Agreements and disagreements are added up with the weight of each film. A film
+   also counts by how strong the two signals are: two ratings count as one film, a rating and
+   a film only watched as a quarter, two films only watched as a sixteenth.
 3. **Taste profiles.** For a set of reference films, each person's taste profile gives the
    probability that they would like each one. From those, the probability that the two agree.
    This is what is left when there are few or no films in common.
@@ -97,6 +99,12 @@ it is believed sooner:
 | Rewatch without a rating       | As the average of that person's own rated and rewatched films; 0.8 above their mean if they have none        | No: MovieLens has no rewatches          |
 | Watched, no rating and no like | Weakly positive: 0.25 above their mean, counted as a quarter of a rating                                     | No: these two numbers are an assumption |
 | On the watchlist               | Not an opinion. It never counts as agreement or disagreement                                                 | Not applicable                          |
+
+- **A rating wins.** A rated film counts by its rating, liked and rewatched or not.
+- **A like or a rewatch is never read as negative.** If the person's rated and liked films
+  average at or below their mean, the like counts as 1.0 above it; for rewatches, 0.8.
+- **Liked and rewatched, with no rating:** the higher of the two values.
+- **A film exactly on the person's mean** is no evidence of agreement or disagreement.
 
 ## Reference population and its biases
 

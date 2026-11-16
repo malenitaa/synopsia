@@ -24,7 +24,8 @@ export interface Compatibility {
 
 /**
  * Adds up the films both watched. They agree on a film if both are above their own mean or
- * both below. A film on which one of them has no opinion is no evidence.
+ * both below. Each film counts as the product of how much the two opinions count, and a film
+ * that sits exactly on the mean of one of them is no evidence.
  */
 export function evidenceFromFilmsInCommon(a: History, b: History): Evidence {
   const ofB = opinions(b);
