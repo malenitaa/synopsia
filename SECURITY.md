@@ -1,43 +1,46 @@
-# Seguridad
+# Security
 
-Cómo reportar un problema de seguridad o de privacidad en afinidad, y qué cubre esta política.
+How to report a security or privacy problem in afinidad, and what this policy covers.
 
-## Reportar un problema
+## Report a problem
 
-Usá el formulario privado de GitHub:
-`https://github.com/malenitaa/afinidad/security/advisories/new`. No abras un issue público.
+Use GitHub's private form:
+`https://github.com/malenitaa/afinidad/security/advisories/new`. Do not open a public issue.
 
-Incluí qué pasa, cómo reproducirlo y qué dato queda expuesto. Te contestamos dentro de una
-semana. Cuando sale el arreglo, el advisory se publica con crédito para quien lo reportó.
+Include what happens, how to reproduce it and what data is exposed. We reply within a week.
+When the fix ships, the advisory is published with credit to the person who reported it.
 
-**Versiones con soporte:** antes de 1.0, solo la última.
+**Supported versions:** before 1.0, only the latest.
 
-## Qué garantiza
+## What it guarantees
 
-Todavía nada verificado: la tabla se llena a medida que pasan los tests de privacidad.
+Nothing verified yet: the table fills in as the privacy tests pass.
 
-| Garantía | Dónde | Test |
-| -------- | ----- | ---- |
-| —        | —     | —    |
+| Guarantee | Where | Test |
+| --------- | ----- | ---- |
+| -         | -     | -    |
 
-## Qué no hace nunca
+## What it never does
 
-- **Subir tu export.** Se lee en el navegador.
-- **Guardar tu historial,** ni en las etapas sin cuentas ni en la de encontrar gente afín.
-- **Mandar puntajes al servidor.** El servidor recibe títulos o ids para buscar metadata.
-- **Poner tu historial en el link para compartir.** El link lleva el resultado.
-- **Mandar títulos, usuarios o puntajes al monitoreo de errores.**
+- **Upload your export.** It is read in the browser.
+- **Store your history,** neither in the stages without accounts nor in the one for finding
+  similar people.
+- **Send ratings to the server.** The server receives titles or ids to look up metadata.
+- **Put your history in the share link.** The link carries the result.
+- **Send titles, usernames or ratings to error monitoring.**
+- **Store anything in your browser besides your language.** A `locale` cookie remembers the
+  language you pick with the EN/ES switch. It holds `en` or `es` and nothing about you.
 
-## Alcance
+## Scope
 
-Cuenta como vulnerabilidad:
+It counts as a vulnerability:
 
-- **Historial que sale del navegador** fuera de los títulos o ids que hacen falta.
-- **Datos de una persona que quedan guardados** en el servidor, en logs o en caché.
-- **Un link compartido que deja reconstruir el historial.**
-- **Acceso a perfiles guardados de otra persona** (etapa 3).
-- **Inyección desde un archivo o una página leída** (CSV de un export, código de perfil, respuesta de TMDB)
-  que ejecuta código en la página.
+- **History that leaves the browser** beyond the titles or ids that are needed.
+- **A person's data that stays stored** on the server, in logs or in cache.
+- **A shared link that lets someone rebuild the history.**
+- **Access to another person's saved profiles** (stage 3).
+- **Injection from a file or a page that was read** (an export CSV, a profile code, a TMDB response)
+  that runs code in the page.
 
-Queda fuera, porque se ve por diseño: el resultado que alguien elige compartir y lo que
-lleva un código de perfil, que la pantalla muestra antes de compartirlo.
+Out of scope, because it is visible by design: the result someone chooses to share and what a
+profile code carries, which the screen shows before sharing it.

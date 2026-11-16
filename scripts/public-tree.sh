@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Only what someone who uses or contributes needs is tracked. A new kind of file is added here, with a reason, in the same PR.
+set -euo pipefail
+ALLOWED=(
+  README.md LICENSE CONTRIBUTING.md SECURITY.md CHANGELOG.md AGENTS.md CLAUDE.md
+  .gitignore .gitattributes .npmrc .nvmrc .env.example
+  package.json package-lock.json biome.json tsconfig.json vite.config.ts playwright.config.ts
+  Dockerfile compose.yml .dockerignore
+  '.github/*' 'scripts/*.sh'
+  'src/*' 'static/*' 'test/*' 'e2e/*'
+  'docs/*.md' 'docs/adr/*.md'
+)
+failed=0
+while IFS= read -r f; do
+  ok=0
+  # shellcheck disable=SC2053 # $p is a pattern on purpose
+  for p in "${ALLOWED[@]}"; do [[ $f == $p ]] && { ok=1; break; }; done
+  [[ $ok == 1 ]] || { echo "not allowed in the repo: $f"; failed=1; }
+done < <(git ls-files --cached --others --exclude-standard)
+exit "$failed"

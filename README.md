@@ -1,63 +1,67 @@
 # afinidad
 
-**Herramientas de cine a partir de tu export de Letterboxd o IMDb: qué ver de tu watchlist,
-qué tan compatible sos con otra persona y qué ver en grupo en la cartelera de Buenos Aires.**
+**Film tools built on your Letterboxd or IMDb export: what to watch from your watchlist, how
+compatible you are with another person, and what to watch as a group from the Buenos Aires
+showtimes.**
 
-> Estado: **esqueleto**. Todavía no compara nada: hay estructura, criterios y tests
-> pendientes. El roadmap está en [Issues](https://github.com/malenitaa/afinidad/issues).
-> Nombre provisorio.
+> Status: **work in progress**. It reads a Letterboxd export, rolls the dice on your
+> watchlist, compares two exports and builds a profile code, all still unstyled. The rest is
+> pending: [CHANGELOG.md](CHANGELOG.md) lists what exists. The roadmap is in
+> [Issues](https://github.com/malenitaa/afinidad/issues). Working name.
 
-## Qué va a hacer
+## What it will do
 
-Las herramientas que daba Toolboxd, que cierra el 20 de noviembre de 2026, más las propias.
-Todo sale del export que cada persona trae: afinidad no lee tu cuenta de Letterboxd.
+The tools Toolboxd offered, which shuts down on 2026-11-20, plus its own. Everything comes
+from the export each person brings: afinidad does not read your Letterboxd account.
 
-- **Tirar el dado:** una película al azar de tu watchlist.
-- **Elegir en grupo:** cada persona arma su código de perfil y salen las películas que más
-  gente del grupo tiene en la watchlist.
-- **Comparar dos personas:** qué tan compatibles son, con un intervalo que se ensancha cuando
-  hay pocos datos y leyendo cada puntaje en la escala de quien lo puso.
-- **Mostrar lo que tienen en común:** directores, actores, décadas, países y compositores, de
-  lo más raro a lo más común, la película que una vio y a la otra le va a encantar, y dónde
-  chocan.
-- **Recomendaciones, películas parecidas y un mapa** de diez mil películas con tu historial
-  encima.
-- **La cartelera de Buenos Aires:** de 3 a 6 personas, la película donde es más probable que
-  nadie salga arrepentido.
-- **Gente con tu gusto,** solo entre quienes eligieron aparecer.
+- **Roll the dice:** a random film from your watchlist.
+- **Pick as a group:** each person builds their profile code, and you get the films that the
+  most people in the group have on their watchlist.
+- **Compare two people:** how compatible they are, with an interval that widens when there is
+  little data, reading each rating on the scale of the person who gave it.
+- **Show what they have in common:** directors, actors, decades, countries and composers, from
+  the rarest to the most common, the film one has watched and the other will love, and where
+  they clash.
+- **Recommendations, similar films and a map** of ten thousand films with your history on
+  top.
+- **Buenos Aires showtimes:** for 3 to 6 people, the film where it is most likely that nobody
+  leaves regretting it.
+- **People with your taste,** only among those who chose to appear.
 
-Decide un modelo estadístico, no un LLM. Cómo se calcula y cómo se validó va a estar en
-[docs/metodologia.md](docs/metodologia.md).
+A statistical model decides; no LLM is involved. How it is calculated and how it was validated
+will be in [docs/methodology.md](docs/methodology.md).
 
-## Qué manda y a quién
+## What it sends and to whom
 
-- **Tu export:** se lee en tu navegador y no se sube.
-- **El servidor de afinidad:** recibe títulos o ids para buscar metadata, nunca tus puntajes,
-  y no los guarda.
-- **El link para compartir:** lleva el resultado, no tu historial.
-- **Tu código de perfil:** lleva lo que elijas, solo tu watchlist o tu historial con puntajes.
-  No pasa por el servidor. Quien lo recibe ve lo que lleva.
+- **Your export:** it is read in your browser and is not uploaded.
+- **The afinidad server:** it receives titles or ids to look up metadata, never your ratings,
+  and does not store them.
+- **The share link:** it carries the result, not your history.
+- **Your profile code:** it carries what you choose, only your watchlist or your history with
+  ratings. It does not go through the server. Whoever receives it sees what it carries.
+- **Your language:** a `locale` cookie remembers the language you pick, and nothing else is
+  stored.
 
-## Correr y probar
+## Run and test
 
-Necesitás Node 24.
+You need Node 24.
 
 ```bash
 npm ci
-npm test            # unitarios e integración (hoy, todo pendiente)
-npm run lint        # Biome, svelte-check y chequeo del árbol público
-npm run test:e2e    # Playwright (hace falta npx playwright install chromium)
+npm test            # unit and integration tests
+npm run lint        # Biome, svelte-check and the public tree check
+npm run test:e2e    # Playwright (needs npx playwright install chromium)
 npm run dev         # http://localhost:5173
 ```
 
-## Roadmap, contribuir, seguridad
+## Roadmap, contributing, security
 
 - **Roadmap:** [Issues](https://github.com/malenitaa/afinidad/issues).
-- **Contribuir:** [CONTRIBUTING.md](CONTRIBUTING.md).
-- **Seguridad:** [SECURITY.md](SECURITY.md), para reportar en privado.
-- **Cambios:** [CHANGELOG.md](CHANGELOG.md).
+- **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md).
+- **Security:** [SECURITY.md](SECURITY.md), to report in private.
+- **Changes:** [CHANGELOG.md](CHANGELOG.md).
 
-## Licencia
+## License
 
-[MIT](LICENSE). Cubre el código. Los datos de TMDB, MovieLens y la cartelera son de sus
-dueños y no están en este repo.
+[MIT](LICENSE). It covers the code. The data from TMDB, MovieLens and the showtimes belongs to
+its owners and is not in this repo.

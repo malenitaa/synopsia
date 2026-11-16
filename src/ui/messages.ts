@@ -1,0 +1,42 @@
+// Turns domain errors and facts into the sentence of the current language.
+import type { DiceError } from '#domain/dice.ts';
+import type { ImportError } from '#domain/history.ts';
+import type { CodeContents, CodeError } from '#domain/shared-profile.ts';
+import type { Messages } from './i18n/en.ts';
+
+export function importErrorMessage(t: Messages, error: ImportError): string {
+  switch (error.kind) {
+    case 'unreadable-zip':
+      return t.import.errors.unreadableZip;
+    case 'not-an-export':
+      return t.import.errors.notAnExport;
+    case 'missing-columns':
+      return t.import.errors.missingColumns(error.file, error.missing.join(', '));
+    case 'invalid-value':
+      return t.import.errors.invalidValue(error.file, error.row, error.column);
+  }
+}
+
+export function diceErrorMessage(t: Messages, error: DiceError): string {
+  switch (error.kind) {
+    case 'empty-watchlist':
+      return t.dice.emptyWatchlist;
+  }
+}
+
+export function codeErrorMessage(t: Messages, error: CodeError): string {
+  switch (error.kind) {
+    case 'unreadable-code':
+      return t.code.errors.unreadable;
+    case 'unknown-version':
+      return t.code.errors.unknownVersion(error.version);
+    case 'invalid-code':
+      return t.code.errors.invalid;
+  }
+}
+
+export function codeContentsDescription(t: Messages, contents: CodeContents): string {
+  return contents.watched === 0
+    ? t.code.watchlistOnlyContents(contents.inWatchlist)
+    : t.code.historyContents(contents.inWatchlist, contents.watched, contents.rated);
+}

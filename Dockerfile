@@ -1,4 +1,4 @@
-# Imagen de producción de la app SvelteKit (adapter-node). Sin estado: no monta volúmenes en las etapas 1 y 2.
+# Production image of the SvelteKit app (adapter-node). Stateless: it mounts no volumes.
 FROM node:24-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json .npmrc ./

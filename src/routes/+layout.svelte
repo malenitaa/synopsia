@@ -1,0 +1,41 @@
+<script lang="ts">
+  import { untrack } from 'svelte';
+  import { provideI18n } from '#ui/i18n/i18n.svelte.ts';
+  import { LOCALE_COOKIE, LOCALES, type Locale } from '#ui/i18n/locale.ts';
+
+  let { data, children } = $props();
+
+  // The server already picked the language of this visit; from here on the switch owns it.
+  const i18n = provideI18n(untrack(() => data.locale));
+
+  function choose(locale: Locale) {
+    i18n.locale = locale;
+    document.documentElement.lang = locale;
+    // Remembers the choice for a year. It is the only thing afinidad stores in the browser.
+    document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
+  }
+</script>
+
+<header>
+  <a href="/" translate="no">afinidad</a>
+  <nav aria-label={i18n.t.nav.label}>
+    <a href="/import">{i18n.t.nav.import}</a>
+    <a href="/dice">{i18n.t.nav.dice}</a>
+    <a href="/compare">{i18n.t.nav.compare}</a>
+    <a href="/code">{i18n.t.nav.code}</a>
+  </nav>
+  <div role="group" aria-label={i18n.t.language.label}>
+    {#each LOCALES as locale (locale)}
+      <button
+        type="button"
+        lang={locale}
+        aria-pressed={i18n.locale === locale}
+        onclick={() => choose(locale)}
+      >
+        {locale.toUpperCase()}
+      </button>
+    {/each}
+  </div>
+</header>
+
+{@render children()}

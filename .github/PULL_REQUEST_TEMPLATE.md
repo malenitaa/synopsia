@@ -1,28 +1,28 @@
-## Qué
+## What
 
-Lo que cambia, en bullets o pasos.
+What changes, in bullets or steps.
 
-## Por qué
+## Why
 
-El problema, con la evidencia. Una o dos oraciones.
+The problem, with the evidence. One or two sentences.
 
-## Decisiones tomadas
+## Decisions made
 
-Comportamientos visibles elegidos, con el ADR si lo hay. "Ninguna" es válido.
+Visible behaviors chosen, with the ADR if there is one. "None" is valid.
 
-## Cómo se verificó
+## How it was verified
 
-- [ ] `npm test` → resultado
-- [ ] `npm run lint` → resultado
-- [ ] Chequeo manual: …
+- [ ] `npm test` → result
+- [ ] `npm run lint` → result
+- [ ] Manual check: …
 
-## Sin verificar
+## Not verified
 
-Lo que no se pudo probar y por qué.
+What could not be tested and why.
 
 ## Checklist
 
-- [ ] Lo visible está en el README o en `docs/`, y en `CHANGELOG.md` bajo Unreleased
-- [ ] No se agregaron notas de diseño, planes, notas de agentes ni datos reales de personas
+- [ ] What is visible is in the README or in `docs/`, and in `CHANGELOG.md` under Unreleased
+- [ ] No design notes, plans, agent notes or real data about people were added
 
 Closes #

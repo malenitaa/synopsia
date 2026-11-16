@@ -1,0 +1,57 @@
+// The only place where adapters are plugged into the domain use cases.
+// Pages and endpoints in src/routes/ ask for what they need here.
+import {
+  type ExportFiles,
+  filesFromZip,
+  readLetterboxdExport,
+} from '#adapters/letterboxd-export/read-export.ts';
+import { buildCode, openCode } from '#adapters/profile-code/profile-code.ts';
+import { seededRandom, systemSeed } from '#adapters/random/seeded-random.ts';
+import {
+  countFilms,
+  favoritesTheOtherHasNotSeen,
+  whereTheyAgree,
+  whereTheyClash,
+} from '#domain/comparison.ts';
+import { type DiceError, rollDice } from '#domain/dice.ts';
+import type { Film, History, ImportError, Result } from '#domain/history.ts';
+import type { CodeError, CodeLevel, SharedProfile } from '#domain/shared-profile.ts';
+import type { Random } from '#ports/random.ts';
+
+type Import = Result<History, ImportError>;
+
+export function importLetterboxdZip(zip: Uint8Array): Import {
+  const files = filesFromZip(zip);
+  return files.ok ? readLetterboxdExport(files.value) : files;
+}
+
+export function importLetterboxdFolder(files: ExportFiles): Import {
+  return readLetterboxdExport(files);
+}
+
+let random: Random | undefined;
+
+export function rollTheDice(watchlist: readonly Film[]): Result<Film, DiceError> {
+  random ??= seededRandom(systemSeed());
+  return rollDice(watchlist, random);
+}
+
+const FILMS_PER_LIST = 10;
+
+export function compareHistories(a: History, b: History) {
+  return {
+    counts: countFilms(a, b),
+    agree: whereTheyAgree(a, b, FILMS_PER_LIST),
+    clash: whereTheyClash(a, b, FILMS_PER_LIST),
+    favoritesOfA: favoritesTheOtherHasNotSeen(a, b, FILMS_PER_LIST),
+    favoritesOfB: favoritesTheOtherHasNotSeen(b, a, FILMS_PER_LIST),
+  };
+}
+
+export function buildProfileCode(history: History, level: CodeLevel): string {
+  return buildCode(history, level);
+}
+
+export function openProfileCode(text: string): Result<SharedProfile, CodeError> {
+  return openCode(text);
+}

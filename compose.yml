@@ -1,4 +1,4 @@
-# Servicios en el VPS. Caddy, HTTPS y la base de la etapa 3 los suma el agente devops.
+# Services on the VPS. Caddy, HTTPS and the database come with the deploy work.
 services:
   web:
     build: .

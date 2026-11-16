@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  chequeos:
+  checks:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -25,16 +25,16 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # 1. Lint, tipos y árbol público
+      # 1. Lint, types and public tree
       - run: npm run lint
-      # Solo corta desde moderate: hay un aviso low en deepmerge, que usa el build y no llega al servidor.
+      # Fails from moderate up: there is a low advisory in deepmerge, used by the build and never shipped to the server.
       - run: npm audit --audit-level=moderate
-      # 2. Unitarios e integración (fixtures sintéticos, sin red)
+      # 2. Unit and integration (synthetic fixtures, no network)
       - run: npm test
       - run: npm run build
 
   e2e:
-    needs: chequeos
+    needs: checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -47,5 +47,5 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      # 3. Flujos de punta a punta en viewport de celular
+      # 3. End-to-end flows on a phone viewport
       - run: npm run test:e2e

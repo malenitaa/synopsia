@@ -2,14 +2,14 @@
   "name": "afinidad",
   "version": "0.0.0",
   "private": true,
-  "description": "Compatibilidad de gusto de cine entre personas a partir de Letterboxd o IMDb.",
+  "description": "Film-taste tools built on your own Letterboxd or IMDb export.",
   "license": "MIT",
   "type": "module",
   "imports": {
-    "#dominio/*": "./src/dominio/*",
-    "#puertos/*": "./src/puertos/*",
-    "#adaptadores/*": "./src/adaptadores/*",
-    "#interfaz/*": "./src/interfaz/*"
+    "#domain/*": "./src/domain/*",
+    "#ports/*": "./src/ports/*",
+    "#adapters/*": "./src/adapters/*",
+    "#ui/*": "./src/ui/*"
   },
   "engines": {
     "node": ">=24"
@@ -21,7 +21,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "lint": "biome ci . && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && bash scripts/arbol-publico.sh",
+    "lint": "biome ci . && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && bash scripts/public-tree.sh",
     "format": "biome check --write ."
   },
   "devDependencies": {

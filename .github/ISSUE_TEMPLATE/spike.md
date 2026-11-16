@@ -1,28 +1,28 @@
 ---
 
 name: Spike
-about: Una pregunta que hay que responder investigando, con fecha de corte. Lo que sale es conocimiento, no código final.
+about: A question that has to be answered by investigating, with a cutoff date. The output is knowledge, not final code.
 labels: spike
 ---
 
-<!-- Título: "[spike] <qué se prueba>". -->
+<!-- Title: "[spike] <what is being tested>". -->
 
-## Pregunta que responde
+## Question it answers
 
-¿…?
+…?
 
 ## Timebox
 
-<cuánto tiempo, por ejemplo "2 horas">. Al vencer se anota lo aprendido en **Hallazgos**, aunque no esté terminado.
+<how long, for example "2 hours">. When it runs out, what was learned is written down in **Findings**, even if it is not finished.
 
-## Qué cuenta como respuesta
+## What counts as an answer
 
-Lo que tiene que pasar para decir "sí, se puede" o "no, y por qué".
+What has to happen to say "yes, it can be done" or "no, and why".
 
-## Pasos
+## Steps
 
 - [ ] …
 
-## Hallazgos
+## Findings
 
-Se completa al cerrar. Si cambia una decisión, va a un ADR y se enlaza acá.
+Filled in on closing. If it changes a decision, it goes to an ADR and is linked here.

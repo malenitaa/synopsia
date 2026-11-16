@@ -1,0 +1,108 @@
+// Catálogo en castellano rioplatense (voseo). Tiene que tener cada clave de en.ts.
+import type { Messages } from './en.ts';
+
+const COMO_EXPORTAR =
+  'Exportalo desde letterboxd.com: en Settings, la pestaña Data, botón Export your data. Subí el zip que baja, o la carpeta si tu navegador lo descomprimió.';
+const COMO_CONSEGUIR_UN_CODIGO =
+  'Hay que armarlo de nuevo: pedile a la otra persona que lo genere otra vez desde afinidad y te lo mande entero.';
+
+export const es: Messages = {
+  nav: {
+    label: 'Herramientas',
+    import: 'Traer mi export',
+    dice: 'Tirar el dado',
+    compare: 'Comparar con otra persona',
+    code: 'Armar mi código de perfil',
+  },
+  language: { label: 'Idioma' },
+  import: {
+    pageTitle: 'Traé tu export · afinidad',
+    heading: 'Traé tu export de Letterboxd',
+    intro: 'Se lee en tu teléfono o tu compu. No se sube a ningún lado.',
+    zipLabel: 'El zip que bajaste',
+    folderLabel: 'O la carpeta, si tu navegador lo descomprimió',
+    watched: 'Vistas',
+    rated: 'Con puntaje',
+    liked: 'Con like',
+    rewatches: 'Revistas',
+    inWatchlist: 'En la watchlist',
+    errors: {
+      unreadableZip: `No pudimos abrir el zip. Puede estar incompleto o no ser un zip. ${COMO_EXPORTAR}`,
+      notAnExport: `No encontramos watched.csv, así que no parece un export de Letterboxd. ${COMO_EXPORTAR}`,
+      missingColumns: (file, columns) =>
+        `En ${file} faltan las columnas ${columns}. Puede que Letterboxd haya cambiado el formato o que el archivo esté editado. ${COMO_EXPORTAR}`,
+      invalidValue: (file, row, column) =>
+        `En ${file}, fila ${row}, la columna ${column} tiene un valor que no esperábamos. ${COMO_EXPORTAR}`,
+    },
+  },
+  dice: {
+    pageTitle: 'Tirá el dado · afinidad',
+    heading: 'Tirá el dado',
+    needExport: 'Para elegir de tu watchlist, primero traé tu export de Letterboxd.',
+    intro: (films) => `Una película al azar entre las ${films} de tu watchlist.`,
+    roll: 'Tirar el dado',
+    rollAgain: 'Tirar de nuevo',
+    emptyWatchlist:
+      'Tu watchlist está vacía. Sumá películas a tu watchlist en Letterboxd, bajá el export de nuevo y volvé a traerlo.',
+  },
+  compare: {
+    pageTitle: 'Comparar · afinidad',
+    heading: 'Comparar con otra persona',
+    intro:
+      'Hace falta tu export y el de la otra persona, o el código de perfil que te mande. Se leen acá y no se suben a ningún lado.',
+    you: 'Vos',
+    other: 'La otra persona',
+    yoursReady: (watched) => `Tu export ya está: ${watched} vistas.`,
+    theirsReady: (watched) => `Su historial ya está: ${watched} vistas.`,
+    orTheirExport: 'O su export, si lo tenés en este dispositivo:',
+    watchlistOnlyCode:
+      'Ese código lleva solo la watchlist. Para comparar hace falta uno con historial: pedile que lo arme eligiendo "Mi historial con puntajes".',
+    whatYouWatched: 'Qué vieron',
+    onlyYou: 'Solo vos',
+    both: 'Las dos',
+    onlyOther: 'Solo la otra persona',
+    ofRatedByBoth: (films) => `De las ${films} que puntuaron las dos`,
+    youHigher: 'Puntuaste más alto vos',
+    same: 'Le pusieron lo mismo',
+    otherHigher: 'Puntuó más alto la otra persona',
+    countsNote:
+      'Esto cuenta las estrellas tal como las pusieron. Si una de las dos puntúa siempre más alto, es su forma de usar las estrellas, no que les gusten cosas distintas. Las listas de abajo leen cada puntaje contra la media de quien lo puso.',
+    film: 'Película',
+    agreeHeading: 'En qué coinciden',
+    noAgreements: 'Todavía no hay películas que las dos hayan puntuado por encima de su media.',
+    clashHeading: 'Dónde chocan',
+    noClashes: 'No hay choques: ninguna le gustó a una y le disgustó a la otra.',
+    yourFavorites: 'Tus favoritas que la otra persona no vio',
+    theirFavorites: 'Sus favoritas que vos no viste',
+    noneOfYours: 'Ninguna: vio todas tus favoritas.',
+    noneOfTheirs: 'Ninguna: viste todas sus favoritas.',
+  },
+  code: {
+    pageTitle: 'Tu código de perfil · afinidad',
+    heading: 'Tu código de perfil',
+    needExport: 'Para armar tu código, primero traé tu export de Letterboxd.',
+    intro:
+      'Es un texto que le pasás a quien quieras. Se arma acá y no pasa por nuestro servidor: lo ve solo quien lo reciba.',
+    whatToShare: 'Qué querés compartir',
+    watchlistOnly: 'Solo mi watchlist, para elegir qué ver en grupo',
+    withHistory: 'Mi historial con puntajes, para que comparen su gusto con el mío',
+    watchlistOnlyContents: (inWatchlist) =>
+      `Este código lleva tu watchlist (${inWatchlist} películas). No lleva tus puntajes ni lo que viste.`,
+    historyContents: (inWatchlist, watched, rated) =>
+      `Este código lleva tu watchlist (${inWatchlist} películas) y tus ${watched} películas vistas, con ${rated} puntajes, tus likes y tus revistas. Quien lo reciba ve todos tus puntajes.`,
+    copy: 'Copiar el código',
+    copied: 'Copiado',
+    download: 'Bajarlo como archivo',
+    tooLong: 'Si es largo y tu app de mensajes lo corta, mandá el archivo.',
+    yourCode: 'Tu código',
+    pasteLabel: 'Pegá el código que te mandó',
+    open: 'Abrir el código',
+    fileLabel: 'O el archivo que te mandó',
+    errors: {
+      unreadable: `No pudimos leer ese código. Puede estar cortado o no ser un código de afinidad. ${COMO_CONSEGUIR_UN_CODIGO}`,
+      unknownVersion: (version) =>
+        `Ese código es de una versión de afinidad que no conocemos (la ${version}). Recargá la página y, si sigue igual, hay que armarlo de nuevo.`,
+      invalid: `Ese código tiene datos que no esperábamos y no lo abrimos. ${COMO_CONSEGUIR_UN_CODIGO}`,
+    },
+  },
+};

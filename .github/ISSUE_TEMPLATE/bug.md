@@ -1,22 +1,22 @@
 ---
 
 name: Bug
-about: Algo que funciona distinto de lo que dice la spec o el README.
+about: Something that works differently from what the spec or the README says.
 labels: bug
 ---
 
-## Qué pasa
+## What happens
 
 …
 
-## Qué debería pasar
+## What should happen
 
-Según la spec (CA-n) o el README: …
+According to the spec (AC-n) or the README: …
 
-## Cómo reproducirlo
+## How to reproduce it
 
 1. …
 
-## Test que lo prueba
+## Test that proves it
 
-El test que falla hoy y tiene que pasar cuando se arregle: `<archivo o comando>`.
+The test that fails today and has to pass once it is fixed: `<file or command>`.

@@ -5,13 +5,13 @@ updates:
     schedule:
       interval: "weekly"
     cooldown:
-      default-days: 7 # una versión nueva espera una semana antes de la PR
+      default-days: 7 # a new version waits a week before its PR
     open-pull-requests-limit: 5
     groups:
-      menores:
-        update-types: ["minor", "patch"] # una sola PR semanal para lo chico
+      minor:
+        update-types: ["minor", "patch"] # a single weekly PR for the small ones
     ignore:
-      # Los tipos de Node siguen a la versión de .nvmrc; el salto de LTS se hace a mano.
+      # Node types follow the version in .nvmrc; the LTS jump is done by hand.
       - dependency-name: "@types/node"
         update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
@@ -27,7 +27,7 @@ updates:
     cooldown:
       default-days: 7
     ignore:
-      # Solo Node LTS: las majors impares no son LTS y la par se adopta a mano junto con
-      # .nvmrc y engines, así producción corre la misma versión que la CI.
+      # Node LTS only: odd majors are not LTS, and the even one is adopted by hand together
+      # with .nvmrc and engines, so production runs the same version as CI.
       - dependency-name: "node"
         update-types: ["version-update:semver-major"]

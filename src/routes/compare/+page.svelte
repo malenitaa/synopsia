@@ -1,0 +1,165 @@
+<script lang="ts">
+  // Minimal page for the comparison without a model. The design comes with the visual direction.
+  import type { Film, History, ImportError, Result } from '#domain/history.ts';
+  import type { CodeError, SharedProfile } from '#domain/shared-profile.ts';
+  import CodePicker from '#ui/CodePicker.svelte';
+  import ExportPicker from '#ui/ExportPicker.svelte';
+  import { useI18n } from '#ui/i18n/i18n.svelte.ts';
+  import type { Messages } from '#ui/i18n/en.ts';
+  import { codeErrorMessage, importErrorMessage } from '#ui/messages.ts';
+  import { session } from '#ui/session.svelte.ts';
+  import { compareHistories } from '../../composition.ts';
+
+  const i18n = useI18n();
+  let other = $state<History | null>(null);
+  // Kept as a function of the catalog so the notice follows the language switch.
+  let notice = $state<((t: Messages) => string) | null>(null);
+
+  const comparison = $derived(
+    session.history && other ? compareHistories(session.history, other) : null,
+  );
+
+  function onReadMine(r: Result<History, ImportError>) {
+    notice = r.ok ? null : (t) => importErrorMessage(t, r.error);
+    if (r.ok) session.history = r.value;
+  }
+
+  function onReadTheirs(r: Result<History, ImportError>) {
+    notice = r.ok ? null : (t) => importErrorMessage(t, r.error);
+    if (r.ok) other = r.value;
+  }
+
+  function onOpenTheirCode(r: Result<SharedProfile, CodeError>) {
+    if (!r.ok) notice = (t) => codeErrorMessage(t, r.error);
+    else if (r.value.level === 'watchlist') notice = (t) => t.compare.watchlistOnlyCode;
+    else {
+      notice = null;
+      other = r.value.history;
+    }
+  }
+
+  const name = (f: Film) => (f.year === null ? f.title : `${f.title} (${f.year})`);
+</script>
+
+<svelte:head>
+  <title>{i18n.t.compare.pageTitle}</title>
+</svelte:head>
+
+<h1>{i18n.t.compare.heading}</h1>
+<p>{i18n.t.compare.intro}</p>
+
+<section>
+  <h2>{i18n.t.compare.you}</h2>
+  {#if session.history}
+    <p data-testid="mine-ready">{i18n.t.compare.yoursReady(session.history.watched.length)}</p>
+  {:else}
+    <ExportPicker onRead={onReadMine} />
+  {/if}
+</section>
+
+<section>
+  <h2>{i18n.t.compare.other}</h2>
+  {#if other}
+    <p data-testid="theirs-ready">{i18n.t.compare.theirsReady(other.watched.length)}</p>
+  {:else}
+    <CodePicker onOpen={onOpenTheirCode} />
+    <p>{i18n.t.compare.orTheirExport}</p>
+    <ExportPicker onRead={onReadTheirs} />
+  {/if}
+</section>
+
+{#if notice}
+  <p role="alert">{notice(i18n.t)}</p>
+{/if}
+
+{#if comparison}
+  {@const c = comparison.counts}
+  <section data-testid="counts">
+    <h2>{i18n.t.compare.whatYouWatched}</h2>
+    <dl>
+      <dt>{i18n.t.compare.onlyYou}</dt>
+      <dd>{c.onlyA}</dd>
+      <dt>{i18n.t.compare.both}</dt>
+      <dd>{c.both}</dd>
+      <dt>{i18n.t.compare.onlyOther}</dt>
+      <dd>{c.onlyB}</dd>
+    </dl>
+
+    <h2>{i18n.t.compare.ofRatedByBoth(c.ratedByBoth)}</h2>
+    <dl>
+      <dt>{i18n.t.compare.youHigher}</dt>
+      <dd>{c.aHigher}</dd>
+      <dt>{i18n.t.compare.same}</dt>
+      <dd>{c.equal}</dd>
+      <dt>{i18n.t.compare.otherHigher}</dt>
+      <dd>{c.bHigher}</dd>
+    </dl>
+    <p>{i18n.t.compare.countsNote}</p>
+  </section>
+
+  <section data-testid="agree">
+    <h2>{i18n.t.compare.agreeHeading}</h2>
+    {#if comparison.agree.length === 0}
+      <p>{i18n.t.compare.noAgreements}</p>
+    {:else}
+      <table>
+        <thead>
+          <tr>
+            <th>{i18n.t.compare.film}</th>
+            <th>{i18n.t.compare.you}</th>
+            <th>{i18n.t.compare.other}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each comparison.agree as p (name(p.film))}
+            <tr><td translate="no">{name(p.film)}</td><td>{p.a}</td><td>{p.b}</td></tr>
+          {/each}
+        </tbody>
+      </table>
+    {/if}
+  </section>
+
+  <section data-testid="clash">
+    <h2>{i18n.t.compare.clashHeading}</h2>
+    {#if comparison.clash.length === 0}
+      <p>{i18n.t.compare.noClashes}</p>
+    {:else}
+      <table>
+        <thead>
+          <tr>
+            <th>{i18n.t.compare.film}</th>
+            <th>{i18n.t.compare.you}</th>
+            <th>{i18n.t.compare.other}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {#each comparison.clash as p (name(p.film))}
+            <tr><td translate="no">{name(p.film)}</td><td>{p.a}</td><td>{p.b}</td></tr>
+          {/each}
+        </tbody>
+      </table>
+    {/if}
+  </section>
+
+  <section data-testid="my-favorites">
+    <h2>{i18n.t.compare.yourFavorites}</h2>
+    <ol>
+      {#each comparison.favoritesOfA as w (name(w))}
+        <li translate="no">{name(w)}</li>
+      {:else}
+        <li>{i18n.t.compare.noneOfYours}</li>
+      {/each}
+    </ol>
+  </section>
+
+  <section data-testid="their-favorites">
+    <h2>{i18n.t.compare.theirFavorites}</h2>
+    <ol>
+      {#each comparison.favoritesOfB as w (name(w))}
+        <li translate="no">{name(w)}</li>
+      {:else}
+        <li>{i18n.t.compare.noneOfTheirs}</li>
+      {/each}
+    </ol>
+  </section>
+{/if}
