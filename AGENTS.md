@@ -14,8 +14,10 @@ This file is for agents and people who develop afinidad. To use afinidad, read t
   TMDB posters, population, showtimes, errors). afinidad does not read Letterboxd: no scraping
   and no API.
 - `src/ui/`: Svelte components.
-- `src/routes/`: SvelteKit pages and endpoints. They only call `src/composition.ts`.
-- `src/composition.ts`: the only place that plugs adapters into use cases.
+- `src/routes/`: SvelteKit pages and endpoints. Pages only call `src/composition.ts`;
+  endpoints only call `src/composition.server.ts`.
+- `src/composition.ts` and `src/composition.server.ts`: the only places that plug adapters
+  into use cases, for the browser and for the server. What reads files goes in the server one.
 - `test/criteria/`: one file per acceptance criterion, `ac-NN-…`.
 - `test/fakes/`: fake ports to test the domain without network.
 - `e2e/`: Playwright flows in a phone viewport.

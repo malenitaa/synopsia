@@ -1,18 +1,20 @@
 <script lang="ts">
   // Minimal page to bring the export. The design comes with the visual direction.
-  import type { History, ImportError, Result } from '#domain/history.ts';
+  import type { Film, History, ImportError, Result } from '#domain/history.ts';
   import ExportPicker from '#ui/ExportPicker.svelte';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
   import { importErrorMessage } from '#ui/messages.ts';
-  import { session } from '#ui/session.svelte.ts';
+  import { bringMyHistory, session } from '#ui/session.svelte.ts';
 
   const i18n = useI18n();
   let result = $state<Result<History, ImportError> | null>(null);
 
   function onRead(r: Result<History, ImportError>) {
     result = r;
-    if (r.ok) session.history = r.value;
+    if (r.ok) bringMyHistory(r.value);
   }
+
+  const name = (f: Film) => (f.year === null ? f.title : `${f.title} (${f.year})`);
 </script>
 
 <svelte:head>
@@ -38,6 +40,33 @@
     <dt>{i18n.t.import.inWatchlist}</dt>
     <dd>{h.watchlist.length}</dd>
   </dl>
+
+  {@const recognition = session.recognition}
+  {#if recognition?.status === 'looking'}
+    <p data-testid="recognition">{i18n.t.recognition.looking}</p>
+  {:else if recognition?.status === 'unavailable'}
+    <p data-testid="recognition" role="status">{i18n.t.recognition.unavailable}</p>
+  {:else if recognition?.status === 'done'}
+    {@const films = recognition.films}
+    {@const total = films.recognized.length + films.ambiguous.length + films.unrecognized.length}
+    <section data-testid="recognition">
+      <p>{i18n.t.recognition.summary(films.recognized.length, total)}</p>
+      {#if films.ambiguous.length > 0}
+        <p>{i18n.t.recognition.ambiguous(films.ambiguous.length)}</p>
+      {/if}
+      {#if films.unrecognized.length > 0}
+        <details>
+          <summary>{i18n.t.recognition.unrecognized(films.unrecognized.length)}</summary>
+          <p>{i18n.t.recognition.unrecognizedNote}</p>
+          <ul>
+            {#each films.unrecognized as film (name(film))}
+              <li translate="no">{name(film)}</li>
+            {/each}
+          </ul>
+        </details>
+      {/if}
+    </section>
+  {/if}
 {:else if result}
   <p role="alert">{importErrorMessage(i18n.t, result.error)}</p>
 {/if}

@@ -14,11 +14,12 @@ When the fix ships, the advisory is published with credit to the person who repo
 
 ## What it guarantees
 
-Nothing verified yet: the table fills in as the privacy tests pass.
+The table fills in as the privacy tests pass.
 
-| Guarantee | Where | Test |
-| --------- | ----- | ---- |
-| -         | -     | -    |
+| Guarantee                                                                                                                       | Where                                      | Test                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------- |
+| The catalog lookup accepts titles and years and nothing else: a request that carries a rating, a like or a username is rejected | `src/adapters/catalog-api/protocol.ts`     | `test/criteria/ac-29-stateless-server.test.ts`                       |
+| The browser sends only the title and year of each film to that lookup                                                           | `src/adapters/catalog-api/http-catalog.ts` | `test/adapters/catalog-api.test.ts`, `e2e/ac-01-drop-export.spec.ts` |
 
 ## What it never does
 

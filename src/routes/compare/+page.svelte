@@ -7,7 +7,7 @@
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
   import type { Messages } from '#ui/i18n/en.ts';
   import { codeErrorMessage, importErrorMessage } from '#ui/messages.ts';
-  import { session } from '#ui/session.svelte.ts';
+  import { bringMyHistory, session } from '#ui/session.svelte.ts';
   import { compareHistories } from '../../composition.ts';
 
   const i18n = useI18n();
@@ -21,7 +21,7 @@
 
   function onReadMine(r: Result<History, ImportError>) {
     notice = r.ok ? null : (t) => importErrorMessage(t, r.error);
-    if (r.ok) session.history = r.value;
+    if (r.ok) bringMyHistory(r.value);
   }
 
   function onReadTheirs(r: Result<History, ImportError>) {
@@ -74,6 +74,9 @@
 
 {#if comparison}
   {@const c = comparison.counts}
+  {#if session.recognition?.status === 'unavailable'}
+    <p role="status">{i18n.t.compare.noCatalog}</p>
+  {/if}
   <section data-testid="counts">
     <h2>{i18n.t.compare.whatYouWatched}</h2>
     <dl>

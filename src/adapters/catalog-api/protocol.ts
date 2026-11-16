@@ -1,0 +1,87 @@
+// What travels between the browser and the server to look films up in the catalog.
+// A request carries titles and years and nothing else: anything extra makes it invalid,
+// so a rating or a username can never ride along.
+import type { CatalogFilm } from '#domain/catalog.ts';
+import type { Film } from '#domain/history.ts';
+
+export const CANDIDATES_PATH = '/api/catalog/candidates';
+export const MAX_FILMS_PER_REQUEST = 2000;
+const MAX_TITLE = 300;
+
+const isObject = (x: unknown): x is Record<string, unknown> =>
+  typeof x === 'object' && x !== null && !Array.isArray(x);
+const hasOnly = (x: Record<string, unknown>, keys: readonly string[]) =>
+  Object.keys(x).length === keys.length && keys.every((k) => k in x);
+const isYear = (x: unknown): x is number =>
+  typeof x === 'number' && Number.isInteger(x) && x >= 1000 && x <= 9999;
+const isStrings = (x: unknown): x is string[] =>
+  Array.isArray(x) && x.every((s) => typeof s === 'string');
+
+export function readRequest(body: unknown): Film[] | null {
+  if (!isObject(body) || !hasOnly(body, ['films'])) return null;
+  const { films } = body;
+  if (!Array.isArray(films) || films.length > MAX_FILMS_PER_REQUEST) return null;
+  const out: Film[] = [];
+  for (const film of films) {
+    if (!isObject(film) || !hasOnly(film, ['title', 'year'])) return null;
+    const { title, year } = film;
+    if (typeof title !== 'string' || title.length > MAX_TITLE) return null;
+    if (year !== null && !isYear(year)) return null;
+    out.push({ title, year });
+  }
+  return out;
+}
+
+function readCatalogFilm(x: unknown): CatalogFilm | null {
+  if (!isObject(x)) return null;
+  const {
+    id,
+    title,
+    otherTitles,
+    year,
+    imdbId,
+    tmdbId,
+    directors,
+    cast,
+    countries,
+    composers,
+    genres,
+  } = x;
+  if (typeof id !== 'string' || typeof title !== 'string') return null;
+  if (year !== null && !isYear(year)) return null;
+  if (imdbId !== null && typeof imdbId !== 'string') return null;
+  if (tmdbId !== null && typeof tmdbId !== 'string') return null;
+  if (!isStrings(otherTitles) || !isStrings(directors) || !isStrings(cast)) return null;
+  if (!isStrings(countries) || !isStrings(composers) || !isStrings(genres)) return null;
+  return {
+    id,
+    title,
+    otherTitles,
+    year,
+    imdbId,
+    tmdbId,
+    directors,
+    cast,
+    countries,
+    composers,
+    genres,
+  };
+}
+
+/** The answer has to bring one list per film asked, or it is not trusted. */
+export function readResponse(body: unknown, filmsAsked: number): CatalogFilm[][] | null {
+  if (!isObject(body) || !Array.isArray(body.candidates)) return null;
+  if (body.candidates.length !== filmsAsked) return null;
+  const out: CatalogFilm[][] = [];
+  for (const list of body.candidates) {
+    if (!Array.isArray(list)) return null;
+    const films: CatalogFilm[] = [];
+    for (const item of list) {
+      const film = readCatalogFilm(item);
+      if (!film) return null;
+      films.push(film);
+    }
+    out.push(films);
+  }
+  return out;
+}

@@ -16,5 +16,7 @@ compatibility.
 - Use afinidad in English or Spanish: it starts in your browser's language and the EN/ES switch remembers your choice.
 - Pick as a group in `/group`: add the profile code of 2 to 6 people and see the films that are on
   more than one watchlist, first the ones the most people want.
+- After you bring your export, see how many of your films were recognized in the film catalog and
+  which ones were not. If the catalog cannot be reached, everything else keeps working.
 
 [Unreleased]: https://github.com/malenitaa/afinidad/commits/main

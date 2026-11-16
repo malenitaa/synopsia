@@ -1,5 +1,8 @@
-// The only place where adapters are plugged into the domain use cases.
-// Pages and endpoints in src/routes/ ask for what they need here.
+// Where adapters are plugged into the domain use cases, for the browser.
+// Pages in src/routes/ ask for what they need here. What only the server may do, such as
+// reading files, is plugged in composition.server.ts.
+
+import { httpCatalog } from '#adapters/catalog-api/http-catalog.ts';
 import {
   type ExportFiles,
   filesFromZip,
@@ -14,9 +17,11 @@ import {
   whereTheyClash,
 } from '#domain/comparison.ts';
 import { type DiceError, rollDice } from '#domain/dice.ts';
+import { type FilmRecognition, recognizeHistory } from '#domain/film-recognition.ts';
 import { type GroupError, type GroupPick, pickFromWatchlists } from '#domain/group-watchlist.ts';
 import type { Film, History, ImportError, Result } from '#domain/history.ts';
 import type { CodeError, CodeLevel, SharedProfile } from '#domain/shared-profile.ts';
+import type { CatalogError } from '#ports/catalog.ts';
 import type { Random } from '#ports/random.ts';
 
 type Import = Result<History, ImportError>;
@@ -61,4 +66,9 @@ export function pickForTheGroup(
   watchlists: readonly (readonly Film[])[],
 ): Result<GroupPick[], GroupError> {
   return pickFromWatchlists(watchlists);
+}
+
+/** Looks the films of a history up in the catalog. Only titles and years leave the browser. */
+export function recognizeFilmsOf(history: History): Promise<Result<FilmRecognition, CatalogError>> {
+  return recognizeHistory(history, httpCatalog());
 }

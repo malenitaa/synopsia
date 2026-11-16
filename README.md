@@ -35,8 +35,8 @@ will be in [docs/methodology.md](docs/methodology.md).
 ## What it sends and to whom
 
 - **Your export:** it is read in your browser and is not uploaded.
-- **The afinidad server:** it receives titles or ids to look up metadata, never your ratings,
-  and does not store them.
+- **The afinidad server:** it receives the title and year of your films to look them up in the
+  film catalog. It never receives your ratings, and it does not store or log what it is asked.
 - **The share link:** it carries the result, not your history.
 - **Your profile code:** it carries what you choose, only your watchlist or your history with
   ratings. It does not go through the server. Whoever receives it sees what it carries.

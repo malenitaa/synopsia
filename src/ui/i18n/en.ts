@@ -79,6 +79,20 @@ export const en = {
     theirFavorites: 'Their favorites you have not seen',
     noneOfYours: 'None: they have seen all your favorites.',
     noneOfTheirs: 'None: you have seen all their favorites.',
+    noCatalog:
+      'The film catalog could not be reached, so this comparison uses only the films you both watched.',
+  },
+  recognition: {
+    looking: 'Looking up your films in the catalog.',
+    summary: (recognized: number, total: number) =>
+      `We recognized ${recognized} of your ${films(total)}.`,
+    ambiguous: (n: number) =>
+      `${films(n)} ${n === 1 ? 'shares' : 'share'} title and year with another film, so we set ${n === 1 ? 'it' : 'them'} aside for now.`,
+    unrecognized: (n: number) => `${films(n)} we did not recognize`,
+    unrecognizedNote:
+      'They still count for the dice, the group pick and the comparison. They will be missing wherever directors, cast or genres are used.',
+    unavailable:
+      'We could not reach the film catalog. The dice, the group pick and the comparison still work with your films. What needs directors, cast or genres will be missing until it is back.',
   },
   code: {
     pageTitle: 'Your profile code · afinidad',

@@ -11,6 +11,8 @@ export default defineConfig({
   webServer: {
     command: 'npm run build && npm run preview -- --port 4173',
     port: 4173,
+    // The film catalog of the tests is a small synthetic one, not the one built from Wikidata.
+    env: { CATALOG_FILE: 'test/fixtures/catalog/films.json' },
     reuseExistingServer: !process.env.CI,
   },
 });

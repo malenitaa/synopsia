@@ -23,10 +23,18 @@ test.describe('AC-01 · drop the export', () => {
       /Watched\s*8\s*Rated\s*6\s*Liked\s*3\s*Rewatches\s*1\s*In your watchlist\s*3/,
     );
 
+    // The only thing sent is the catalog lookup, and it carries titles and years: no ratings,
+    // no likes, no dates and none of the file itself.
     for (const r of requests) {
-      expect(r.method(), r.url()).toBe('GET');
-      expect(r.postData(), r.url()).toBeNull();
       expect(decodeURIComponent(r.url())).not.toContain('faro');
+      if (r.url().endsWith('/api/catalog/candidates')) {
+        const sent = r.postDataJSON() as { films: Record<string, unknown>[] };
+        for (const film of sent.films) expect(Object.keys(film).sort()).toEqual(['title', 'year']);
+        expect(r.postData()).not.toMatch(/Rating|boxd\.it|2025-0/);
+      } else {
+        expect(r.method(), r.url()).toBe('GET');
+        expect(r.postData(), r.url()).toBeNull();
+      }
     }
   });
 });

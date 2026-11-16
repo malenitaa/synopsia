@@ -81,6 +81,19 @@ export const es: Messages = {
     theirFavorites: 'Sus favoritas que vos no viste',
     noneOfYours: 'Ninguna: vio todas tus favoritas.',
     noneOfTheirs: 'Ninguna: viste todas sus favoritas.',
+    noCatalog:
+      'No pudimos llegar al catálogo de películas, así que esta comparación usa solo las películas que vieron las dos.',
+  },
+  recognition: {
+    looking: 'Buscando tus películas en el catálogo.',
+    summary: (recognized, total) => `Reconocimos ${recognized} de tus ${peliculas(total)}.`,
+    ambiguous: (n) =>
+      `${peliculas(n)} ${n === 1 ? 'comparte' : 'comparten'} título y año con otra, así que ${n === 1 ? 'la' : 'las'} dejamos aparte por ahora.`,
+    unrecognized: (n) => `${peliculas(n)} que no reconocimos`,
+    unrecognizedNote:
+      'Siguen contando para el dado, para elegir en grupo y para comparar. Van a faltar donde se usen directores, elenco o géneros.',
+    unavailable:
+      'No pudimos llegar al catálogo de películas. El dado, elegir en grupo y comparar siguen andando con tus películas. Lo que necesita directores, elenco o géneros va a faltar hasta que vuelva.',
   },
   code: {
     pageTitle: 'Tu código de perfil · afinidad',
