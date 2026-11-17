@@ -1,6 +1,7 @@
 import type { Prior } from '#domain/compatibility.ts';
 import { filmKey } from '#domain/history.ts';
 import type { PopulationFilm } from '#domain/population.ts';
+import type { ProfileLine } from '#domain/profile-agreement.ts';
 import type { TasteSettings } from '#domain/taste-profile.ts';
 import type { Population } from '#ports/population.ts';
 
@@ -35,3 +36,10 @@ export const PROTOTYPE_TASTE: TasteSettings = {
   strengths: { genres: 2, cast: 2, directors: 5, decades: 10, countries: 10, composers: 50 },
   noise: 0.575,
 };
+
+/**
+ * How the agreement two taste profiles predict maps to the agreement pairs show. An
+ * assumption for tests: the profiles are taken at their word, and two profiles that say
+ * nothing land on the base rate. The real line is fitted on MovieLens 32M.
+ */
+export const TEST_LINE: ProfileLine = { profileMean: 0.5, agreementMean: 0.585, slope: 1 };

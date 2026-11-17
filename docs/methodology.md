@@ -59,8 +59,11 @@ pairs: "more compatible than 80% of pairs".
    also counts by how strong the two signals are: two ratings count as one film, a rating and
    a film only watched as a quarter, two films only watched as a sixteenth.
 3. **Taste profiles.** For a set of reference films, each person's taste profile gives the
-   probability that they would like each one. From those, the probability that the two agree.
-   This is what is left when there are few or no films in common.
+   probability that they would like each one. From those, the probability that the two agree,
+   with each film weighted by how much it splits people. Profiles are uncertain and pull toward
+   the middle, so a line fitted on the pairs of the reference population turns that into the
+   agreement pairs show, kept between 5% and 95%. This is what is left when there are few or
+   no films in common.
 4. **Putting them together.** The result is a Beta distribution: the taste profiles set where
    it starts, worth a fixed number of films, and the films in common move it. In the prototype
    that number came out between 32 and 64 films.
