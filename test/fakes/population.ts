@@ -1,6 +1,7 @@
 import type { Prior } from '#domain/compatibility.ts';
 import { filmKey } from '#domain/history.ts';
 import type { PopulationFilm } from '#domain/population.ts';
+import type { TasteSettings } from '#domain/taste-profile.ts';
 import type { Population } from '#ports/population.ts';
 
 /**
@@ -25,3 +26,12 @@ export function fakePopulation(films: Record<string, PopulationFilm>): Populatio
 export function catalogIds(titles: readonly string[]): Map<string, string> {
   return new Map(titles.map((title) => [filmKey({ title, year: 2000 }), title]));
 }
+
+/**
+ * How fast each kind of attribute is believed, and the noise of a rating, as the prototype
+ * found them on the small MovieLens dataset. The final values are chosen on MovieLens 32M.
+ */
+export const PROTOTYPE_TASTE: TasteSettings = {
+  strengths: { genres: 2, cast: 2, directors: 5, decades: 10, countries: 10, composers: 50 },
+  noise: 0.575,
+};
