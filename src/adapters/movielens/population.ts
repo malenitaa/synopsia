@@ -8,6 +8,7 @@ import {
   filmInPopulation,
   typicalSpread,
 } from '#domain/population.ts';
+import type { ProfilePriorSettings } from '#domain/profile-agreement.ts';
 import type { TasteSettings } from '#domain/taste-profile.ts';
 import type { Population } from '#ports/population.ts';
 import type { Random } from '#ports/random.ts';
@@ -37,6 +38,8 @@ export interface Options {
    * in the population has seen.
    */
   heldOutShare: number;
+  /** How many of the most rated films the taste profiles of a pair are compared on. */
+  referenceFilms: number;
 }
 
 export const DEFAULTS: Options = {
@@ -45,6 +48,7 @@ export const DEFAULTS: Options = {
   sample: 2000,
   minInCommon: 25,
   heldOutShare: 0.005,
+  referenceFilms: 300,
 };
 
 /** A held-out person, by catalog id, with each rating on their own scale. */
@@ -73,8 +77,11 @@ export interface ReferencePopulation {
     heldOutRatings: number;
   };
   films: Record<string, [score: number, spread: number]>;
+  /** The most rated films, by catalog id, most rated first. */
+  reference: string[];
   /** Fitted on the held-out ratings after the rest is built. */
   taste?: TasteSettings;
+  compatibility?: ProfilePriorSettings;
 }
 
 const round = (value: number, decimals: number) => {
@@ -180,6 +187,10 @@ export function populationBuilder(random: Random, options: Options = DEFAULTS) {
         heldOutRatings,
       },
       films: out,
+      reference: [...kept]
+        .sort(([a, x], [b, y]) => y.count - x.count || (a < b ? -1 : a > b ? 1 : 0))
+        .slice(0, options.referenceFilms)
+        .map(([id]) => id),
     };
   }
 
@@ -239,6 +250,8 @@ export function asPopulation(reference: ReferencePopulation): Population {
     baseAgreement: reference.summary.baseAgreement,
     typicalSpread: reference.summary.typicalSpread,
     taste: reference.taste ?? null,
+    compatibility: reference.compatibility ?? null,
+    referenceFilms: reference.reference,
     film(id) {
       const film = Object.hasOwn(reference.films, id) ? reference.films[id] : undefined;
       return film ? { score: film[0], spread: film[1] } : null;

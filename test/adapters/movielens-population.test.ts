@@ -10,7 +10,14 @@ import { seededRandom } from '#adapters/random/seeded-random.ts';
 import { divisiveness, filmInPopulation } from '#domain/population.ts';
 import { PROTOTYPE_TASTE } from '../fakes/population.ts';
 
-const OPTIONS = { shrinkage: 4, minRatings: 2, sample: 100, minInCommon: 1, heldOutShare: 0 };
+const OPTIONS = {
+  shrinkage: 4,
+  minRatings: 2,
+  sample: 100,
+  minInCommon: 1,
+  heldOutShare: 0,
+  referenceFilms: 3,
+};
 
 // Everyone here gives two 5s and two 1s, so on their own scale every rating is +1 or -1.
 // A is liked by all, B by none, and C and D split the two kinds of people.
@@ -79,7 +86,13 @@ describe('the reference population built from ratings', () => {
   });
 
   it('carries only aggregates: two numbers per film and the totals', () => {
-    expect(Object.keys(reference).sort()).toEqual(['citation', 'films', 'source', 'summary']);
+    expect(Object.keys(reference).sort()).toEqual([
+      'citation',
+      'films',
+      'reference',
+      'source',
+      'summary',
+    ]);
     for (const film of Object.values(reference.films)) {
       expect(film).toHaveLength(2);
     }
@@ -145,6 +158,16 @@ describe('the reference population built from ratings', () => {
     expect(builder.build().summary).toMatchObject({ heldOutPeople: 0, heldOutRatings: 0 });
   });
 
+  it('names the most rated films for comparing profiles, at most as many as asked', () => {
+    const withMore = build([
+      ...PEOPLE,
+      person(5, 1, [{ film: 'E', rating: 5 }]),
+      person(1, 5, [{ film: 'E', rating: 1 }]),
+    ]);
+    // A to D have six ratings each and E has two: ties go by id.
+    expect(withMore.reference).toEqual(['A', 'B', 'C']);
+  });
+
   it('answers what the domain asks for', () => {
     const population = asPopulation(reference);
     expect(population.film('A')).toEqual({ score: 0.5, spread: reference.films.A?.[1] });
@@ -152,6 +175,8 @@ describe('the reference population built from ratings', () => {
     expect(population.baseAgreement).toBe(reference.summary.baseAgreement);
     expect(population.typicalSpread).toBe(reference.summary.typicalSpread);
     expect(population.taste).toBeNull();
+    expect(population.compatibility).toBeNull();
+    expect(population.referenceFilms).toEqual(reference.reference);
     expect(asPopulation({ ...reference, taste: PROTOTYPE_TASTE }).taste).toEqual(PROTOTYPE_TASTE);
   });
 });

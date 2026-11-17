@@ -20,6 +20,8 @@ export function fakePopulation(films: Record<string, PopulationFilm>): Populatio
     baseAgreement: PROTOTYPE_PRIOR.mean,
     typicalSpread: TYPICAL_SPREAD,
     taste: null,
+    compatibility: null,
+    referenceFilms: [],
     film: (id) => films[id] ?? null,
   };
 }

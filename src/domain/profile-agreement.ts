@@ -42,19 +42,58 @@ export function priorFromProfiles(
   population: Population,
   settings: ProfilePriorSettings,
 ): Prior {
-  const { line, strength } = settings;
+  const weights = referenceWeights(reference, population);
+  const agreement = predictedAgreement(
+    chancesAbove(a, reference, population),
+    chancesAbove(b, reference, population),
+    weights,
+  );
+  return startFrom(agreement, settings);
+}
+
+/** For each reference film, the probability that the person lands above their own mean. */
+export function chancesAbove(
+  profile: TasteProfile,
+  reference: readonly CatalogFilm[],
+  population: Population,
+): Float64Array {
+  return Float64Array.from(reference, (film) => aboveOwnMean(profile, film, population));
+}
+
+/** How much each reference film counts: by how much it splits people. */
+export function referenceWeights(
+  reference: readonly CatalogFilm[],
+  population: Population,
+): Float64Array {
+  return Float64Array.from(reference, (film) => {
+    const inPopulation = population.film(film.id);
+    return inPopulation ? divisiveness(inPopulation.spread, population.typicalSpread) : 1;
+  });
+}
+
+/** The agreement two people's chances predict, or null with no reference films. */
+export function predictedAgreement(
+  a: Float64Array,
+  b: Float64Array,
+  weights: Float64Array,
+): number | null {
   let agreed = 0;
   let total = 0;
-  for (const film of reference) {
-    const pa = aboveOwnMean(a, film, population);
-    const pb = aboveOwnMean(b, film, population);
-    const inPopulation = population.film(film.id);
-    const weight = inPopulation ? divisiveness(inPopulation.spread, population.typicalSpread) : 1;
+  for (let i = 0; i < weights.length; i++) {
+    const pa = a[i] as number;
+    const pb = b[i] as number;
+    const weight = weights[i] as number;
     agreed += weight * (pa * pb + (1 - pa) * (1 - pb));
     total += weight;
   }
-  if (total === 0) return { mean: line.agreementMean, strength };
-  const mean = line.agreementMean + line.slope * (agreed / total - line.profileMean);
+  return total === 0 ? null : agreed / total;
+}
+
+/** The predicted agreement through the line, kept between 5% and 95%. */
+export function startFrom(agreement: number | null, settings: ProfilePriorSettings): Prior {
+  const { line, strength } = settings;
+  if (agreement === null) return { mean: line.agreementMean, strength };
+  const mean = line.agreementMean + line.slope * (agreement - line.profileMean);
   return { mean: Math.min(HIGHEST, Math.max(LOWEST, mean)), strength };
 }
 

@@ -4,10 +4,8 @@ How afinidad computes compatibility, with which data, and how it was checked. To
 see the [README](../README.md).
 
 > Status: the model is specified and its pieces are in the app's code, but no page shows them
-> yet. The reference population and the settings of the taste profile come from MovieLens 32M,
-> fitted with the app's code. The calibration of the compatibility still comes from a
-> prototype run on 2026-11-16 on the small MovieLens dataset. The model is not published in
-> the app until that calibration is redone here and shows that it beats the baselines.
+> yet. The reference population, the settings of the taste profile and the calibration of the
+> compatibility come from MovieLens 32M, fitted and checked with the app's code on 2026-11-17.
 
 ## What the percentage means
 
@@ -23,20 +21,20 @@ liked it less.
 - **How rare a film is does not change the percentage.** Only how much it splits opinions does.
 - **It always comes with a 90% interval.** Fewer films in common, wider interval.
 
-What the numbers look like, in the prototype:
+What the numbers look like, for a pair whose profiles start at the base rate:
 
 | Pair                                | Compatibility | 90% interval |
 | ----------------------------------- | ------------- | ------------ |
-| The average pair                    | 58.5%         |              |
-| Nothing in common yet               | 59%           | 48 to 68     |
-| 5 films in common, 4 agreements     | 60%           | 50 to 70     |
-| 200 films in common, 130 agreements | 63%           | 59 to 68     |
-| 200 films in common, all agreements | 90%           | 87 to 93     |
-| 200 films in common, no agreements  | 14%           | 11 to 18     |
+| The average pair                    | 57.8%         |              |
+| Nothing in common yet               | 58%           | 43 to 72     |
+| 5 films in common, 4 agreements     | 61%           | 47 to 74     |
+| 200 films in common, 130 agreements | 64%           | 59 to 69     |
+| 200 films in common, all agreements | 94%           | 91 to 96     |
+| 200 films in common, no agreements  | 8%            | 5 to 11      |
 
-The estimates for real pairs in that dataset landed between about 47% and 72%. A 58% is an
-average pair, not a bad one: two people picked at random agree on a little more than half of
-the films.
+On held-out pairs, what the model said averaged from 47% in its lowest group to 77% in its
+highest (see Calibration). A 58% is an average pair, not a bad one: two people picked at
+random agree on a little more than half of the films.
 
 ## How it is shown
 
@@ -65,8 +63,8 @@ pairs: "more compatible than 80% of pairs".
    agreement pairs show, kept between 5% and 95%. This is what is left when there are few or
    no films in common.
 4. **Putting them together.** The result is a Beta distribution: the taste profiles set where
-   it starts, worth a fixed number of films, and the films in common move it. In the prototype
-   that number came out between 32 and 64 films.
+   it starts, worth a fixed number of films, and the films in common move it. On MovieLens 32M
+   that number came out at 32 films.
 5. **The interval** is the 5th to the 95th percentile of that distribution.
 
 ## The taste profile
@@ -102,7 +100,7 @@ the person's own scale.
 
 | Signal                         | How it enters                                                                                                | Checked?                                |
 | ------------------------------ | ------------------------------------------------------------------------------------------------------------ | --------------------------------------- |
-| Rating                         | On the person's own scale                                                                                    | Yes, in the prototype                   |
+| Rating                         | On the person's own scale                                                                                    | Yes, on MovieLens 32M                   |
 | Like without a rating          | As the average of that person's own rated and liked films; 1.0 deviations above their mean if they have none | No: MovieLens has no likes              |
 | Rewatch without a rating       | As the average of that person's own rated and rewatched films; 0.8 above their mean if they have none        | No: MovieLens has no rewatches          |
 | Watched, no rating and no like | Weakly positive: 0.25 above their mean, counted as a quarter of a rating                                     | No: these two numbers are an assumption |
@@ -188,21 +186,36 @@ the model had seen.
 
 ### Calibration
 
-From the prototype on `ml-latest-small`, not yet redone with the app's code. A sample of 6,717
-pairs of people with at least 25 films in common, half to choose the prior strength and half
-to evaluate. 20% of the films in common of each pair were hidden.
+On MovieLens 32M, with the app's own code. Pairs of the 988 held-out people with 25 films in
+common or more. A film both kept for the test is hidden and predicted; a film neither kept for
+it counts as a film in common; the profiles learn only from the 70% they saw. Half of the
+pairs, drawn with a fixed seed, choose the line of the profiles and how many films the start
+is worth; the other half, 32,487 pairs with 97,188 hidden films, are below.
 
-| It said | It happened |
-| ------- | ----------- |
-| 47.8%   | 47.8%       |
-| 52.9%   | 52.8%       |
-| 57.5%   | 57.3%       |
-| 62.2%   | 62.7%       |
-| 66.9%   | 64.1%       |
-| 71.2%   | 74.4%       |
+| It said | It happened | Hidden films, weighted |
+| ------- | ----------- | ---------------------- |
+| 46.7%   | 48.5%       | 9,544                  |
+| 52.9%   | 54.7%       | 20,479                 |
+| 57.5%   | 57.4%       | 31,424                 |
+| 62.2%   | 61.7%       | 23,134                 |
+| 67.0%   | 65.6%       | 9,887                  |
+| 71.8%   | 72.0%       | 2,331                  |
+| 76.7%   | 76.3%       | 209                    |
 
-Calibration error: 0.41 points. Whether two people agree on one given film stays hard to
-predict: the model improves on always answering the base rate by about 1%.
+Calibration error: 0.87 points. The line came out with a slope of 2.0: profiles pull toward
+the middle, so what they predict is stretched. The start is worth 32 films.
+
+Whether two people agree on one given film stays hard to predict:
+
+| Prediction for a hidden film               | Squared error (Brier) |
+| ------------------------------------------ | --------------------- |
+| Always the base rate                       | 0.2433                |
+| The base rate moved by the films in common | 0.2407                |
+| The profiles moved by the films in common  | 0.2406                |
+
+The model is 1.1% better than always the base rate, nearly all of it from the films in
+common. Starting from the two profiles instead of the base rate adds 0.03%: on MovieLens the
+profiles say very little about whether two people will agree.
 
 ### Speed
 
@@ -214,11 +227,9 @@ M4). Not measured on a phone.
 - **Likes, rewatches and watched-only films.** MovieLens only has ratings.
 - **The interval of the compatibility.** The true compatibility of a pair cannot be observed,
   so the interval was checked only for narrowing with more films in common.
-- **The prior strength.** The prototype chose 64; at that value 5 films in common give an
-  interval 19 points wide. It is set in the final validation.
-- **The calibration of the compatibility,** on MovieLens 32M with the app's code: the line
-  that turns the agreement of two profiles into where a pair starts, and how many films that
-  start is worth. So far they come from 607 people.
+- **What the profiles add to a pair.** On MovieLens they barely improve on starting every
+  pair at the base rate. Whether that holds for Letterboxd profiles, which have more films
+  each, is not known.
 - **Two numbers of the reference population.** That a film starts worth 5 ratings comes from
   the prototype, and the minimum of 20 ratings is a choice. Neither was tuned on MovieLens 32M.
 - **The rule that keeps 600 attributes,** which counts all kinds together. It was not compared

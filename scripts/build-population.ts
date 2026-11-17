@@ -17,6 +17,7 @@ import {
 } from '#adapters/movielens/population.ts';
 import { seededRandom } from '#adapters/random/seeded-random.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
+import { fitCompatibility } from '#domain/fit-compatibility.ts';
 import { fitTaste, type HeldOutPerson } from '#domain/fit-taste.ts';
 import type { Kind } from '#domain/taste-profile.ts';
 
@@ -90,7 +91,21 @@ console.log(`\nFitting the taste profile on ${heldOut.length} people`);
 const started = performance.now();
 const fit = fitTaste(heldOut, asPopulation(built), START);
 const minutes = ((performance.now() - started) / 60_000).toFixed(1);
-const reference = { ...built, taste: fit.settings };
+const referenceFilms = built.reference.flatMap((id) => {
+  const film = byId.get(id);
+  return film ? [film] : [];
+});
+console.log(`Fitting where pairs start, on ${referenceFilms.length} reference films`);
+const pairs = fitCompatibility(
+  heldOut,
+  asPopulation(built),
+  fit.settings,
+  referenceFilms,
+  // Its own stream, so the split of pairs does not depend on what came before.
+  seededRandom(SEED + 1),
+  { minInCommon: summary.minInCommon },
+);
+const reference = { ...built, taste: fit.settings, compatibility: pairs.settings };
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'reference.json'), `${JSON.stringify(reference)}\n`);
 writeFileSync(
@@ -99,7 +114,8 @@ writeFileSync(
 
 \`reference.json\` is a transformation of the ${SOURCE} dataset of GroupLens Research. It holds
 aggregates only: per film, a general score and a spread; for all of it, a few totals and the
-settings of the taste profile. No person and no single rating.
+settings of the taste profile and of where the compatibility of a pair starts. No person and
+no single rating.
 
 It is distributed under the license conditions of that dataset, copied below from its README,
 and not under the license of the afinidad source code. Neither the University of Minnesota nor
@@ -139,3 +155,17 @@ console.log(
 console.log(
   `  inside the 90% interval: ${(100 * fit.test.inside).toFixed(1)}% of the test ratings`,
 );
+const { evaluation } = pairs;
+const { line } = pairs.settings;
+console.log(
+  `  line of the profiles: mean ${line.profileMean.toFixed(4)} → ${line.agreementMean.toFixed(4)}, slope ${line.slope.toFixed(3)} · a start worth ${pairs.settings.strength} films`,
+);
+console.log(
+  `  Brier on ${evaluation.hidden} hidden films of ${evaluation.pairs} pairs: base rate ${evaluation.baseBrier.toFixed(5)} · base rate + films in common ${evaluation.flatBrier.toFixed(5)} · profiles + films in common ${evaluation.brier.toFixed(5)}`,
+);
+console.log(`  calibration error: ${(100 * evaluation.calibrationError).toFixed(2)} points`);
+for (const bin of evaluation.calibration) {
+  console.log(
+    `    said ${(100 * bin.said).toFixed(1)}% · happened ${(100 * bin.happened).toFixed(1)}% · weight ${bin.weight.toFixed(0)}`,
+  );
+}
