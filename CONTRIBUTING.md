@@ -48,10 +48,10 @@ people, not in fixtures either.
 
 Everything is in `.github/workflows/`. Actions are pinned by commit and Dependabot moves them.
 
-| Workflow | Job      | When                        | What it checks                                               |
-| -------- | -------- | --------------------------- | ------------------------------------------------------------ |
-| `ci`     | `checks` | push to main and every PR   | Biome, svelte-check, public tree, `npm audit`, Vitest, build |
-| `ci`     | `e2e`    | same, after `checks` passes | Playwright                                                   |
+| Workflow | Job      | When                        | What it checks                                                                          |
+| -------- | -------- | --------------------------- | --------------------------------------------------------------------------------------- |
+| `ci`     | `checks` | push to main and every PR   | Biome, svelte-check, public tree, `npm audit` of production dependencies, Vitest, build |
+| `ci`     | `e2e`    | same, after `checks` passes | Playwright                                                                              |
 
 ## Release (maintainers)
 

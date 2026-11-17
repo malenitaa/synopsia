@@ -27,8 +27,12 @@ jobs:
       - run: npm ci
       # 1. Lint, types and public tree
       - run: npm run lint
-      # Fails from moderate up: there is a low advisory in deepmerge, used by the build and never shipped to the server.
-      - run: npm audit --audit-level=moderate
+      # What ships to the server fails from moderate up. An advisory in a development tool with
+      # no fixed version would otherwise stop every PR, so those are shown without failing.
+      - run: npm audit --omit=dev --audit-level=moderate
+      - name: npm audit of development tools (shown, does not fail)
+        run: npm audit --audit-level=moderate
+        continue-on-error: true
       # 2. Unit and integration (synthetic fixtures, no network)
       - run: npm test
       - run: npm run build
