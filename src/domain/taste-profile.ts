@@ -90,12 +90,27 @@ export function tasteProfile(
   population: Population,
   settings: TasteSettings,
 ): TasteProfile {
-  const observed: { film: CatalogFilm; value: number; weight: number }[] = [];
+  const observed: Observation[] = [];
   for (const [key, opinion] of opinions(history)) {
     const film = films.get(key);
     if (film) observed.push({ film, value: opinion.value, weight: opinion.weight });
   }
+  return profileFrom(observed, population, settings);
+}
 
+/** An opinion on a catalog film: on the person's own scale, and how much it counts. */
+export interface Observation {
+  film: CatalogFilm;
+  value: number;
+  weight: number;
+}
+
+/** The profile from opinions already read on the person's own scale. */
+export function profileFrom(
+  observed: readonly Observation[],
+  population: Population,
+  settings: TasteSettings,
+): TasteProfile {
   const counts = new Map<string, { kind: Kind; id: string; films: number }>();
   for (const { film } of observed) {
     for (const kind of KINDS) {

@@ -3,11 +3,11 @@
 How afinidad computes compatibility, with which data, and how it was checked. To use the web,
 see the [README](../README.md).
 
-> Status: the model is specified and prototyped. It is not in the app yet. The reference
-> population is built from MovieLens 32M. The other numbers below come from a prototype run on
-> 2026-11-16 on the small MovieLens dataset, not from the final validation. The model is not
-> published in the app until that validation is written here and shows that it beats the
-> baselines.
+> Status: the model is specified and its pieces are in the app's code, but no page shows them
+> yet. The reference population and the settings of the taste profile come from MovieLens 32M,
+> fitted with the app's code. The calibration of the compatibility still comes from a
+> prototype run on 2026-11-16 on the small MovieLens dataset. The model is not published in
+> the app until that calibration is redone here and shows that it beats the baselines.
 
 ## What the percentage means
 
@@ -87,12 +87,16 @@ For each person, the model explains each of their ratings as a sum:
   a closed form. It gives each prediction its own uncertainty.
 - **At most 600 attributes per person,** the ones that show up in the most of their films.
 
-How fast each kind of attribute is believed, as found by the prototype. A lower number means
-it is believed sooner:
+How fast each kind of attribute is believed, chosen on MovieLens 32M (see Validation). A lower
+number means it is believed sooner:
 
-| Genre | Cast | Director | Decade | Country | Composer |
-| ----- | ---- | -------- | ------ | ------- | -------- |
-| 2     | 2    | 5        | 10     | 10      | 50       |
+| Genre | Cast  | Director | Decade | Country | Composer |
+| ----- | ----- | -------- | ------ | ------- | -------- |
+| 2     | 0.125 | 5        | 10     | 40      | 12.5     |
+
+Cast is believed soonest: what a person adds for the people in a film says more about their
+next rating than its country does. The noise of a rating is 0.651, in deviations squared of
+the person's own scale.
 
 ## Signals used
 
@@ -112,21 +116,25 @@ it is believed sooner:
 
 ## Reference population and its biases
 
-Built on 2026-11-16 from MovieLens 32M with `npm run population`. Two runs over the same
+Built on 2026-11-17 from MovieLens 32M with `npm run population`. Two runs over the same
 dataset write the same file.
 
-| What                                                | Number             |
-| --------------------------------------------------- | ------------------ |
-| People                                              | 200,547 of 200,948 |
-| Ratings of films found in the Wikidata catalog      | 31,249,220 (97.7%) |
-| MovieLens films found in the catalog                | 43,720 of 87,585   |
-| MovieLens films with 20 ratings or more found in it | 20,211 of 23,350   |
-| Films in the file                                   | 20,179             |
-| Typical spread of a film, in deviations             | 0.914              |
-| Films in common on which a pair agrees              | 57.9%              |
+| What                                                | Number               |
+| --------------------------------------------------- | -------------------- |
+| People                                              | 200,547 of 200,948   |
+| Ratings of films in the catalog in the film scores  | 31,200,206 (97.6%)   |
+| Ratings held out to fit the taste profile           | 49,014 of 988 people |
+| MovieLens films found in the catalog                | 43,720 of 87,585     |
+| MovieLens films with 20 ratings or more found in it | 20,211 of 23,350     |
+| Films in the file                                   | 20,170               |
+| Typical spread of a film, in deviations             | 0.914                |
+| Films in common on which a pair agrees              | 57.8%                |
 
-- **What the file holds.** Per film, how it does in general and how much it splits opinions.
-  No person and no single rating.
+- **What the file holds.** Per film, how it does in general and how much it splits opinions,
+  and the settings of the taste profile. No person and no single rating.
+- **Held-out ratings.** 0.5% of the people, drawn with a fixed seed, have 30% of their ratings
+  held out. Those never reach the film scores, so the taste profile is judged on ratings
+  nothing in the file has seen.
 - **How a film's numbers are computed.** Each rating is first read on the scale of the person
   who gave it. The film's general score is the mean of those, and its spread is how far apart
   they are. Both start from an average film, worth 5 ratings: a film with few ratings stays
@@ -138,9 +146,12 @@ dataset write the same file.
   not have.
 - **Half of the MovieLens films are not in the catalog,** but they are little-rated ones: they
   add up to 2.3% of the ratings. Films are matched by IMDb id.
-- **How the 57.9% is measured.** 2,000 people are drawn with a fixed seed; every pair of them
-  with 25 films in common or more counts, 334,252 pairs. Drawing other people moved it between
+- **How the 57.8% is measured.** 2,000 people are drawn with a fixed seed; every pair of them
+  with 25 films in common or more counts, 287,561 pairs. Drawing other people moved it between
   57.5% and 57.9%. Asking for 10 films in common gave 57.6%, and for 50, 58.2%.
+- **Why a film starts worth 5 ratings.** In the prototype, 5 predicted held-out ratings better
+  than 2, 10 or 20. It was not chosen again on MovieLens 32M: each try means fitting the taste
+  profile again, and that takes about 45 minutes.
 - **The weights are mild.** A film weighs its spread over the typical one, kept between 0.5
   and 2. Eight films in ten weigh between 0.82 and 1.16; 6 films reach 2 and none goes down
   to 0.5.
@@ -149,29 +160,37 @@ dataset write the same file.
 
 ## Validation
 
-All of this is the prototype on `ml-latest-small`: 607 people, 98,788 ratings. The final
-validation runs the app's own code on MovieLens 32M.
-
 ### Predicting hidden ratings
 
-20% of each person's ratings were hidden and predicted. Hyperparameters were chosen on a
-separate 10%, never on the hidden part.
+On MovieLens 32M, with the app's own code, run on 2026-11-17 by `npm run population`. For each
+of the 988 held-out people, the taste profile learns from 70% of their ratings. How fast each
+kind of attribute is believed and the noise are chosen on another 10%. The last 20% is only
+for the error below.
 
-| Prediction                   | Error (RMSE) on own scale | In stars |
-| ---------------------------- | ------------------------- | -------- |
-| The person's own mean        | 1.027                     | 0.945    |
-| How the film does in general | 0.956                     | 0.879    |
-| The model                    | 0.908                     | 0.833    |
+| Prediction                   | Error (RMSE) on own scale |
+| ---------------------------- | ------------------------- |
+| The person's own mean        | 1.021                     |
+| How the film does in general | 0.928                     |
+| The taste profile            | 0.882                     |
 
-The model's error is 5.0% lower than the film's general score and 11.6% lower than the
-person's mean. Its 90% interval contained 86.2% of the hidden ratings: slightly too narrow.
-The noise was estimated on ratings the model had seen; it has to be estimated on ratings it
-has not.
+Over 32,674 test ratings, the profile's error is 5.0% lower than the film's general score and
+13.6% lower than the person's mean. Its 90% interval contained 90.7% of the test ratings: the
+noise, estimated on ratings the profiles had not seen, gives intervals of the right width.
+
+How the settings were chosen: one kind of attribute at a time, a quarter, half, twice and four
+times its strength were tried, keeping whichever predicted the 10% best, until a full round
+changed nothing. It started at the prototype's values. One more round from the result found
+nothing better.
+
+The prototype on `ml-latest-small` (607 people) had given 0.908 for the profile against 0.956
+for the film, and its interval contained only 86.2%: there the noise was estimated on ratings
+the model had seen.
 
 ### Calibration
 
-A sample of 6,717 pairs of people with at least 25 films in common, half to choose the prior
-strength and half to evaluate. 20% of the films in common of each pair were hidden.
+From the prototype on `ml-latest-small`, not yet redone with the app's code. A sample of 6,717
+pairs of people with at least 25 films in common, half to choose the prior strength and half
+to evaluate. 20% of the films in common of each pair were hidden.
 
 | It said | It happened |
 | ------- | ----------- |
@@ -197,14 +216,13 @@ M4). Not measured on a phone.
   so the interval was checked only for narrowing with more films in common.
 - **The prior strength.** The prototype chose 64; at that value 5 films in common give an
   interval 19 points wide. It is set in the final validation.
-- **Scale.** The validation ran on 607 people. Only the reference population comes from
-  MovieLens 32M so far.
+- **The calibration of the compatibility,** on MovieLens 32M with the app's code: the line
+  that turns the agreement of two profiles into where a pair starts, and how many films that
+  start is worth. So far they come from 607 people.
 - **Two numbers of the reference population.** That a film starts worth 5 ratings comes from
   the prototype, and the minimum of 20 ratings is a choice. Neither was tuned on MovieLens 32M.
-- **How fast each kind of attribute is believed, and the noise,** on MovieLens 32M. They need
-  the taste profile in the app's code.
-- **The code.** The prototype is separate from the app. The final validation runs the app's
-  code.
+- **The rule that keeps 600 attributes,** which counts all kinds together. It was not compared
+  with keeping every genre, decade and country first.
 
 ## Data and licenses
 

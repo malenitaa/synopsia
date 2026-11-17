@@ -19,6 +19,7 @@ export function fakePopulation(films: Record<string, PopulationFilm>): Populatio
   return {
     baseAgreement: PROTOTYPE_PRIOR.mean,
     typicalSpread: TYPICAL_SPREAD,
+    taste: null,
     film: (id) => films[id] ?? null,
   };
 }

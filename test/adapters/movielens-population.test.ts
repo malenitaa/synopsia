@@ -8,8 +8,9 @@ import {
 } from '#adapters/movielens/population.ts';
 import { seededRandom } from '#adapters/random/seeded-random.ts';
 import { divisiveness, filmInPopulation } from '#domain/population.ts';
+import { PROTOTYPE_TASTE } from '../fakes/population.ts';
 
-const OPTIONS = { shrinkage: 4, minRatings: 2, sample: 100, minInCommon: 1 };
+const OPTIONS = { shrinkage: 4, minRatings: 2, sample: 100, minInCommon: 1, heldOutShare: 0 };
 
 // Everyone here gives two 5s and two 1s, so on their own scale every rating is +1 or -1.
 // A is liked by all, B by none, and C and D split the two kinds of people.
@@ -110,12 +111,48 @@ describe('the reference population built from ratings', () => {
     expect(() => build(PEOPLE, { ...OPTIONS, minInCommon: 5 })).toThrow(/in common/);
   });
 
+  it('holds out part of the ratings of some people, and those never reach the film scores', () => {
+    const many = Array.from({ length: 30 }, (_, i) => person(i % 2 ? 5 : 1, i % 2 ? 1 : 5));
+    const builder = populationBuilder(seededRandom(3), { ...OPTIONS, heldOutShare: 1 });
+    for (const ratings of many) builder.addPerson(ratings);
+    const built = builder.build();
+    const held = builder.heldOut();
+    // Someone whose ratings outside the test are all the same tells nothing apart and is left out.
+    expect(held.length).toBe(built.summary.people);
+    expect(held.length).toBeGreaterThan(20);
+    const seen = held.reduce((sum, p) => sum + p.seen.length, 0);
+    const kept = held.reduce((sum, p) => sum + p.validation.length + p.test.length, 0);
+    expect(seen + kept).toBe(held.length * 4);
+    expect(kept).toBeGreaterThan(0);
+    expect(built.summary).toMatchObject({
+      matchedRatings: seen,
+      heldOutPeople: held.length,
+      heldOutRatings: kept,
+    });
+    for (const p of held) {
+      // Each person's scale comes from what is not kept for the test.
+      const known = [...p.seen, ...p.validation].map((r) => r.value);
+      if (new Set(known).size < 2) continue;
+      const mean = known.reduce((sum, v) => sum + v, 0) / known.length;
+      expect(mean).toBeCloseTo(0, 9);
+    }
+  });
+
+  it('holds nobody out when the share is zero', () => {
+    const builder = populationBuilder(seededRandom(7), OPTIONS);
+    for (const ratings of PEOPLE) builder.addPerson(ratings);
+    expect(builder.heldOut()).toEqual([]);
+    expect(builder.build().summary).toMatchObject({ heldOutPeople: 0, heldOutRatings: 0 });
+  });
+
   it('answers what the domain asks for', () => {
     const population = asPopulation(reference);
     expect(population.film('A')).toEqual({ score: 0.5, spread: reference.films.A?.[1] });
     expect(population.film('NOT THERE')).toBeNull();
     expect(population.baseAgreement).toBe(reference.summary.baseAgreement);
     expect(population.typicalSpread).toBe(reference.summary.typicalSpread);
+    expect(population.taste).toBeNull();
+    expect(asPopulation({ ...reference, taste: PROTOTYPE_TASTE }).taste).toEqual(PROTOTYPE_TASTE);
   });
 });
 

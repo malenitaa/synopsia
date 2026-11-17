@@ -8,6 +8,7 @@ import {
   filmInPopulation,
   typicalSpread,
 } from '#domain/population.ts';
+import type { TasteSettings } from '#domain/taste-profile.ts';
 import type { Population } from '#ports/population.ts';
 import type { Random } from '#ports/random.ts';
 
@@ -30,9 +31,28 @@ export interface Options {
   sample: number;
   /** A pair counts toward the base rate from this many films in common. */
   minInCommon: number;
+  /**
+   * The share of people whose ratings are partly held out to fit the taste profile. 30% of
+   * their ratings never reach the film scores, so the profiles are judged on ratings nothing
+   * in the population has seen.
+   */
+  heldOutShare: number;
 }
 
-export const DEFAULTS: Options = { shrinkage: 5, minRatings: 20, sample: 2000, minInCommon: 25 };
+export const DEFAULTS: Options = {
+  shrinkage: 5,
+  minRatings: 20,
+  sample: 2000,
+  minInCommon: 25,
+  heldOutShare: 0.005,
+};
+
+/** A held-out person, by catalog id, with each rating on their own scale. */
+export interface HeldOutRatings {
+  seen: { film: string; value: number }[];
+  validation: { film: string; value: number }[];
+  test: { film: string; value: number }[];
+}
 
 /** The file that ships. Each film is `[score, spread]`, by catalog id. */
 export interface ReferencePopulation {
@@ -49,8 +69,12 @@ export interface ReferencePopulation {
     baseAgreement: number;
     pairs: number;
     minInCommon: number;
+    heldOutPeople: number;
+    heldOutRatings: number;
   };
   films: Record<string, [score: number, spread: number]>;
+  /** Fitted on the held-out ratings after the rest is built. */
+  taste?: TasteSettings;
 }
 
 const round = (value: number, decimals: number) => {
@@ -65,31 +89,50 @@ const round = (value: number, decimals: number) => {
 export function populationBuilder(random: Random, options: Options = DEFAULTS) {
   const films = new Map<string, FilmRatings>();
   const sampled: Map<string, number>[] = [];
+  const heldOut: HeldOutRatings[] = [];
+  let heldOutRatings = 0;
   let people = 0;
   let ratings = 0;
   let matchedRatings = 0;
 
   function addPerson(ofPerson: readonly PersonRating[]): void {
-    // Their scale comes from everything they rated, also films the catalog lacks.
-    const own = ownScale(ofPerson.map((r) => r.rating));
+    const held = random.next() < options.heldOutShare;
+    // Seen, validation or test: 70%, 10% and 20% of the ratings of a held-out person.
+    const parts = ofPerson.map(() => {
+      if (!held) return 0;
+      const draw = random.next();
+      return draw < 0.7 ? 0 : draw < 0.8 ? 1 : 2;
+    });
+    // Their scale comes from everything they rated, also films the catalog lacks, except
+    // what is kept for the test.
+    const own = ownScale(ofPerson.flatMap((r, i) => (parts[i] === 2 ? [] : [r.rating])));
     const onOwnScale = new Map<string, number>();
+    const split: HeldOutRatings = { seen: [], validation: [], test: [] };
     let tellsApart = false;
-    for (const { film, rating } of ofPerson) {
+    ofPerson.forEach(({ film, rating }, i) => {
       const value = own(rating);
       if (value !== 0) tellsApart = true;
-      if (film !== null) onOwnScale.set(film, value);
-    }
+      if (film === null) return;
+      onOwnScale.set(film, value);
+      const part = parts[i] === 0 ? split.seen : parts[i] === 1 ? split.validation : split.test;
+      part.push({ film, value });
+    });
     if (!tellsApart) return;
 
-    for (const [film, value] of onOwnScale) {
+    // Only the seen ratings reach the film scores.
+    for (const { film, value } of split.seen) {
       const sums = films.get(film) ?? { count: 0, sum: 0, sumOfSquares: 0 };
       sums.count += 1;
       sums.sum += value;
       sums.sumOfSquares += value ** 2;
       films.set(film, sums);
     }
+    if (held) {
+      heldOut.push(split);
+      heldOutRatings += split.validation.length + split.test.length;
+    }
     ratings += ofPerson.length;
-    matchedRatings += onOwnScale.size;
+    matchedRatings += split.seen.length;
 
     // Reservoir sampling: every person ends up kept with the same probability.
     if (sampled.length < options.sample) sampled.push(onOwnScale);
@@ -133,12 +176,14 @@ export function populationBuilder(random: Random, options: Options = DEFAULTS) {
         baseAgreement: round(agreed / total, 6),
         pairs,
         minInCommon: options.minInCommon,
+        heldOutPeople: heldOut.length,
+        heldOutRatings,
       },
       films: out,
     };
   }
 
-  return { addPerson, build };
+  return { addPerson, build, heldOut: (): readonly HeldOutRatings[] => heldOut };
 }
 
 /**
@@ -193,6 +238,7 @@ export function asPopulation(reference: ReferencePopulation): Population {
   return {
     baseAgreement: reference.summary.baseAgreement,
     typicalSpread: reference.summary.typicalSpread,
+    taste: reference.taste ?? null,
     film(id) {
       const film = Object.hasOwn(reference.films, id) ? reference.films[id] : undefined;
       return film ? { score: film[0], spread: film[1] } : null;

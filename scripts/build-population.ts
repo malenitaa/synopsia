@@ -8,6 +8,7 @@ import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } 
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import {
+  asPopulation,
   CITATION,
   filmsByMovieId,
   peopleFrom,
@@ -15,12 +16,25 @@ import {
   SOURCE,
 } from '#adapters/movielens/population.ts';
 import { seededRandom } from '#adapters/random/seeded-random.ts';
+import type { CatalogFilm } from '#domain/catalog.ts';
+import { fitTaste, type HeldOutPerson } from '#domain/fit-taste.ts';
+import type { Kind } from '#domain/taste-profile.ts';
 
 const DATASET = 'data/movielens/ml-32m';
 const CATALOG = 'data/catalog/films.json';
 const OUT = 'data/population';
 // Fixed, so two runs over the same dataset keep the same people for the base rate.
 const SEED = 20261116;
+// Where the search for the prior strengths starts: what the prototype found on the small
+// MovieLens dataset.
+const START: Record<Kind, number> = {
+  genres: 2,
+  cast: 2,
+  directors: 5,
+  decades: 10,
+  countries: 10,
+  composers: 50,
+};
 
 for (const [file, hint] of [
   [CATALOG, 'run `npm run catalog` first'],
@@ -41,7 +55,7 @@ function licenseConditions(): string {
   return readme.slice(from, to).trim();
 }
 
-const catalog: { id: string; imdbId: string | null }[] = JSON.parse(readFileSync(CATALOG, 'utf8'));
+const catalog: CatalogFilm[] = JSON.parse(readFileSync(CATALOG, 'utf8'));
 const links = readFileSync(join(DATASET, 'links.csv'), 'utf8');
 const films = filmsByMovieId(links, catalog);
 console.log(
@@ -57,8 +71,26 @@ for await (const ratings of peopleFrom(lines, films)) {
   if (people % 50_000 === 0) console.log(`  ${people} people read`);
 }
 
-const reference = builder.build();
-const { summary } = reference;
+const built = builder.build();
+const { summary } = built;
+
+// The taste profile is fitted on the people whose ratings were partly held out.
+const byId = new Map(catalog.map((film) => [film.id, film]));
+const withFilms = (part: { film: string; value: number }[]) =>
+  part.flatMap(({ film, value }) => {
+    const found = byId.get(film);
+    return found ? [{ film: found, value }] : [];
+  });
+const heldOut: HeldOutPerson[] = builder.heldOut().map((person) => ({
+  seen: withFilms(person.seen).map((rating) => ({ ...rating, weight: 1 })),
+  validation: withFilms(person.validation),
+  test: withFilms(person.test),
+}));
+console.log(`\nFitting the taste profile on ${heldOut.length} people`);
+const started = performance.now();
+const fit = fitTaste(heldOut, asPopulation(built), START);
+const minutes = ((performance.now() - started) / 60_000).toFixed(1);
+const reference = { ...built, taste: fit.settings };
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'reference.json'), `${JSON.stringify(reference)}\n`);
 writeFileSync(
@@ -66,7 +98,8 @@ writeFileSync(
   `# Notice
 
 \`reference.json\` is a transformation of the ${SOURCE} dataset of GroupLens Research. It holds
-aggregates only: per film, a general score and a spread; no person and no single rating.
+aggregates only: per film, a general score and a spread; for all of it, a few totals and the
+settings of the taste profile. No person and no single rating.
 
 It is distributed under the license conditions of that dataset, copied below from its README,
 and not under the license of the afinidad source code. Neither the University of Minnesota nor
@@ -90,4 +123,19 @@ console.log(`  films with at least ${summary.minRatings} ratings: ${summary.film
 console.log(`  typical spread of a film: ${summary.typicalSpread}`);
 console.log(
   `  pairs agree on ${share(summary.baseAgreement, 1)} of their films in common, over ${summary.pairs} pairs with ${summary.minInCommon} or more`,
+);
+console.log(
+  `  taste profile fitted in ${minutes} min on ${summary.heldOutRatings} held-out ratings`,
+);
+console.log(`  prior strengths: ${JSON.stringify(fit.settings.strengths)}`);
+console.log(`  noise: ${fit.settings.noise.toFixed(4)}`);
+const rmse = (n: number) => n.toFixed(4);
+console.log(
+  `  test error: person mean ${rmse(fit.baselines.personMean)} · film in general ${rmse(fit.baselines.film)} · profile ${rmse(fit.test.rmse)} on ${fit.test.ratings} ratings`,
+);
+console.log(
+  `  validation error: profile ${rmse(fit.validation.rmse)} on ${fit.validation.ratings} ratings`,
+);
+console.log(
+  `  inside the 90% interval: ${(100 * fit.test.inside).toFixed(1)}% of the test ratings`,
 );

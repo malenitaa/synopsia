@@ -34,7 +34,8 @@ npm run lint        # Biome + svelte-check + public tree
 npm run test:e2e    # Playwright
 npm run build       # production build in build/
 npm run catalog     # builds data/catalog/ from Wikidata: about 130 queries, several minutes
-npm run population  # builds data/population/ from data/movielens/ml-32m/ and the catalog
+npm run population  # builds data/population/ from data/movielens/ml-32m/ and the catalog;
+                    # fitting the taste profile takes about 45 minutes
 ```
 
 ## Conventions
