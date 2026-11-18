@@ -68,6 +68,13 @@ export function evidenceFromFilmsInCommon(
   return evidence;
 }
 
+/** The mean of the prior moved by the evidence, without its interval: for tables, not for people. */
+export function compatibilityEstimate(evidence: Evidence, prior: Prior): number {
+  const a = prior.strength * prior.mean + evidence.agreements;
+  const b = prior.strength * (1 - prior.mean) + evidence.disagreements;
+  return a / (a + b);
+}
+
 /** The prior moved by the evidence. Less evidence leaves a wider interval. */
 export function compatibility(evidence: Evidence, prior: Prior): Compatibility {
   const a = prior.strength * prior.mean + evidence.agreements;

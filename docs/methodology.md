@@ -47,6 +47,19 @@ pairs: "more compatible than 80% of pairs".
   compatibility is lower. It is given for both ends of the interval too, so with few films in
   common it reads as a range.
 - **It is a comparison with MovieLens pairs,** not with Letterboxd members.
+- **How the pairs are measured.** The 287,561 pairs of the base rate, each with 25 films in
+  common or more, each computed as a pair would be in the app: starting where the average pair
+  does, worth 32 films, moved by its films in common. The file keeps the compatibility at
+  every hundredth of them: 5% of pairs are below 47.9%, half below 57.7%, and 95% below 67.3%.
+
+| Pair                                | Compatibility | More compatible than             |
+| ----------------------------------- | ------------- | -------------------------------- |
+| Nothing in common yet               | 58%           | 51%, between 1% and 99% of pairs |
+| 5 films in common, 4 agreements     | 61%           | 70%, between 4% and 99%          |
+| 200 films in common, 130 agreements | 64%           | 86%, between 57% and 98%         |
+| 200 films in common, all agreements | 94%           | every pair of the table          |
+
+With few films in common the place among pairs is a wide range, and it is shown as one.
 
 ## How it is computed
 

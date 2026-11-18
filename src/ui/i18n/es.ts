@@ -7,6 +7,7 @@ const COMO_CONSEGUIR_UN_CODIGO =
   'Hay que armarlo de nuevo: pedile a la otra persona que lo genere otra vez desde afinidad y te lo mande entero.';
 
 const peliculas = (n: number) => `${n} ${n === 1 ? 'película' : 'películas'}`;
+const porcentaje = (share: number) => `${Math.round(100 * share)} %`;
 const puntajes = (n: number) => `${n} ${n === 1 ? 'puntaje' : 'puntajes'}`;
 
 export const es: Messages = {
@@ -67,6 +68,10 @@ export const es: Messages = {
     both: 'Las dos',
     onlyOther: 'Solo la otra persona',
     ofRatedByBoth: (films) => `De las ${films} que puntuaron las dos`,
+    amongPairs: (share, low, high) =>
+      Math.round(100 * low) === Math.round(100 * high)
+        ? `Más compatibles que el ${porcentaje(share)} de los pares.`
+        : `Más compatibles que el ${porcentaje(share)} de los pares: en algún punto entre el ${porcentaje(low)} y el ${porcentaje(high)}.`,
     youHigher: 'Puntuaste más alto vos',
     same: 'Le pusieron lo mismo',
     otherHigher: 'Puntuó más alto la otra persona',

@@ -22,6 +22,7 @@ export function fakePopulation(films: Record<string, PopulationFilm>): Populatio
     taste: null,
     compatibility: null,
     referenceFilms: [],
+    pairs: [],
     film: (id) => films[id] ?? null,
   };
 }

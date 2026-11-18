@@ -168,6 +168,22 @@ describe('the reference population built from ratings', () => {
     expect(withMore.reference).toEqual(['A', 'B', 'C']);
   });
 
+  it('builds the table of pairs from the films in common of each sampled pair', () => {
+    const builder = populationBuilder(seededRandom(7), OPTIONS);
+    for (const ratings of PEOPLE) builder.addPerson(ratings);
+    builder.build();
+    const table = builder.tableOfPairs({ mean: 0.5, strength: 2 });
+    expect(table).toHaveLength(101);
+    // Six pairs: two agree on everything and four only on A and B.
+    const a = Math.sqrt(3.5 / 8) / TYPICAL;
+    const c = Math.sqrt(6.5 / 8) / TYPICAL;
+    const alike = (1 + 2 * a + 2 * c) / (2 + 2 * a + 2 * c);
+    const mixed = (1 + 2 * a) / (2 + 2 * a + 2 * c);
+    expect(table[0]).toBeCloseTo(mixed, 3);
+    expect(table[100]).toBeCloseTo(alike, 3);
+    expect(table).toEqual([...table].sort((x, y) => x - y));
+  });
+
   it('answers what the domain asks for', () => {
     const population = asPopulation(reference);
     expect(population.film('A')).toEqual({ score: 0.5, spread: reference.films.A?.[1] });

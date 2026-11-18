@@ -5,6 +5,7 @@ const HOW_TO_GET_A_CODE =
   'It has to be built again: ask the other person to generate it again from afinidad and send it whole.';
 
 const films = (n: number) => `${n} ${n === 1 ? 'film' : 'films'}`;
+const percent = (share: number) => `${Math.round(100 * share)}%`;
 const ratings = (n: number) => `${n} ${n === 1 ? 'rating' : 'ratings'}`;
 
 export const en = {
@@ -65,6 +66,10 @@ export const en = {
     both: 'Both',
     onlyOther: 'Only the other person',
     ofRatedByBoth: (films: number) => `Of the ${films} you both rated`,
+    amongPairs: (share: number, low: number, high: number) =>
+      Math.round(100 * low) === Math.round(100 * high)
+        ? `More compatible than ${percent(share)} of pairs.`
+        : `More compatible than ${percent(share)} of pairs: somewhere between ${percent(low)} and ${percent(high)}.`,
     youHigher: 'You rated higher',
     same: 'You gave the same',
     otherHigher: 'The other person rated higher',

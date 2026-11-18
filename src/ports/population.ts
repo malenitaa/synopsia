@@ -14,6 +14,8 @@ export interface Population {
   readonly compatibility: ProfilePriorSettings | null;
   /** The catalog ids of the films two profiles are compared on, most rated first. */
   readonly referenceFilms: readonly string[];
+  /** The compatibility at each percentile of the reference pairs. Empty until it is built. */
+  readonly pairs: readonly number[];
   /** A film by its catalog id. Null when the population has too few ratings of it. */
   film(id: string): PopulationFilm | null;
 }

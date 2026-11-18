@@ -106,7 +106,18 @@ const pairs = fitCompatibility(
   seededRandom(SEED + 1),
   { minInCommon: summary.minInCommon },
 );
-const reference = { ...built, taste: fit.settings, compatibility: pairs.settings };
+// Each sampled pair as it would be shown: starting where the average pair does, worth as many
+// films as was fitted, moved by its films in common.
+const tableOfPairs = builder.tableOfPairs({
+  mean: summary.baseAgreement,
+  strength: pairs.settings.strength,
+});
+const reference = {
+  ...built,
+  taste: fit.settings,
+  compatibility: pairs.settings,
+  pairs: tableOfPairs,
+};
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'reference.json'), `${JSON.stringify(reference)}\n`);
 const report: ValidationReport = {
@@ -169,6 +180,9 @@ console.log(
 );
 console.log(
   `  Brier on ${evaluation.hidden} hidden films of ${evaluation.pairs} pairs: base rate ${evaluation.baseBrier.toFixed(5)} · base rate + films in common ${evaluation.flatBrier.toFixed(5)} · profiles + films in common ${evaluation.brier.toFixed(5)}`,
+);
+console.log(
+  `  table of pairs: 5% of pairs below ${tableOfPairs[5]} · half below ${tableOfPairs[50]} · 95% below ${tableOfPairs[95]}`,
 );
 console.log(`  calibration error: ${(100 * evaluation.calibrationError).toFixed(2)} points`);
 for (const bin of evaluation.calibration) {

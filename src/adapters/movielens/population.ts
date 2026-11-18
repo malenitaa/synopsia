@@ -1,6 +1,8 @@
 // Builds the reference population from MovieLens ratings. Only aggregates leave this file: no
 // person id, and no film with so few ratings that one of them could be read back.
 
+import { pairsTable } from '#domain/among-pairs.ts';
+import { compatibilityEstimate, type Evidence, type Prior } from '#domain/compatibility.ts';
 import type { fitCompatibility } from '#domain/fit-compatibility.ts';
 import type { fitTaste } from '#domain/fit-taste.ts';
 import { ownScale } from '#domain/own-scale.ts';
@@ -90,6 +92,8 @@ export interface ReferencePopulation {
   films: Record<string, [score: number, spread: number]>;
   /** The most rated films, by catalog id, most rated first. */
   reference: string[];
+  /** The compatibility at each percentile of the sampled pairs, once the prior is fitted. */
+  pairs?: number[];
   /** Fitted on the held-out ratings after the rest is built. */
   taste?: TasteSettings;
   compatibility?: ProfilePriorSettings;
@@ -108,6 +112,9 @@ export function populationBuilder(random: Random, options: Options = DEFAULTS) {
   const films = new Map<string, FilmRatings>();
   const sampled: Map<string, number>[] = [];
   const heldOut: HeldOutRatings[] = [];
+  // Weighted films in common of each sampled pair, kept to build the table of pairs once the
+  // prior is known.
+  let evidenceOfPairs: Evidence[] = [];
   let heldOutRatings = 0;
   let people = 0;
   let ratings = 0;
@@ -176,7 +183,8 @@ export function populationBuilder(random: Random, options: Options = DEFAULTS) {
       out[id] = [round(film.score, 4), round(film.spread, 4)];
     }
 
-    const { agreed, total, pairs } = agreementOfPairs(sampled, spreads, typical, options);
+    const { agreed, total, pairs, evidence } = agreementOfPairs(sampled, spreads, typical, options);
+    evidenceOfPairs = evidence;
     if (pairs === 0) {
       throw new Error(`no pair of people has ${options.minInCommon} films in common`);
     }
@@ -205,7 +213,19 @@ export function populationBuilder(random: Random, options: Options = DEFAULTS) {
     };
   }
 
-  return { addPerson, build, heldOut: (): readonly HeldOutRatings[] => heldOut };
+  /** The table of pairs for a prior. Call it after `build`. */
+  function tableOfPairs(prior: Prior): number[] {
+    return pairsTable(evidenceOfPairs.map((e) => compatibilityEstimate(e, prior))).map((v) =>
+      round(v, 4),
+    );
+  }
+
+  return {
+    addPerson,
+    build,
+    heldOut: (): readonly HeldOutRatings[] => heldOut,
+    tableOfPairs,
+  };
 }
 
 /**
@@ -222,6 +242,7 @@ function agreementOfPairs(
   let agreed = 0;
   let total = 0;
   let pairs = 0;
+  const evidence: Evidence[] = [];
   for (let i = 0; i < sampled.length; i++) {
     for (let j = i + 1; j < sampled.length; j++) {
       const [few, many] = order(
@@ -246,9 +267,10 @@ function agreementOfPairs(
       agreed += agreedHere;
       total += totalHere;
       pairs += 1;
+      evidence.push({ agreements: agreedHere, disagreements: totalHere - agreedHere });
     }
   }
-  return { agreed, total, pairs };
+  return { agreed, total, pairs, evidence };
 }
 
 function order<T extends { size: number }>(a: T, b: T): [T, T] {
@@ -263,6 +285,7 @@ export function asPopulation(reference: ReferencePopulation): Population {
     taste: reference.taste ?? null,
     compatibility: reference.compatibility ?? null,
     referenceFilms: reference.reference,
+    pairs: reference.pairs ?? [],
     film(id) {
       const film = Object.hasOwn(reference.films, id) ? reference.films[id] : undefined;
       return film ? { score: film[0], spread: film[1] } : null;
