@@ -44,6 +44,8 @@ export interface Options {
   heldOutShare: number;
   /** How many of the most rated films the taste profiles of a pair are compared on. */
   referenceFilms: number;
+  /** How many of the most rated films recommendations are chosen from. */
+  popularFilms: number;
 }
 
 export const DEFAULTS: Options = {
@@ -53,6 +55,7 @@ export const DEFAULTS: Options = {
   minInCommon: 25,
   heldOutShare: 0.005,
   referenceFilms: 300,
+  popularFilms: 5000,
 };
 
 /**
@@ -92,6 +95,8 @@ export interface ReferencePopulation {
   films: Record<string, [score: number, spread: number]>;
   /** The most rated films, by catalog id, most rated first. */
   reference: string[];
+  /** More of the most rated films, the same way: the ones recommendations come from. */
+  popular?: string[];
   /** The compatibility at each percentile of the sampled pairs, once the prior is fitted. */
   pairs?: number[];
   /** Fitted on the held-out ratings after the rest is built. */
@@ -183,6 +188,9 @@ export function populationBuilder(random: Random, options: Options = DEFAULTS) {
       out[id] = [round(film.score, 4), round(film.spread, 4)];
     }
 
+    const mostRated = [...kept]
+      .sort(([a, x], [b, y]) => y.count - x.count || (a < b ? -1 : a > b ? 1 : 0))
+      .map(([id]) => id);
     const { agreed, total, pairs, evidence } = agreementOfPairs(sampled, spreads, typical, options);
     evidenceOfPairs = evidence;
     if (pairs === 0) {
@@ -206,10 +214,8 @@ export function populationBuilder(random: Random, options: Options = DEFAULTS) {
         heldOutRatings,
       },
       films: out,
-      reference: [...kept]
-        .sort(([a, x], [b, y]) => y.count - x.count || (a < b ? -1 : a > b ? 1 : 0))
-        .slice(0, options.referenceFilms)
-        .map(([id]) => id),
+      reference: mostRated.slice(0, options.referenceFilms),
+      popular: mostRated.slice(0, options.popularFilms),
     };
   }
 

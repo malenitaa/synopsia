@@ -5,6 +5,8 @@ const HOW_TO_GET_A_CODE =
   'It has to be built again: ask the other person to generate it again from afinidad and send it whole.';
 
 const films = (n: number) => `${n} ${n === 1 ? 'film' : 'films'}`;
+// One decimal, and none when it is whole: 4.2, 5.
+const stars = (value: number) => String(Math.round(value * 10) / 10);
 const percent = (share: number) => `${Math.round(100 * share)}%`;
 const ratings = (n: number) => `${n} ${n === 1 ? 'rating' : 'ratings'}`;
 
@@ -16,6 +18,7 @@ export const en = {
     compare: 'Compare with someone',
     code: 'Build my profile code',
     group: 'Pick as a group',
+    recommendations: 'Recommendations',
   },
   language: { label: 'Language' },
   footer: { notAffiliated: 'afinidad is not affiliated with Letterboxd.' },
@@ -48,6 +51,22 @@ export const en = {
     rollAgain: 'Roll again',
     emptyWatchlist:
       'Your watchlist is empty. Add films to your watchlist on Letterboxd, download the export again and bring it back.',
+  },
+  recommendations: {
+    pageTitle: 'Recommendations · afinidad',
+    heading: 'Recommendations',
+    needExport: 'To get recommendations, bring your Letterboxd export first.',
+    intro: (outOf: number) =>
+      `Films you have not watched, among the ${outOf} most rated in the reference population, the ones your taste profile predicts you would like the most.`,
+    range:
+      'Each range is where 9 out of 10 of your ratings of that film would land: one film is hard to predict.',
+    predicted: (estimate: number, low: number, high: number) =>
+      `About ${stars(estimate)}★, between ${stars(low)}★ and ${stars(high)}★`,
+    noRatings:
+      'Your export has no ratings to read the predictions against, so they are shown in order without stars.',
+    loading: 'Working out your recommendations…',
+    unavailable:
+      'Recommendations are not available right now: they need the film catalog and the reference population, and one of them could not be reached.',
   },
   compare: {
     pageTitle: 'Compare · afinidad',

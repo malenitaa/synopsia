@@ -37,3 +37,24 @@ export function answerPopulation(
     },
   };
 }
+
+export type CandidatePoolAnswer =
+  | { status: 200; body: { films: CatalogFilm[] } }
+  | { status: 503; body: { error: 'population-unavailable' } };
+
+/** The catalog films of the most rated films of the population, most rated first. */
+export function answerCandidatePool(
+  reference: ReferencePopulation | null,
+  catalogFilm: (id: string) => CatalogFilm | undefined,
+): CandidatePoolAnswer {
+  if (!reference?.popular) return { status: 503, body: { error: 'population-unavailable' } };
+  return {
+    status: 200,
+    body: {
+      films: reference.popular.flatMap((id) => {
+        const film = catalogFilm(id);
+        return film ? [film] : [];
+      }),
+    },
+  };
+}

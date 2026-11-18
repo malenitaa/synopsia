@@ -8,7 +8,7 @@ import {
   filesFromZip,
   readLetterboxdExport,
 } from '#adapters/letterboxd-export/read-export.ts';
-import { httpPopulation } from '#adapters/population-api/http-population.ts';
+import { httpCandidatePool, httpPopulation } from '#adapters/population-api/http-population.ts';
 import { buildCode, openCode } from '#adapters/profile-code/profile-code.ts';
 import { seededRandom, systemSeed } from '#adapters/random/seeded-random.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
@@ -29,6 +29,7 @@ import {
   type ImportError,
   type Result,
 } from '#domain/history.ts';
+import { type Recommendation, recommend } from '#domain/recommendations.ts';
 import type { CodeError, CodeLevel, SharedProfile } from '#domain/shared-profile.ts';
 import type { CatalogError } from '#ports/catalog.ts';
 import type { Random } from '#ports/random.ts';
@@ -114,4 +115,42 @@ export async function tasteCompatibility(
     loaded.value.reference,
   );
   return result ? { ok: true, value: result } : unavailable;
+}
+
+// Like the population, asked for once per visit and kept only when it arrived.
+let candidatePool: ReturnType<ReturnType<typeof httpCandidatePool>['load']> | undefined;
+const RECOMMENDATIONS = 20;
+
+/**
+ * Recommendations for a history, computed in the browser. The server is asked for the catalog
+ * films of the history, by title and year only, and for the population and its candidate
+ * films as a whole; no request carries a rating.
+ */
+export async function recommendationsFor(
+  history: History,
+): Promise<
+  Result<{ films: Recommendation[]; outOf: number }, { kind: 'recommendations-unavailable' }>
+> {
+  const unavailable = { ok: false, error: { kind: 'recommendations-unavailable' } } as const;
+  population ??= httpPopulation().load();
+  candidatePool ??= httpCandidatePool().load();
+  const [loaded, pool, recognition] = await Promise.all([
+    population,
+    candidatePool,
+    recognizeFilmsOf(history),
+  ]);
+  if (!loaded.ok) population = undefined;
+  if (!pool.ok) candidatePool = undefined;
+  if (!loaded.ok || !pool.ok || !recognition.ok) return unavailable;
+  const recognized = new Map<string, CatalogFilm>(
+    recognition.value.recognized.map((r) => [filmKey(r.film), r.catalog]),
+  );
+  const films = recommend(
+    history,
+    recognized,
+    pool.value,
+    loaded.value.population,
+    RECOMMENDATIONS,
+  );
+  return films ? { ok: true, value: { films, outOf: pool.value.length } } : unavailable;
 }

@@ -7,6 +7,8 @@ const COMO_CONSEGUIR_UN_CODIGO =
   'Hay que armarlo de nuevo: pedile a la otra persona que lo genere otra vez desde afinidad y te lo mande entero.';
 
 const peliculas = (n: number) => `${n} ${n === 1 ? 'película' : 'películas'}`;
+// Un decimal con coma, y ninguno cuando es entero: 4,2, 5.
+const estrellas = (value: number) => String(Math.round(value * 10) / 10).replace('.', ',');
 const porcentaje = (share: number) => `${Math.round(100 * share)} %`;
 const puntajes = (n: number) => `${n} ${n === 1 ? 'puntaje' : 'puntajes'}`;
 
@@ -18,6 +20,7 @@ export const es: Messages = {
     compare: 'Comparar con otra persona',
     code: 'Armar mi código de perfil',
     group: 'Elegir en grupo',
+    recommendations: 'Recomendaciones',
   },
   language: { label: 'Idioma' },
   footer: { notAffiliated: 'afinidad no está afiliada a Letterboxd.' },
@@ -50,6 +53,22 @@ export const es: Messages = {
     rollAgain: 'Tirar de nuevo',
     emptyWatchlist:
       'Tu watchlist está vacía. Sumá películas a tu watchlist en Letterboxd, bajá el export de nuevo y volvé a traerlo.',
+  },
+  recommendations: {
+    pageTitle: 'Recomendaciones · afinidad',
+    heading: 'Recomendaciones',
+    needExport: 'Para recibir recomendaciones, primero traé tu export de Letterboxd.',
+    intro: (outOf) =>
+      `Películas que no viste, entre las ${outOf} más puntuadas de la población de referencia: las que tu perfil de gustos predice que más te van a gustar.`,
+    range:
+      'Cada rango es donde caerían 9 de cada 10 de tus puntajes para esa película: una película sola es difícil de predecir.',
+    predicted: (estimate, low, high) =>
+      `Cerca de ${estrellas(estimate)}★, entre ${estrellas(low)}★ y ${estrellas(high)}★`,
+    noRatings:
+      'Tu export no tiene puntajes contra los que leer las predicciones, así que se muestran en orden y sin estrellas.',
+    loading: 'Calculando tus recomendaciones…',
+    unavailable:
+      'Las recomendaciones no están disponibles ahora: necesitan el catálogo de películas y la población de referencia, y no se pudo llegar a uno de los dos.',
   },
   compare: {
     pageTitle: 'Comparar · afinidad',

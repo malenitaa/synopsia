@@ -1,9 +1,14 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { ReferencePopulation } from '#adapters/movielens/population.ts';
-import { answerPopulation } from '#adapters/population-api/answer.ts';
-import { httpPopulation } from '#adapters/population-api/http-population.ts';
-import { POPULATION_PATH, readPopulationResponse } from '#adapters/population-api/protocol.ts';
+import { answerCandidatePool, answerPopulation } from '#adapters/population-api/answer.ts';
+import { httpCandidatePool, httpPopulation } from '#adapters/population-api/http-population.ts';
+import {
+  CANDIDATE_POOL_PATH,
+  POPULATION_PATH,
+  readCandidatePoolResponse,
+  readPopulationResponse,
+} from '#adapters/population-api/protocol.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
 import { catalogFilm } from '../fakes/catalog.ts';
 
@@ -74,5 +79,44 @@ describe('the reference population over HTTP', () => {
       throw new Error('offline');
     };
     expect((await httpPopulation(broken).load()).ok).toBe(false);
+  });
+});
+
+describe('the films recommendations come from, over HTTP', () => {
+  const pool = answerCandidatePool(reference, (id) => CATALOG.get(id));
+
+  it('serves the catalog films of the most rated films of the population, most rated first', () => {
+    expect(pool.status).toBe(200);
+    if (pool.status !== 200) return;
+    // Only the ones the catalog has: Q900001, Q900003 and Q900005 here.
+    expect(pool.body.films.map((f) => f.id)).toEqual(['Q900001', 'Q900003', 'Q900005']);
+  });
+
+  it('says it is unavailable without a population file or without its list of films', () => {
+    const { popular: _popular, ...withoutPopular } = reference;
+    expect(answerCandidatePool(null, (id) => CATALOG.get(id)).status).toBe(503);
+    expect(answerCandidatePool(withoutPopular, (id) => CATALOG.get(id)).status).toBe(503);
+  });
+
+  it('reads back in the browser, and rejects an answer that is not a list of films', async () => {
+    if (pool.status !== 200) throw new Error('the fixture answers 200');
+    const body = JSON.parse(JSON.stringify(pool.body));
+    expect(readCandidatePoolResponse(body)?.map((f) => f.id)).toEqual([
+      'Q900001',
+      'Q900003',
+      'Q900005',
+    ]);
+    expect(readCandidatePoolResponse({ films: [{ id: 1 }] })).toBeNull();
+    expect(readCandidatePoolResponse([])).toBeNull();
+
+    const asked: string[] = [];
+    const answering: typeof fetch = async (url) => {
+      asked.push(String(url));
+      return Response.json(body);
+    };
+    expect((await httpCandidatePool(answering).load()).ok).toBe(true);
+    expect(asked).toEqual([CANDIDATE_POOL_PATH]);
+    const down: typeof fetch = async () => Response.json({}, { status: 503 });
+    expect((await httpCandidatePool(down).load()).ok).toBe(false);
   });
 });

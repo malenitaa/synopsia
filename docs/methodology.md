@@ -110,6 +110,20 @@ Cast is believed soonest: what a person adds for the people in a film says more 
 next rating than its country does. The noise of a rating is 0.651, in deviations squared of
 the person's own scale.
 
+## Recommendations
+
+`/recommendations` uses the same taste profile, in the browser.
+
+- **Which films:** the 5,000 most rated films of the reference population that are in the
+  catalog. The browser asks for them as a whole, so the server never learns whose list it is.
+- **Which order:** by what the profile predicts, from the most liked. Ties go by catalog id.
+- **What it shows:** the prediction in the stars of the person's export, with the range where 9
+  out of 10 of their ratings of that film would land. That range is wide: on held-out ratings
+  the profile misses by 0.88 deviations of the person's own scale (RMSE).
+- **Never a film already watched:** not when it was recognized in the catalog, and not when a
+  candidate has the title of a watched film and a year at most one off.
+- **Newer films are not candidates:** MovieLens ends in October 2023.
+
 ## Signals used
 
 | Signal                         | How it enters                                                                                                | Checked?                                |

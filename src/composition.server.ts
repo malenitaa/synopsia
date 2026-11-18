@@ -3,7 +3,12 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { answerCandidates, type CandidatesAnswer } from '#adapters/catalog-api/answer.ts';
 import type { ReferencePopulation } from '#adapters/movielens/population.ts';
-import { answerPopulation, type PopulationAnswer } from '#adapters/population-api/answer.ts';
+import {
+  answerCandidatePool,
+  answerPopulation,
+  type CandidatePoolAnswer,
+  type PopulationAnswer,
+} from '#adapters/population-api/answer.ts';
 import { loadCatalogIndex } from '#adapters/wikidata/catalog-file.ts';
 import type { CatalogIndex } from '#domain/film-recognition.ts';
 
@@ -34,8 +39,17 @@ function loadPopulation(path: string): ReferencePopulation | null {
   }
 }
 
-export function answerReferencePopulation(): PopulationAnswer {
+const populationFile = () => {
   population ??= { file: loadPopulation(POPULATION_FILE) };
+  return population.file;
+};
+
+export function answerReferencePopulation(): PopulationAnswer {
   const index = catalogIndex();
-  return answerPopulation(population.file, (id) => index?.byId.get(id));
+  return answerPopulation(populationFile(), (id) => index?.byId.get(id));
+}
+
+export function answerCandidateFilms(): CandidatePoolAnswer {
+  const index = catalogIndex();
+  return answerCandidatePool(populationFile(), (id) => index?.byId.get(id));
 }

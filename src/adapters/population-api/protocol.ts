@@ -8,6 +8,8 @@ import { KINDS, type TasteSettings } from '#domain/taste-profile.ts';
 import type { Population } from '#ports/population.ts';
 
 export const POPULATION_PATH = '/api/population';
+/** The films recommendations come from: the most rated of the population, from the catalog. */
+export const CANDIDATE_POOL_PATH = '/api/population/films';
 
 /** The answer: the reference population with its citation, and the reference catalog films. */
 export interface PopulationBody {
@@ -85,4 +87,16 @@ export function readPopulationResponse(
     },
     reference,
   };
+}
+
+/** The candidate films, or null if the answer is not a list of catalog films. */
+export function readCandidatePoolResponse(body: unknown): CatalogFilm[] | null {
+  if (!isObject(body) || !Array.isArray(body.films)) return null;
+  const films: CatalogFilm[] = [];
+  for (const item of body.films) {
+    const film = readCatalogFilm(item);
+    if (!film) return null;
+    films.push(film);
+  }
+  return films;
 }

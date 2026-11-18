@@ -17,6 +17,7 @@ const OPTIONS = {
   minInCommon: 1,
   heldOutShare: 0,
   referenceFilms: 3,
+  popularFilms: 4,
 };
 
 // Everyone here gives two 5s and two 1s, so on their own scale every rating is +1 or -1.
@@ -89,6 +90,7 @@ describe('the reference population built from ratings', () => {
     expect(Object.keys(reference).sort()).toEqual([
       'citation',
       'films',
+      'popular',
       'reference',
       'source',
       'summary',
@@ -156,6 +158,15 @@ describe('the reference population built from ratings', () => {
     for (const ratings of PEOPLE) builder.addPerson(ratings);
     expect(builder.heldOut()).toEqual([]);
     expect(builder.build().summary).toMatchObject({ heldOutPeople: 0, heldOutRatings: 0 });
+  });
+
+  it('names the most rated films to recommend from, at most as many as asked', () => {
+    const withMore = build([
+      ...PEOPLE,
+      person(5, 1, [{ film: 'E', rating: 5 }]),
+      person(1, 5, [{ film: 'E', rating: 1 }]),
+    ]);
+    expect(withMore.popular).toEqual(['A', 'B', 'C', 'D']);
   });
 
   it('names the most rated films for comparing profiles, at most as many as asked', () => {
