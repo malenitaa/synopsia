@@ -25,6 +25,7 @@
     <a href="/code">{i18n.t.nav.code}</a>
     <a href="/group">{i18n.t.nav.group}</a>
     <a href="/recommendations">{i18n.t.nav.recommendations}</a>
+    <a href="/similar">{i18n.t.nav.similar}</a>
   </nav>
   <div role="group" aria-label={i18n.t.language.label}>
     {#each LOCALES as locale (locale)}

@@ -9,6 +9,10 @@ const COMO_CONSEGUIR_UN_CODIGO =
 const peliculas = (n: number) => `${n} ${n === 1 ? 'película' : 'películas'}`;
 // Un decimal con coma, y ninguno cuando es entero: 4,2, 5.
 const estrellas = (value: number) => String(Math.round(value * 10) / 10).replace('.', ',');
+// 3.865: un punto cada tres cifras.
+const miles = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const enLista = (names: string[]) =>
+  names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} y ${names.at(-1)}`;
 const porcentaje = (share: number) => `${Math.round(100 * share)} %`;
 const puntajes = (n: number) => `${n} ${n === 1 ? 'puntaje' : 'puntajes'}`;
 
@@ -21,6 +25,7 @@ export const es: Messages = {
     code: 'Armar mi código de perfil',
     group: 'Elegir en grupo',
     recommendations: 'Recomendaciones',
+    similar: 'Películas parecidas',
   },
   language: { label: 'Idioma' },
   footer: { notAffiliated: 'afinidad no está afiliada a Letterboxd.' },
@@ -53,6 +58,30 @@ export const es: Messages = {
     rollAgain: 'Tirar de nuevo',
     emptyWatchlist:
       'Tu watchlist está vacía. Sumá películas a tu watchlist en Letterboxd, bajá el export de nuevo y volvé a traerlo.',
+  },
+  similar: {
+    pageTitle: 'Películas parecidas · afinidad',
+    heading: 'Películas parecidas',
+    intro: (outOf) =>
+      `Elegí una película que te encante, entre las ${outOf} más puntuadas de la población de referencia: estas son las que la gente que la puntuó puntúa igual, y lo que tienen en común.`,
+    search: 'Título de la película',
+    noMatch: 'Ninguna de esas películas tiene ese título.',
+    similarTo: 'Parecidas a',
+    none: 'No hay películas lo bastante parecidas a esta.',
+    ratedBoth: (people, agreed) =>
+      `${miles(people)} personas puntuaron las dos, y al ${porcentaje(agreed)} le gustaron o no le gustaron las dos.`,
+    shared: (kind, ...names) => {
+      const list = enLista(names);
+      if (kind === 'directors') return `Dirigida por ${list}`;
+      if (kind === 'composers') return `Música de ${list}`;
+      if (kind === 'cast') return `Con ${list}`;
+      if (kind === 'genres') return `Género: ${list}`;
+      if (kind === 'countries') return `País: ${list}`;
+      return `Las dos de los años ${list}`;
+    },
+    loading: 'Buscando películas parecidas…',
+    unavailable:
+      'Las películas parecidas no están disponibles ahora: necesitan el catálogo de películas y la población de referencia, y no se pudo llegar a uno de los dos.',
   },
   recommendations: {
     pageTitle: 'Recomendaciones · afinidad',

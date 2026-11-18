@@ -9,6 +9,11 @@ import {
   type CandidatePoolAnswer,
   type PopulationAnswer,
 } from '#adapters/population-api/answer.ts';
+import {
+  answerSimilar,
+  type SimilarAnswer,
+  type SimilarTable,
+} from '#adapters/similar-api/answer.ts';
 import { loadCatalogIndex } from '#adapters/wikidata/catalog-file.ts';
 import type { CatalogIndex } from '#domain/film-recognition.ts';
 
@@ -52,4 +57,35 @@ export function answerReferencePopulation(): PopulationAnswer {
 export function answerCandidateFilms(): CandidatePoolAnswer {
   const index = catalogIndex();
   return answerCandidatePool(populationFile(), (id) => index?.byId.get(id));
+}
+
+const SIMILAR_FILE = process.env.SIMILAR_FILE ?? 'data/population/similar.json';
+const LABELS_FILE = process.env.LABELS_FILE ?? 'data/catalog/labels.json';
+
+/** A JSON file the app can work without: null when it is not there or cannot be read. */
+function loadJson<T>(path: string): T | null {
+  if (!existsSync(path)) return null;
+  try {
+    return JSON.parse(readFileSync(path, 'utf8')) as T;
+  } catch {
+    return null;
+  }
+}
+
+// Loaded on the first request and kept, like the catalog.
+let similar: { table: SimilarTable | null; labels: Record<string, string> } | undefined;
+
+export function answerSimilarFilms(id: string): SimilarAnswer {
+  similar ??= {
+    table: loadJson<SimilarTable>(SIMILAR_FILE),
+    labels: loadJson<Record<string, string>>(LABELS_FILE) ?? {},
+  };
+  const { table, labels } = similar;
+  const index = catalogIndex();
+  return answerSimilar(
+    id,
+    table,
+    (x) => index?.byId.get(x),
+    (x) => (Object.hasOwn(labels, x) ? labels[x] : undefined),
+  );
 }

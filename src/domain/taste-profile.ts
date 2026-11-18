@@ -52,7 +52,8 @@ const MAX_ATTRIBUTES = 600;
 
 const keyOf = (kind: Kind, id: string) => `${kind}:${id}`;
 
-function valuesOf(film: CatalogFilm, kind: Kind): readonly string[] {
+/** The values of one kind of attribute of a film; a decade is the first year of it, such as "1990". */
+export function valuesOf(film: CatalogFilm, kind: Kind): readonly string[] {
   if (kind === 'decades')
     return film.year === null ? [] : [String(Math.floor(film.year / 10) * 10)];
   return film[kind];

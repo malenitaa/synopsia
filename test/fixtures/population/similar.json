@@ -1,0 +1,17 @@
+{
+  "source": "Synthetic similar films for tests",
+  "citation": "Synthetic: not derived from any dataset.",
+  "license": "Synthetic test data.",
+  "films": {
+    "Q900001": [
+      ["Q900005", 0.31, 512, 0.74],
+      ["Q900002", 0.22, 300, 0.69],
+      ["Q900006", 0.1, 40, 0.6]
+    ],
+    "Q900005": [["Q900001", 0.31, 512, 0.74]],
+    "Q900002": [["Q900001", 0.22, 300, 0.69]],
+    "Q900003": [],
+    "Q900004": [],
+    "Q900006": [["Q900001", 0.1, 40, 0.6]]
+  }
+}

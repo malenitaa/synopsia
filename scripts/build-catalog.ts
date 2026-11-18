@@ -4,8 +4,7 @@
 //
 // Answers are cached in data/catalog/cache/, so a run that stops can be resumed. Pass --fresh
 // to ask for everything again.
-import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildCatalog, type SetAnswers } from '#adapters/wikidata/catalog.ts';
 import {
@@ -15,46 +14,11 @@ import {
   filmsQuery,
   titlesQuery,
 } from '#adapters/wikidata/queries.ts';
+import { queryService } from '#adapters/wikidata/query-service.ts';
 import { ATTRIBUTES, type Attribute } from '#domain/catalog.ts';
 
-const ENDPOINT = 'https://query.wikidata.org/sparql';
 const OUT = 'data/catalog';
-const CACHE = join(OUT, 'cache');
-// Wikidata asks automated clients to say who they are. Set CATALOG_USER_AGENT to add a contact.
-const USER_AGENT = process.env.CATALOG_USER_AGENT ?? 'film-catalog-builder/0.1';
-const WAIT_BETWEEN_QUERIES_MS = 1000;
-const TIMEOUT_MS = 90_000;
-const ATTEMPTS = 4;
-const FRESH = process.argv.includes('--fresh');
-
-const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-async function ask(query: string, what: string): Promise<string> {
-  const file = join(CACHE, `${createHash('sha256').update(query).digest('hex').slice(0, 24)}.csv`);
-  if (!FRESH && existsSync(file)) return readFileSync(file, 'utf8');
-
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const response = await fetch(`${ENDPOINT}?query=${encodeURIComponent(query)}`, {
-        headers: { 'User-Agent': USER_AGENT, Accept: 'text/csv' },
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-      });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const text = await response.text();
-      // An answer cut short by the service's time limit ends without a line break.
-      if (!text.endsWith('\n')) throw new Error('truncated answer');
-      writeFileSync(file, text);
-      await sleep(WAIT_BETWEEN_QUERIES_MS);
-      return text;
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      if (attempt === ATTEMPTS) throw new Error(`${what}: ${reason}, after ${ATTEMPTS} attempts`);
-      console.log(`  ${what}: ${reason}; trying again`);
-      // Back off a little more each time, so a busy service is not hammered.
-      await sleep(WAIT_BETWEEN_QUERIES_MS * 10 * attempt);
-    }
-  }
-}
+const { ask } = queryService(join(OUT, 'cache'), process.argv.includes('--fresh'));
 
 const name = (set: FilmSet) =>
   `${set.class} ${set.minSitelinks}-${set.maxSitelinks}${set.year === undefined ? '' : ` ${set.year}`}`;
@@ -69,7 +33,6 @@ async function answersFor(set: FilmSet): Promise<SetAnswers> {
   return { films, titles, attributes };
 }
 
-mkdirSync(CACHE, { recursive: true });
 const sets = filmSets(new Date().getFullYear());
 const answers: SetAnswers[] = [];
 for (const [i, set] of sets.entries()) {

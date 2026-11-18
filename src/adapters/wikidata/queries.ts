@@ -75,3 +75,16 @@ export function titlesQuery(set: FilmSet): string {
 export function attributeQuery(set: FilmSet, attribute: Attribute): string {
   return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} ?f wdt:${PROPERTY[attribute]} ?v . FILTER(isIRI(?v)) }`;
 }
+
+/**
+ * The English and multilingual label of each item, for the names shown next to a film. The ids
+ * come from the catalog, but each one is checked so nothing but an item can go into the query.
+ */
+export function labelsQuery(ids: readonly string[]): string {
+  if (ids.length === 0) throw new Error('no ids to ask labels for');
+  for (const id of ids) {
+    if (!/^Q\d+$/.test(id)) throw new Error('an id is not a Wikidata item');
+  }
+  const values = ids.map((id) => `wd:${id}`).join(' ');
+  return `SELECT ?f (SAMPLE(?en) AS ?label) (SAMPLE(?mul) AS ?any) WHERE { VALUES ?f { ${values} } OPTIONAL { ?f rdfs:label ?en FILTER(LANG(?en) = 'en') } OPTIONAL { ?f rdfs:label ?mul FILTER(LANG(?mul) = 'mul') } } GROUP BY ?f`;
+}

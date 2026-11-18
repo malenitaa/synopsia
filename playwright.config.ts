@@ -16,6 +16,8 @@ export default defineConfig({
     env: {
       CATALOG_FILE: 'test/fixtures/catalog/films.json',
       POPULATION_FILE: 'test/fixtures/population/reference.json',
+      SIMILAR_FILE: 'test/fixtures/population/similar.json',
+      LABELS_FILE: 'test/fixtures/catalog/labels.json',
     },
     reuseExistingServer: !process.env.CI,
   },

@@ -11,6 +11,8 @@ import {
 import { httpCandidatePool, httpPopulation } from '#adapters/population-api/http-population.ts';
 import { buildCode, openCode } from '#adapters/profile-code/profile-code.ts';
 import { seededRandom, systemSeed } from '#adapters/random/seeded-random.ts';
+import { httpSimilarFilms } from '#adapters/similar-api/http-similar.ts';
+import type { SimilarBody } from '#adapters/similar-api/protocol.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
 import { compareTaste, type TasteComparison } from '#domain/compare-taste.ts';
 import {
@@ -31,6 +33,7 @@ import {
 } from '#domain/history.ts';
 import { type Recommendation, recommend } from '#domain/recommendations.ts';
 import type { CodeError, CodeLevel, SharedProfile } from '#domain/shared-profile.ts';
+import { searchFilms } from '#domain/similar-films.ts';
 import type { CatalogError } from '#ports/catalog.ts';
 import type { Random } from '#ports/random.ts';
 
@@ -153,4 +156,28 @@ export async function recommendationsFor(
     RECOMMENDATIONS,
   );
   return films ? { ok: true, value: { films, outOf: pool.value.length } } : unavailable;
+}
+
+/** The most rated films of the population, to pick one from. Asked for once per visit. */
+export async function popularFilms(): Promise<
+  Result<CatalogFilm[], { kind: 'films-unavailable' }>
+> {
+  candidatePool ??= httpCandidatePool().load();
+  const pool = await candidatePool;
+  if (pool.ok) return pool;
+  candidatePool = undefined;
+  return { ok: false, error: { kind: 'films-unavailable' } };
+}
+
+const SEARCH_RESULTS = 10;
+
+export function findFilms(films: readonly CatalogFilm[], text: string): CatalogFilm[] {
+  return searchFilms(films, text, SEARCH_RESULTS);
+}
+
+/** The films similar to one. Only its catalog id goes to the server. */
+export function similarTo(
+  id: string,
+): Promise<Result<SimilarBody, { kind: 'similar-unavailable' }>> {
+  return httpSimilarFilms().load(id);
 }

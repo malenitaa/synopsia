@@ -24,6 +24,8 @@ This file is for agents and people who develop afinidad. To use afinidad, read t
 - `scripts/`: what runs outside the app. `build-catalog.ts` builds the film catalog from
   Wikidata into `data/catalog/`, which git ignores. `build-population.ts` builds the reference
   population from MovieLens 32M into `data/population/`, with the notice of its license.
+  `build-similar.ts` builds the table of similar films from MovieLens 32M, and
+  `build-labels.ts` asks Wikidata for the names shown next to them.
 - `docs/`: methodology and decisions (`docs/adr/`).
 
 ## Build and test
@@ -36,6 +38,8 @@ npm run build       # production build in build/
 npm run catalog     # builds data/catalog/ from Wikidata: about 130 queries, several minutes
 npm run population  # builds data/population/ from data/movielens/ml-32m/ and the catalog;
                     # fitting the taste profile takes about 45 minutes
+npm run similar     # builds data/population/similar.json: about 2 minutes, 1.5 GB of memory
+npm run labels      # builds data/catalog/labels.json from Wikidata: about 115 queries
 ```
 
 ## Conventions

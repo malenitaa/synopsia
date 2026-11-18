@@ -124,6 +124,22 @@ the person's own scale.
   candidate has the title of a watched film and a year at most one off.
 - **Newer films are not candidates:** MovieLens ends in October 2023.
 
+## Similar films
+
+`/similar` finds the films the people of MovieLens rate the same way as the one picked.
+
+- **Which films:** the same 5,000 most rated films the recommendations come from.
+- **How alike two films are:** each rating is read on the person's own scale, and the two films
+  are compared over everyone who rated either (cosine similarity, a missing rating counting as
+  the person's mean). A pair needs 20 people who rated both, and the value is pulled toward
+  zero as if 50 more people had rated both without agreeing or disagreeing, so a pair few
+  people rated does not jump to the top. A film that goes against the one picked is never
+  similar to it.
+- **The reason why:** how many people rated both and the share of them who liked or disliked
+  both, plus what the two films have in common in the catalog: director, composer, cast,
+  genre, country and decade, named as Wikidata names them.
+- **What reaches the server:** the catalog id of the film picked, nothing else.
+
 ## Signals used
 
 | Signal                         | How it enters                                                                                                | Checked?                                |

@@ -135,7 +135,8 @@ settings of the taste profile and of where the compatibility of a pair starts. N
 no single rating.
 
 It is distributed under the license conditions of that dataset, copied below from its README,
-and not under the license of the afinidad source code. So is \`validation.json\`, how the model
+and not under the license of the afinidad source code. So is \`similar.json\`, written by
+\`npm run similar\`, and so is \`validation.json\`, how the model
 did on the held-out ratings, which stays where the dataset was built. Neither the University of Minnesota nor
 the GroupLens Research Group endorses afinidad.
 

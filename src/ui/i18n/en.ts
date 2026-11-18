@@ -1,3 +1,5 @@
+import type { Kind } from '#domain/taste-profile.ts';
+
 // English catalog. Its shape is the contract: es.ts must have every key.
 const HOW_TO_EXPORT =
   'Export it from letterboxd.com: in Settings, the Data tab, the Export your data button. Upload the zip it downloads, or the folder if your browser unzipped it.';
@@ -7,6 +9,10 @@ const HOW_TO_GET_A_CODE =
 const films = (n: number) => `${n} ${n === 1 ? 'film' : 'films'}`;
 // One decimal, and none when it is whole: 4.2, 5.
 const stars = (value: number) => String(Math.round(value * 10) / 10);
+// 3,865: a comma every three digits.
+const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const joined = (names: string[]) =>
+  names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 const percent = (share: number) => `${Math.round(100 * share)}%`;
 const ratings = (n: number) => `${n} ${n === 1 ? 'rating' : 'ratings'}`;
 
@@ -19,6 +25,7 @@ export const en = {
     code: 'Build my profile code',
     group: 'Pick as a group',
     recommendations: 'Recommendations',
+    similar: 'Similar films',
   },
   language: { label: 'Language' },
   footer: { notAffiliated: 'afinidad is not affiliated with Letterboxd.' },
@@ -51,6 +58,30 @@ export const en = {
     rollAgain: 'Roll again',
     emptyWatchlist:
       'Your watchlist is empty. Add films to your watchlist on Letterboxd, download the export again and bring it back.',
+  },
+  similar: {
+    pageTitle: 'Similar films · afinidad',
+    heading: 'Similar films',
+    intro: (outOf: number) =>
+      `Pick a film you love, among the ${outOf} most rated in the reference population: these are the films the people who rated it rate the same way, and what they have in common.`,
+    search: 'Film title',
+    noMatch: 'No film among them has that title.',
+    similarTo: 'Similar to',
+    none: 'No film is similar enough to this one.',
+    ratedBoth: (people: number, agreed: number) =>
+      `${thousands(people)} people rated both, and ${percent(agreed)} of them liked or disliked both.`,
+    shared: (kind: Kind, ...names: string[]) => {
+      const list = joined(names);
+      if (kind === 'directors') return `Directed by ${list}`;
+      if (kind === 'composers') return `Music by ${list}`;
+      if (kind === 'cast') return `With ${list}`;
+      if (kind === 'genres') return `Genre: ${list}`;
+      if (kind === 'countries') return `Country: ${list}`;
+      return `Both from the ${list}s`;
+    },
+    loading: 'Looking for similar films…',
+    unavailable:
+      'Similar films are not available right now: they need the film catalog and the reference population, and one of them could not be reached.',
   },
   recommendations: {
     pageTitle: 'Recommendations · afinidad',

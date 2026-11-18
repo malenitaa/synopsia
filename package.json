@@ -24,7 +24,9 @@
     "lint": "biome ci . && svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && bash scripts/public-tree.sh",
     "format": "biome check --write .",
     "catalog": "node scripts/build-catalog.ts",
-    "population": "node scripts/build-population.ts"
+    "population": "node scripts/build-population.ts",
+    "similar": "node scripts/build-similar.ts",
+    "labels": "node scripts/build-labels.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.6",
