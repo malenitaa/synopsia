@@ -14,6 +14,7 @@ import {
   peopleFrom,
   populationBuilder,
   SOURCE,
+  type ValidationReport,
 } from '#adapters/movielens/population.ts';
 import { seededRandom } from '#adapters/random/seeded-random.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
@@ -108,6 +109,11 @@ const pairs = fitCompatibility(
 const reference = { ...built, taste: fit.settings, compatibility: pairs.settings };
 mkdirSync(OUT, { recursive: true });
 writeFileSync(join(OUT, 'reference.json'), `${JSON.stringify(reference)}\n`);
+const report: ValidationReport = {
+  ratings: { validation: fit.validation, test: fit.test, baselines: fit.baselines },
+  pairs: pairs.evaluation,
+};
+writeFileSync(join(OUT, 'validation.json'), `${JSON.stringify(report, null, 2)}\n`);
 writeFileSync(
   join(OUT, 'NOTICE.md'),
   `# Notice
@@ -118,7 +124,8 @@ settings of the taste profile and of where the compatibility of a pair starts. N
 no single rating.
 
 It is distributed under the license conditions of that dataset, copied below from its README,
-and not under the license of the afinidad source code. Neither the University of Minnesota nor
+and not under the license of the afinidad source code. So is \`validation.json\`, how the model
+did on the held-out ratings, which stays where the dataset was built. Neither the University of Minnesota nor
 the GroupLens Research Group endorses afinidad.
 
 ${CITATION}

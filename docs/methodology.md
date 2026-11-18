@@ -153,10 +153,23 @@ dataset write the same file.
 - **The weights are mild.** A film weighs its spread over the typical one, kept between 0.5
   and 2. Eight films in ten weigh between 0.82 and 1.16; 6 films reach 2 and none goes down
   to 0.5.
-- **MovieLens is not Letterboxd.** It has more studio films and its ratings end in 2023. "Only
-  X% of profiles" against it can overstate how rare a taste is.
+- **MovieLens is not Letterboxd.** "Only X% of profiles" against it can overstate how rare a
+  taste is, and the validation below holds for MovieLens people, not for Letterboxd members:
+  - **Which films:** more studio films. Its ratings end in October 2023, so newer films have
+    no general score.
+  - **Who rates:** people on a site that asks for ratings to give recommendations, each with
+    at least 20. A Letterboxd member logs what they watch as a public diary and does not have
+    to rate it. How differently the two rate has not been measured.
+  - **What they give:** MovieLens has only ratings. It has no likes, rewatches or films logged
+    without a rating, so how afinidad reads those is not checked against anything.
+  - **The scale:** both use half stars from 0.5 to 5.
 
 ## Validation
+
+The model is not published in the app unless it beats both baselines below and its
+calibration error is 5 points or less. `npm run population` writes these results to
+`data/population/validation.json`, and the acceptance tests check them there. The dataset is
+not in CI, so in CI those tests are skipped.
 
 ### Predicting hidden ratings
 

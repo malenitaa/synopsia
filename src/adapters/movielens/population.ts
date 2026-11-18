@@ -1,6 +1,8 @@
 // Builds the reference population from MovieLens ratings. Only aggregates leave this file: no
 // person id, and no film with so few ratings that one of them could be read back.
 
+import type { fitCompatibility } from '#domain/fit-compatibility.ts';
+import type { fitTaste } from '#domain/fit-taste.ts';
 import { ownScale } from '#domain/own-scale.ts';
 import {
   divisiveness,
@@ -50,6 +52,15 @@ export const DEFAULTS: Options = {
   heldOutShare: 0.005,
   referenceFilms: 300,
 };
+
+/**
+ * How the model did on the held-out ratings and pairs. It is written next to the population
+ * file so the acceptance criteria can be checked where the dataset was built. It does not ship.
+ */
+export interface ValidationReport {
+  ratings: Omit<ReturnType<typeof fitTaste>, 'settings'>;
+  pairs: ReturnType<typeof fitCompatibility>['evaluation'];
+}
 
 /** A held-out person, by catalog id, with each rating on their own scale. */
 export interface HeldOutRatings {
