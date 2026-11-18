@@ -66,6 +66,15 @@ export const en = {
     both: 'Both',
     onlyOther: 'Only the other person',
     ofRatedByBoth: (films: number) => `Of the ${films} you both rated`,
+    compatibilityHeading: 'Your compatibility',
+    compatibilityValue: (estimate: number) => percent(estimate),
+    compatibilityInterval: (low: number, high: number) =>
+      `90% interval: ${percent(low)} to ${percent(high)}.`,
+    compatibilityMeaning:
+      'The chance that, for a film you both watch, you both like it more than you usually like a film, or both less.',
+    compatibilityLoading: 'Working out your compatibility…',
+    compatibilityUnavailable:
+      'The compatibility is not available right now: it needs the film catalog and the reference population, and one of them could not be reached. The rest of the comparison does not need them.',
     amongPairs: (share: number, low: number, high: number) =>
       Math.round(100 * low) === Math.round(100 * high)
         ? `More compatible than ${percent(share)} of pairs.`

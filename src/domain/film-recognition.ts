@@ -7,6 +7,7 @@ import { type Film, filmKey, type History, type Result } from './history.ts';
 export interface CatalogIndex {
   byTitleAndYear: Map<string, CatalogFilm[]>;
   byTitle: Map<string, CatalogFilm[]>;
+  byId: Map<string, CatalogFilm>;
 }
 
 export interface FilmRecognition {
@@ -30,12 +31,14 @@ export function normalizeTitle(title: string): string {
 export function buildIndex(catalog: readonly CatalogFilm[]): CatalogIndex {
   const byTitleAndYear = new Map<string, CatalogFilm[]>();
   const byTitle = new Map<string, CatalogFilm[]>();
+  const byId = new Map<string, CatalogFilm>();
   const add = (map: Map<string, CatalogFilm[]>, key: string, film: CatalogFilm) => {
     const list = map.get(key);
     if (list) list.push(film);
     else map.set(key, [film]);
   };
   for (const film of catalog) {
+    byId.set(film.id, film);
     // A film goes once under each of its titles, even if two of them normalize the same.
     for (const title of new Set([film.title, ...film.otherTitles].map(normalizeTitle))) {
       if (title === '') continue;
@@ -43,7 +46,7 @@ export function buildIndex(catalog: readonly CatalogFilm[]): CatalogIndex {
       if (film.year !== null) add(byTitleAndYear, `${title}|${film.year}`, film);
     }
   }
-  return { byTitleAndYear, byTitle };
+  return { byTitleAndYear, byTitle, byId };
 }
 
 /**

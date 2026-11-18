@@ -1,5 +1,6 @@
 <script lang="ts">
-  // Minimal page for the comparison without a model. The design comes with the visual direction.
+  // Minimal page for the comparison. The design comes with the visual direction.
+  import type { TasteComparison } from '#domain/compare-taste.ts';
   import type { Film, History, ImportError, Result } from '#domain/history.ts';
   import type { CodeError, SharedProfile } from '#domain/shared-profile.ts';
   import CodePicker from '#ui/CodePicker.svelte';
@@ -8,7 +9,7 @@
   import type { Messages } from '#ui/i18n/en.ts';
   import { codeErrorMessage, importErrorMessage } from '#ui/messages.ts';
   import { bringMyHistory, session } from '#ui/session.svelte.ts';
-  import { compareHistories } from '../../composition.ts';
+  import { compareHistories, tasteCompatibility } from '../../composition.ts';
 
   const i18n = useI18n();
   let other = $state<History | null>(null);
@@ -18,6 +19,27 @@
   const comparison = $derived(
     session.history && other ? compareHistories(session.history, other) : null,
   );
+
+  // The compatibility needs the catalog and the population, so it arrives after the rest.
+  let compatibility = $state<
+    { status: 'working' } | { status: 'done'; result: TasteComparison } | { status: 'unavailable' } | null
+  >(null);
+  let asked = 0;
+  $effect(() => {
+    const mine = session.history;
+    const theirs = other;
+    if (!mine || !theirs) {
+      compatibility = null;
+      return;
+    }
+    const ask = ++asked;
+    compatibility = { status: 'working' };
+    tasteCompatibility(mine, theirs).then((r) => {
+      // Another history may have been brought in while this one was being worked out.
+      if (ask !== asked) return;
+      compatibility = r.ok ? { status: 'done', result: r.value } : { status: 'unavailable' };
+    });
+  });
 
   function onReadMine(r: Result<History, ImportError>) {
     notice = r.ok ? null : (t) => importErrorMessage(t, r.error);
@@ -77,6 +99,24 @@
   {#if session.recognition?.status === 'unavailable'}
     <p role="status">{i18n.t.compare.noCatalog}</p>
   {/if}
+  <section data-testid="compatibility">
+    <h2>{i18n.t.compare.compatibilityHeading}</h2>
+    {#if compatibility?.status === 'done'}
+      {@const c = compatibility.result.compatibility}
+      {@const place = compatibility.result.place}
+      <p data-testid="compatibility-value">{i18n.t.compare.compatibilityValue(c.estimate)}</p>
+      <p>{i18n.t.compare.compatibilityInterval(c.interval.low, c.interval.high)}</p>
+      {#if place}
+        <p>{i18n.t.compare.amongPairs(place.estimate, place.interval.low, place.interval.high)}</p>
+      {/if}
+      <p>{i18n.t.compare.compatibilityMeaning}</p>
+    {:else if compatibility?.status === 'unavailable'}
+      <p role="status">{i18n.t.compare.compatibilityUnavailable}</p>
+    {:else}
+      <p role="status">{i18n.t.compare.compatibilityLoading}</p>
+    {/if}
+  </section>
+
   <section data-testid="counts">
     <h2>{i18n.t.compare.whatYouWatched}</h2>
     <dl>

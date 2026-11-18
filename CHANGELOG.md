@@ -18,5 +18,8 @@ compatibility.
   more than one watchlist, first the ones the most people want.
 - After you bring your export, see how many of your films were recognized in the film catalog and
   which ones were not. If the catalog cannot be reached, everything else keeps working.
+- See your compatibility at `/compare`: a percentage with its 90% interval, and how many pairs of
+  people are less compatible. It is computed in your browser; how it works is in
+  `docs/methodology.md`.
 
 [Unreleased]: https://github.com/malenitaa/afinidad/commits/main

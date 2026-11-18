@@ -8,8 +8,11 @@ import {
   filesFromZip,
   readLetterboxdExport,
 } from '#adapters/letterboxd-export/read-export.ts';
+import { httpPopulation } from '#adapters/population-api/http-population.ts';
 import { buildCode, openCode } from '#adapters/profile-code/profile-code.ts';
 import { seededRandom, systemSeed } from '#adapters/random/seeded-random.ts';
+import type { CatalogFilm } from '#domain/catalog.ts';
+import { compareTaste, type TasteComparison } from '#domain/compare-taste.ts';
 import {
   countFilms,
   favoritesTheOtherHasNotSeen,
@@ -19,7 +22,13 @@ import {
 import { type DiceError, rollDice } from '#domain/dice.ts';
 import { type FilmRecognition, recognizeHistory } from '#domain/film-recognition.ts';
 import { type GroupError, type GroupPick, pickFromWatchlists } from '#domain/group-watchlist.ts';
-import type { Film, History, ImportError, Result } from '#domain/history.ts';
+import {
+  type Film,
+  filmKey,
+  type History,
+  type ImportError,
+  type Result,
+} from '#domain/history.ts';
 import type { CodeError, CodeLevel, SharedProfile } from '#domain/shared-profile.ts';
 import type { CatalogError } from '#ports/catalog.ts';
 import type { Random } from '#ports/random.ts';
@@ -71,4 +80,38 @@ export function pickForTheGroup(
 /** Looks the films of a history up in the catalog. Only titles and years leave the browser. */
 export function recognizeFilmsOf(history: History): Promise<Result<FilmRecognition, CatalogError>> {
   return recognizeHistory(history, httpCatalog());
+}
+
+// Asked for once per visit and kept: it is the same for everyone. A failed load is not kept,
+// so the next comparison tries again.
+let population: ReturnType<ReturnType<typeof httpPopulation>['load']> | undefined;
+
+/**
+ * The compatibility of two histories, computed in the browser. The server is asked for the
+ * catalog films of each history, by title and year only, and for the reference population as
+ * a whole; neither request carries a rating.
+ */
+export async function tasteCompatibility(
+  a: History,
+  b: History,
+): Promise<Result<TasteComparison, { kind: 'compatibility-unavailable' }>> {
+  const unavailable = { ok: false, error: { kind: 'compatibility-unavailable' } } as const;
+  population ??= httpPopulation().load();
+  const [loaded, ofA, ofB] = await Promise.all([
+    population,
+    recognizeFilmsOf(a),
+    recognizeFilmsOf(b),
+  ]);
+  if (!loaded.ok) population = undefined;
+  if (!loaded.ok || !ofA.ok || !ofB.ok) return unavailable;
+  const byKey = (recognition: FilmRecognition) =>
+    new Map<string, CatalogFilm>(recognition.recognized.map((r) => [filmKey(r.film), r.catalog]));
+  const result = compareTaste(
+    a,
+    b,
+    { a: byKey(ofA.value), b: byKey(ofB.value) },
+    loaded.value.population,
+    loaded.value.reference,
+  );
+  return result ? { ok: true, value: result } : unavailable;
 }

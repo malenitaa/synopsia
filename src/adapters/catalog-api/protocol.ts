@@ -32,7 +32,8 @@ export function readRequest(body: unknown): Film[] | null {
   return out;
 }
 
-function readCatalogFilm(x: unknown): CatalogFilm | null {
+/** A catalog film as JSON brought it, or null if any field is not what it should be. */
+export function readCatalogFilm(x: unknown): CatalogFilm | null {
   if (!isObject(x)) return null;
   const {
     id,

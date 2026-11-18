@@ -3,9 +3,10 @@
 How afinidad computes compatibility, with which data, and how it was checked. To use the web,
 see the [README](../README.md).
 
-> Status: the model is specified and its pieces are in the app's code, but no page shows them
-> yet. The reference population, the settings of the taste profile and the calibration of the
-> compatibility come from MovieLens 32M, fitted and checked with the app's code on 2026-11-17.
+> Status: the model is in the app: `/compare` shows the compatibility of two people, computed
+> in the browser. The reference population, the settings of the taste profile and the
+> calibration of the compatibility come from MovieLens 32M, fitted and checked with the app's
+> code on 2026-11-17.
 
 ## What the percentage means
 
