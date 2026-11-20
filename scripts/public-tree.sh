@@ -5,10 +5,12 @@ ALLOWED=(
   README.md LICENSE CONTRIBUTING.md SECURITY.md CHANGELOG.md AGENTS.md CLAUDE.md
   .gitignore .gitattributes .npmrc .nvmrc .env.example
   package.json package-lock.json biome.json tsconfig.json vite.config.ts playwright.config.ts
-  Dockerfile compose.yml .dockerignore
+  Dockerfile .dockerignore
   '.github/*' 'scripts/*.sh' 'scripts/*.ts'
   'src/*' 'static/*' 'test/*' 'e2e/*'
   'docs/*.md' 'docs/adr/*.md'
+  # The film catalog the app ships with: built from Wikidata, which is CC0.
+  catalog/films.json.gz
 )
 failed=0
 while IFS= read -r f; do

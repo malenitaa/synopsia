@@ -9,6 +9,6 @@ export const POST: RequestHandler = async ({ request }) => {
   } catch {
     // A body that is not JSON is answered as an invalid request.
   }
-  const answer = answerCatalogCandidates(body);
+  const answer = await answerCatalogCandidates(body);
   return Response.json(answer.body, { status: answer.status });
 };

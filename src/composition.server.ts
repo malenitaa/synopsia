@@ -14,21 +14,34 @@ import {
   type SimilarAnswer,
   type SimilarTable,
 } from '#adapters/similar-api/answer.ts';
-import { loadCatalogIndex } from '#adapters/wikidata/catalog-file.ts';
+import { loadCatalogIndex, readCatalog } from '#adapters/wikidata/catalog-file.ts';
 import type { CatalogIndex } from '#domain/film-recognition.ts';
+import { read } from '$app/server';
+import shippedCatalog from '../catalog/films.json.gz?url';
 
-const CATALOG_FILE = process.env.CATALOG_FILE ?? 'data/catalog/films.json';
+// The catalog ships with the app as an asset, so it is there on any host. CATALOG_FILE points
+// to another one on disk instead, such as the small synthetic catalog of the end-to-end tests.
+const CATALOG_FILE = process.env.CATALOG_FILE;
 const POPULATION_FILE = process.env.POPULATION_FILE ?? 'data/population/reference.json';
 
+async function loadCatalog(): Promise<CatalogIndex | null> {
+  if (CATALOG_FILE) return loadCatalogIndex(CATALOG_FILE);
+  try {
+    return readCatalog(new Uint8Array(await read(shippedCatalog).arrayBuffer()));
+  } catch {
+    return null;
+  }
+}
+
 // Loaded on the first lookup and kept: the catalog only changes when it is rebuilt.
-let catalog: { index: CatalogIndex | null } | undefined;
+let catalog: Promise<CatalogIndex | null> | undefined;
 const catalogIndex = () => {
-  catalog ??= { index: loadCatalogIndex(CATALOG_FILE) };
-  return catalog.index;
+  catalog ??= loadCatalog();
+  return catalog;
 };
 
-export function answerCatalogCandidates(body: unknown): CandidatesAnswer {
-  return answerCandidates(catalogIndex(), body);
+export async function answerCatalogCandidates(body: unknown): Promise<CandidatesAnswer> {
+  return answerCandidates(await catalogIndex(), body);
 }
 
 // Loaded on the first request and kept, like the catalog.
@@ -49,13 +62,13 @@ const populationFile = () => {
   return population.file;
 };
 
-export function answerReferencePopulation(): PopulationAnswer {
-  const index = catalogIndex();
+export async function answerReferencePopulation(): Promise<PopulationAnswer> {
+  const index = await catalogIndex();
   return answerPopulation(populationFile(), (id) => index?.byId.get(id));
 }
 
-export function answerCandidateFilms(): CandidatePoolAnswer {
-  const index = catalogIndex();
+export async function answerCandidateFilms(): Promise<CandidatePoolAnswer> {
+  const index = await catalogIndex();
   return answerCandidatePool(populationFile(), (id) => index?.byId.get(id));
 }
 
@@ -75,13 +88,13 @@ function loadJson<T>(path: string): T | null {
 // Loaded on the first request and kept, like the catalog.
 let similar: { table: SimilarTable | null; labels: Record<string, string> } | undefined;
 
-export function answerSimilarFilms(id: string): SimilarAnswer {
+export async function answerSimilarFilms(id: string): Promise<SimilarAnswer> {
   similar ??= {
     table: loadJson<SimilarTable>(SIMILAR_FILE),
     labels: loadJson<Record<string, string>>(LABELS_FILE) ?? {},
   };
   const { table, labels } = similar;
-  const index = catalogIndex();
+  const index = await catalogIndex();
   return answerSimilar(
     id,
     table,

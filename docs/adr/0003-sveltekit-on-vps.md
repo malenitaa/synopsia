@@ -1,6 +1,6 @@
 # ADR-0003 · SvelteKit with the Node adapter, on our own VPS
 
-**Date:** 2026-11-15 · **Status:** accepted, public-profile reading retired by ADR-0006 · **Author:** malenitaa
+**Date:** 2026-11-15 · **Status:** replaced by ADR-0012, public-profile reading retired by ADR-0006 · **Author:** malenitaa
 
 ## Context
 

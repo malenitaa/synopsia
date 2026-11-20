@@ -1,11 +1,13 @@
 // Builds the film catalog from the Wikidata query service and writes it to data/catalog/,
-// which git ignores. Run it with `npm run catalog`. It takes several minutes: it sends about
-// 130 queries, one at a time, waiting between them.
+// which git ignores, and compressed to catalog/films.json.gz, which ships with the app and is
+// committed (Wikidata is CC0). Run it with `npm run catalog`. It takes several minutes: it
+// sends about 130 queries, one at a time, waiting between them.
 //
 // Answers are cached in data/catalog/cache/, so a run that stops can be resumed. Pass --fresh
 // to ask for everything again.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { gzipSync } from 'node:zlib';
 import { buildCatalog, type SetAnswers } from '#adapters/wikidata/catalog.ts';
 import {
   attributeQuery,
@@ -18,6 +20,7 @@ import { queryService } from '#adapters/wikidata/query-service.ts';
 import { ATTRIBUTES, type Attribute } from '#domain/catalog.ts';
 
 const OUT = 'data/catalog';
+const SHIPPED = 'catalog/films.json.gz';
 const { ask } = queryService(join(OUT, 'cache'), process.argv.includes('--fresh'));
 
 const name = (set: FilmSet) =>
@@ -41,11 +44,14 @@ for (const [i, set] of sets.entries()) {
 }
 
 const { films, summary } = buildCatalog(answers);
-writeFileSync(join(OUT, 'films.json'), `${JSON.stringify(films)}\n`);
+const json = `${JSON.stringify(films)}\n`;
+writeFileSync(join(OUT, 'films.json'), json);
+// The same bytes for the same catalog, so a rebuild with no changes leaves git clean.
+writeFileSync(SHIPPED, gzipSync(json, { level: 9 }));
 writeFileSync(join(OUT, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
 
 const share = (n: number) => `${n} (${((100 * n) / summary.films).toFixed(1)}%)`;
-console.log(`\nWrote ${summary.films} films to ${join(OUT, 'films.json')}`);
+console.log(`\nWrote ${summary.films} films to ${join(OUT, 'films.json')} and ${SHIPPED}`);
 console.log(`  only a multilingual label: ${share(summary.titledByMulOnly)}`);
 console.log(`  left out for having no title: ${summary.withoutTitle}`);
 console.log(`  year: ${share(summary.withYear)}`);
