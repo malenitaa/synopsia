@@ -1,8 +1,7 @@
 <script lang="ts">
-  import '@fontsource/league-gothic/latin-400.css';
-  import '@fontsource/ibm-plex-mono/latin-400.css';
-  import '@fontsource/ibm-plex-mono/latin-500.css';
-  import '@fontsource/ibm-plex-mono/latin-700.css';
+  import '@fontsource/alfa-slab-one/latin-400.css';
+  import '@fontsource/dm-mono/latin-400.css';
+  import '@fontsource/dm-mono/latin-500.css';
   import '#ui/styles/base.css';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
 

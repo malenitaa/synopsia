@@ -1,15 +1,19 @@
-/* The look of every page: a B-movie poster. Warm grey paper with grain, one loud orange, a
-   yellow for what matters most, a condensed display face and a typewriter for reading. */
+/* The look of every page: a box office. A flat cobalt ground, cream tickets with hard navy
+   shadows, yellow for what matters most, a slab face for titles and a typewriter for reading. */
 
 :root {
-  --bg: #d8d2c4;
+  --bg: #2438e0;
+  /* Text on the ground is cream; text on a ticket or any other paper is ink. */
+  --fg: #fff3d6;
   --ink: #121212;
-  --accent: #ff4b14;
-  --highlight: #ffd21f;
-  --paper: #fbf7ee;
+  --shadow: #121a66;
+  --accent: #ff4a2b;
+  --highlight: #ffd23f;
+  --paper: #fff3d6;
   --rule: rgb(18 18 18 / 0.22);
-  --display: "League Gothic", "Arial Narrow", sans-serif;
-  --text: "IBM Plex Mono", ui-monospace, monospace;
+  --rule-ground: rgb(255 243 214 / 0.35);
+  --display: "Alfa Slab One", Rockwell, serif;
+  --text: "DM Mono", ui-monospace, monospace;
   --gutter: clamp(18px, 4vw, 48px);
   --measure: 46rem;
 }
@@ -29,33 +33,9 @@ body {
   flex-direction: column;
   min-height: 100vh;
   background: var(--bg);
-  color: var(--ink);
+  color: var(--fg);
   font: 400 15px / 1.6 var(--text);
   overflow-x: clip;
-}
-
-/* A wash of orange from two corners, fixed behind the page while it scrolls. */
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background:
-    linear-gradient(120deg, rgb(255 75 20 / 0.28) 0%, transparent 38%),
-    linear-gradient(300deg, rgb(255 75 20 / 0.16) 0%, transparent 45%);
-}
-
-/* Paper grain over everything, without getting in the way of a tap. */
-body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  opacity: 0.3;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ── Header and footer ── */
@@ -69,10 +49,8 @@ body::before {
 }
 
 .wordmark {
-  font: 400 44px / 1 var(--display);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  color: var(--accent);
+  font: 400 32px / 1 var(--display);
+  color: var(--highlight);
   text-decoration: none;
   margin-right: 6px;
 }
@@ -81,15 +59,15 @@ body::before {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 20px;
+  gap: 6px 16px;
   flex: 1;
 }
 
 .site-header nav a {
-  font: 700 12px / 1.4 var(--text);
+  font: 500 12px / 1.4 var(--text);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--fg);
   text-decoration: none;
   padding: 4px 0;
   border-bottom: 2px solid transparent;
@@ -97,29 +75,29 @@ body::before {
 
 .site-header nav a:hover,
 .site-header nav a[aria-current="page"] {
-  border-bottom-color: var(--accent);
+  border-bottom-color: var(--highlight);
 }
 
 /* The way in is the first link, and it looks like the button it is. */
 .site-header nav a:first-child {
-  background: var(--ink);
-  color: var(--highlight);
-  padding: 10px 18px;
-  border-radius: 99px;
+  background: var(--highlight);
+  color: var(--ink);
+  padding: 12px 18px;
+  border-radius: 6px;
   border: 0;
-  box-shadow: 0 0 0 3px var(--highlight);
+  box-shadow: 4px 4px 0 var(--shadow);
   margin-right: 6px;
 }
 
 .site-footer {
   margin-top: 72px;
   padding: 22px var(--gutter) 34px;
-  border-top: 2px solid var(--ink);
+  border-top: 2px solid var(--fg);
   display: flex;
   flex-wrap: wrap;
   gap: 8px 28px;
   justify-content: space-between;
-  font: 700 12px / 1.4 var(--text);
+  font: 500 12px / 1.4 var(--text);
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
@@ -145,19 +123,19 @@ h2,
 h3 {
   font-family: var(--display);
   font-weight: 400;
-  text-transform: uppercase;
-  line-height: 0.9;
+  line-height: 1;
   margin: 0;
+  /* A slab is wide: a long word breaks before it pushes the page sideways. */
+  overflow-wrap: break-word;
 }
 
 h1 {
-  font-size: clamp(60px, 13vw, 124px);
-  letter-spacing: -0.005em;
+  font-size: clamp(32px, 8vw, 84px);
   margin: 18px auto 20px;
 }
 
 h2 {
-  font-size: clamp(32px, 6vw, 44px);
+  font-size: clamp(24px, 4.4vw, 34px);
   margin-block: 44px 12px;
 }
 
@@ -166,8 +144,8 @@ p {
 }
 
 a {
-  color: var(--ink);
-  text-decoration-color: var(--accent);
+  color: inherit;
+  text-decoration-color: var(--highlight);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
@@ -189,32 +167,31 @@ li {
 /* ── Things to press and to fill ── */
 
 button {
-  font: 700 13px / 1 var(--text);
+  font: 500 13px / 1 var(--text);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  background: var(--ink);
-  color: var(--highlight);
+  background: var(--highlight);
+  color: var(--ink);
   border: 0;
-  border-radius: 99px;
-  padding: 14px 22px;
-  box-shadow: 0 0 0 3px var(--highlight);
+  border-radius: 6px;
+  padding: 16px 22px;
+  box-shadow: 4px 4px 0 var(--shadow);
   cursor: pointer;
 }
 
 button:hover {
   background: var(--accent);
-  color: var(--ink);
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--fg);
   outline-offset: 3px;
 }
 
 label {
   display: block;
   margin-inline: auto;
-  font: 700 12px / 1.4 var(--text);
+  font: 500 12px / 1.4 var(--text);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   margin-block: 16px;
@@ -249,7 +226,7 @@ input[type="file"] {
 }
 
 input[type="file"]::file-selector-button {
-  font: 700 12px / 1 var(--text);
+  font: 500 12px / 1 var(--text);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   background: var(--highlight);
@@ -271,8 +248,9 @@ textarea {
 dl {
   margin: 20px auto;
   background: var(--paper);
+  color: var(--ink);
   padding: 6px 18px;
-  box-shadow: 0 16px 28px rgb(0 0 0 / 0.18);
+  box-shadow: 8px 8px 0 var(--shadow);
   display: grid;
   grid-template-columns: 1fr auto;
 }
@@ -290,7 +268,7 @@ dt:first-of-type + dd {
 }
 
 dt {
-  font: 700 12px / 1.6 var(--text);
+  font: 500 12px / 1.6 var(--text);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   align-self: center;
@@ -305,7 +283,8 @@ table {
   width: 100%;
   border-collapse: collapse;
   background: var(--paper);
-  box-shadow: 0 16px 28px rgb(0 0 0 / 0.18);
+  color: var(--ink);
+  box-shadow: 8px 8px 0 var(--shadow);
   margin-block: 0 16px;
   font-size: 14px;
 }
@@ -319,7 +298,7 @@ td {
 }
 
 thead th {
-  font: 700 11px / 1.4 var(--text);
+  font: 500 11px / 1.4 var(--text);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   border-top: 0;
@@ -337,6 +316,7 @@ th:not(:first-child) {
   padding: 14px 16px;
   border: 2px solid var(--ink);
   background: var(--paper);
+  color: var(--ink);
 }
 
 [role="alert"] {
@@ -349,34 +329,34 @@ th:not(:first-child) {
 
 details {
   background: var(--paper);
+  color: var(--ink);
   padding: 12px 16px;
 }
 
 summary {
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 500;
 }
 
 /* The one number that matters on a page: a sticker, slightly crooked. */
 .sticker {
   background: var(--highlight);
-  border-radius: 26px;
+  color: var(--ink);
+  border-radius: 10px;
   padding: 22px 26px 24px;
-  box-shadow:
-    0 10px 0 -2px rgb(0 0 0 / 0.18),
-    0 22px 30px rgb(0 0 0 / 0.22);
+  box-shadow: 10px 12px 0 var(--shadow);
   transform: rotate(-1.5deg);
   margin-top: 34px;
 }
 
 .sticker h2 {
-  font: 700 12px / 1.4 var(--text);
+  font: 500 12px / 1.4 var(--text);
   letter-spacing: 0.1em;
   margin: 0 0 4px;
 }
 
 .sticker .big-number {
-  font: 400 clamp(120px, 34vw, 190px) / 0.84 var(--display);
+  font: 400 clamp(84px, 26vw, 170px) / 0.9 var(--display);
   margin: 0;
 }
 
@@ -403,7 +383,7 @@ summary {
 /* On a phone the name takes the first row; the way in and the tools go under. */
 @media (max-width: 720px) {
   .wordmark {
-    font-size: 38px;
+    font-size: 28px;
     margin-right: auto;
   }
 

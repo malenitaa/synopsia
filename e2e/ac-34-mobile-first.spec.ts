@@ -54,8 +54,8 @@ test.describe('AC-34 · mobile first', () => {
     const title = await page
       .getByRole('heading', { level: 1 })
       .evaluate((el) => getComputedStyle(el).fontFamily);
-    expect(title).toContain('League Gothic');
+    expect(title).toContain('Alfa Slab One');
     await page.evaluate(() => document.fonts.ready);
-    expect(await page.evaluate(() => document.fonts.check("40px 'League Gothic'"))).toBe(true);
+    expect(await page.evaluate(() => document.fonts.check("40px 'Alfa Slab One'"))).toBe(true);
   });
 });

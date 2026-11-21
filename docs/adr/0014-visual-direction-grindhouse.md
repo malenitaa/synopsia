@@ -1,6 +1,8 @@
 # ADR-0014 · Visual direction: Grindhouse
 
-**Date:** 2026-11-21 · **Status:** accepted · **Author:** malenitaa
+**Date:** 2026-11-21 · **Status:** superseded by ADR-0016 · **Author:** malenitaa
+
+Superseded by [ADR-0016](0016-visual-direction-box-office.md).
 
 ## Context
 

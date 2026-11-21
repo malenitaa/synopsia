@@ -1,29 +1,33 @@
 <script lang="ts">
-  // The landing: a collage with an example of what the tools give, then what the site is, how
-  // to start and what each tool does.
+  // The landing: a stack of tickets, one per tool, with the line of the one on top; then what
+  // the site is, how to start and what each tool does.
   import '#ui/styles/home.css';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
 
   const i18n = useI18n();
+  // Each tool keeps its colour, whether its ticket peeks from the stack or is on top.
   const TOOLS = [
-    ['dice', '/dice'],
-    ['compare', '/compare'],
-    ['code', '/code'],
-    ['group', '/group'],
-    ['recommendations', '/recommendations'],
-    ['similar', '/similar'],
+    ['dice', '/dice', '#ffd23f'],
+    ['compare', '/compare', '#fff3d6'],
+    ['code', '/code', '#8fe3b4'],
+    ['group', '/group', '#ff9ec4'],
+    ['recommendations', '/recommendations', '#c3d2ff'],
+    ['similar', '/similar', '#ff4a2b'],
   ] as const;
-  // An example, not anyone's result. Film titles are data and are not translated.
-  const LOVED = [
-    ['Yojimbo (1961)', '5 · 4.5'],
-    ['Rashomon (1950)', '4.5 · 5'],
-    ['Ran (1985)', '4 · 4.5'],
-  ] as const;
-  const NEXT = [
-    ['Harakiri (1962)', '4.5★'],
-    ['Come and See (1985)', '4.4★'],
-    ['High and Low (1963)', '4.3★'],
-  ] as const;
+  type Tool = (typeof TOOLS)[number][0];
+
+  let front = $state<Tool>('compare');
+  // The stub also tears under the mouse, in the styles; this is for a tap or the keyboard.
+  let torn = $state(false);
+
+  const top = $derived(TOOLS.find(([tool]) => tool === front) ?? TOOLS[1]);
+  const ticket = $derived(i18n.t.home.tickets[front]);
+  const behind = $derived(TOOLS.filter(([tool]) => tool !== front));
+
+  function pick(tool: Tool) {
+    front = tool;
+    torn = false;
+  }
 </script>
 
 <svelte:head>
@@ -32,59 +36,62 @@
 
 <article class="home" data-testid="home">
   <div class="hero">
-    <div class="stage">
-      <p class="number">
-        <b>67<small>%</small></b>
-        <span>{i18n.t.home.example.among}</span>
-        <i>{i18n.t.home.example.label}</i>
-      </p>
+    <div class="pitch">
+      <h1>{ticket.line1}<br /><span>{ticket.line2}</span></h1>
+      <p class="tagline">{i18n.t.home.tagline}</p>
+      <p class="hint">{i18n.t.home.ticket.hint}</p>
     </div>
 
-    <h1 class="giant">
-      {#each i18n.t.home.giant as word (word)}
-        <span data-echo={word}>{word}</span>
+    <div class="stack" data-testid="tickets" role="group" aria-label={i18n.t.home.ticket.stackLabel}>
+      {#each behind as [tool, , colour], slot (tool)}
+        <button class="peek" type="button" style:--c={colour} style:--slot={slot}
+          style:--lean={slot % 2} onclick={() => pick(tool)}>
+          <span>{i18n.t.nav[tool]}</span>
+          <small>{i18n.t.home.tickets[tool].admit}</small>
+        </button>
       {/each}
-    </h1>
 
-    <div class="receipts">
-      <div class="receipt">
-        <h2>{i18n.t.home.example.loved}</h2>
-        <ol>
-          {#each LOVED as [film, ratings] (film)}
-            <li><span translate="no">{film}</span><b>{ratings}</b></li>
-          {/each}
-        </ol>
-        <div class="bars"></div>
-      </div>
-      <div class="receipt">
-        <h2>{i18n.t.home.example.next}</h2>
-        <ol>
-          {#each NEXT as [film, stars] (film)}
-            <li><span translate="no">{film}</span><b>{stars}</b></li>
-          {/each}
-        </ol>
+      <div class="front" class:torn data-testid="front" style:--c={top[2]}>
+        <div class="body">
+          <i class="holes" aria-hidden="true"></i>
+          <p class="row"><span>{ticket.admit}</span><span>{i18n.t.home.ticket.club}</span></p>
+          <p class="name">{i18n.t.nav[front]}</p>
+          <p class="seats">
+            <span><small>{i18n.t.home.ticket.bring}</small>{ticket.bring}</span>
+            <span><small>{i18n.t.home.ticket.get}</small>{ticket.get}</span>
+          </p>
+          <i class="barcode" aria-hidden="true"></i>
+        </div>
+
+        <div class="end">
+          <div class="under">
+            <span class="label">{ticket.revealLabel}</span>
+            <b>{ticket.revealBig}</b>
+            <span>{ticket.revealSmall}</span>
+            <a href={top[1]}>{i18n.t.home.ticket.open} <span aria-hidden="true">&rarr;</span></a>
+          </div>
+          <button class="stub" type="button" onclick={() => (torn = true)}>
+            <span class="label">{i18n.t.home.ticket.stub}</span>
+            <b>{i18n.t.home.ticket.tear}</b>
+            <span class="arrow" aria-hidden="true">&rarr;</span>
+          </button>
+        </div>
       </div>
     </div>
-
-    <svg class="star" viewBox="0 0 40 40" aria-hidden="true">
-      <path
-        d="M20 0l3.6 12.4L36 8l-8.4 9.6L40 20l-12.4 2.4L36 32l-12.4-4.4L20 40l-3.6-12.4L4 32l8.4-9.6L0 20l12.4-2.4L4 8l12.4 4.4z"
-      />
-    </svg>
-
-    <p class="band" aria-hidden="true">
-      {#each [0, 1, 2] as turn (turn)}
-        <span translate="no">synopsia</span>
-        <span class="small">{i18n.t.home.band[1]}</span>
-        <span>{i18n.t.home.band[0]}</span>
-        <span class="small">{i18n.t.home.band[2]}</span>
-      {/each}
-    </p>
   </div>
+
+  <p class="band" aria-hidden="true">
+    <span>
+      {#each [0, 1, 2, 3] as turn (turn)}
+        <b>{i18n.t.home.band[0]}</b>
+        <b>{i18n.t.home.band[1]}</b>
+        <b>{i18n.t.home.band[2]}</b>
+      {/each}
+    </span>
+  </p>
 
   <div class="about">
     <div class="intro">
-      <p class="tagline">{i18n.t.home.tagline}</p>
       <p>{i18n.t.home.intro}</p>
     </div>
 

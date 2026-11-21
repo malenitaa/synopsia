@@ -15,9 +15,24 @@ test.describe('AC-55 · the home page says what the site is', () => {
   }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     const home = page.getByTestId('home');
-    // The name is in the header; the page opens with what the site is for, in huge letters.
+    // The name is in the header; the page opens with the line of the ticket on top of the stack.
     await expect(page.getByRole('banner').getByRole('link').first()).toHaveText('synopsia');
-    await expect(home.getByRole('heading', { level: 1 })).toHaveText(/Compare\s*Taste/);
+    const heading = home.getByRole('heading', { level: 1 });
+    await expect(heading).toHaveText(/Two tastes\.\s*One ticket\./);
+
+    // The stack has a ticket per tool: picking another one brings it to the front, with its
+    // own line and its own way in.
+    const stack = home.getByTestId('tickets');
+    await expect(stack.getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/compare');
+    // Only the tilted top edge of a ticket behind shows, so it is picked with the keyboard.
+    await stack.getByRole('button', { name: 'Pick as a group' }).press('Enter');
+    await expect(heading).toHaveText(/Whose taste\s*picks tonight\?/);
+    await expect(stack.getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/group');
+    await expect(stack.getByRole('button', { name: 'Compare with someone' })).toBeVisible();
+
+    // Tearing the stub shows what is under it.
+    await stack.getByRole('button', { name: 'Tear to see' }).click();
+    await expect(stack.getByTestId('front')).toHaveClass(/torn/);
     await expect(home).toContainText('your own Letterboxd export');
     await expect(home).toContainText('never uploaded');
 

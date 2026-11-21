@@ -37,8 +37,8 @@ describe('AC-32 · hard design rules', () => {
 
   it('given the typefaces of the site, when a page loads, then they are served by the site itself', () => {
     const styles = read('src/ui/styles/base.css');
-    expect(styles).toContain('League Gothic');
-    expect(styles).toContain('IBM Plex Mono');
+    expect(styles).toContain('Alfa Slab One');
+    expect(styles).toContain('DM Mono');
     for (const file of UI) {
       expect(read(file), file).not.toMatch(
         /fonts\.(googleapis|gstatic)\.com|use\.typekit|fonts\.bunny/,
