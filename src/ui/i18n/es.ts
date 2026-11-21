@@ -28,6 +28,18 @@ export const es: Messages = {
     similar: 'Películas parecidas',
   },
   home: {
+    giant: ['Compará', 'Gustos'],
+    example: {
+      label: 'Par de ejemplo',
+      among: 'Más compatibles que el 94 % de los pares',
+      loved: 'Les encantaron a las dos',
+      next: 'Para ver después',
+    },
+    band: [
+      'Cineclub',
+      'Seis herramientas de cine sobre tu propio export',
+      'Sin cuenta, sin subir nada',
+    ],
     tagline: 'Herramientas de cine que funcionan con tu propio export de Letterboxd.',
     intro:
       'Compará tu gusto con el de alguien, recibí recomendaciones y elegí qué ver. Tu export se lee en tu navegador y no se sube nunca.',

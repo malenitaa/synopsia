@@ -15,7 +15,9 @@ test.describe('AC-55 · the home page says what the site is', () => {
   }) => {
     await page.goto('/', { waitUntil: 'networkidle' });
     const home = page.getByTestId('home');
-    await expect(home.getByRole('heading', { level: 1 })).toHaveText('synopsia');
+    // The name is in the header; the page opens with what the site is for, in huge letters.
+    await expect(page.getByRole('banner').getByRole('link').first()).toHaveText('synopsia');
+    await expect(home.getByRole('heading', { level: 1 })).toHaveText(/Compare\s*Taste/);
     await expect(home).toContainText('your own Letterboxd export');
     await expect(home).toContainText('never uploaded');
 

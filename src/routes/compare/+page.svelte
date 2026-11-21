@@ -99,12 +99,12 @@
   {#if session.recognition?.status === 'unavailable'}
     <p role="status">{i18n.t.compare.noCatalog}</p>
   {/if}
-  <section data-testid="compatibility">
+  <section class="sticker" data-testid="compatibility">
     <h2>{i18n.t.compare.compatibilityHeading}</h2>
     {#if compatibility?.status === 'done'}
       {@const c = compatibility.result.compatibility}
       {@const place = compatibility.result.place}
-      <p data-testid="compatibility-value">{i18n.t.compare.compatibilityValue(c.estimate)}</p>
+      <p class="big-number" data-testid="compatibility-value">{i18n.t.compare.compatibilityValue(c.estimate)}</p>
       <p>{i18n.t.compare.compatibilityInterval(c.interval.low, c.interval.high)}</p>
       {#if place}
         <p>{i18n.t.compare.amongPairs(place.estimate, place.interval.low, place.interval.high)}</p>

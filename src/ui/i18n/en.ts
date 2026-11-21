@@ -28,6 +28,14 @@ export const en = {
     similar: 'Similar films',
   },
   home: {
+    giant: ['Compare', 'Taste'],
+    example: {
+      label: 'Example pair',
+      among: 'More compatible than 94% of pairs',
+      loved: 'You both loved',
+      next: 'Watch next',
+    },
+    band: ['Film club', 'Six film tools on your own export', 'No account, no upload'],
     tagline: 'Film tools that run on your own Letterboxd export.',
     intro:
       'Compare your taste with someone, get recommendations and pick what to watch. Your export is read in your browser and is never uploaded.',

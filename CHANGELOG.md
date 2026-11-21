@@ -18,6 +18,8 @@ compatibility.
   more than one watchlist, first the ones the most people want.
 - After you bring your export, see how many of your films were recognized in the film catalog and
   which ones were not. If the catalog cannot be reached, everything else keeps working.
+- The site has a design: a collage on the home page and the same look on every tool, on a phone
+  and on a desktop.
 - Read what happens to your data at `/privacy`, linked at the bottom of every page: what stays in
   your browser, what reaches the server and what is never stored.
 - Find films similar to one you love at `/similar`: the ones the people who rated it rate the same

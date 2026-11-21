@@ -1,4 +1,9 @@
 <script lang="ts">
+  import '@fontsource/league-gothic/latin-400.css';
+  import '@fontsource/ibm-plex-mono/latin-400.css';
+  import '@fontsource/ibm-plex-mono/latin-500.css';
+  import '@fontsource/ibm-plex-mono/latin-700.css';
+  import '#ui/styles/base.css';
   import { untrack } from 'svelte';
   import { provideI18n } from '#ui/i18n/i18n.svelte.ts';
   import { LOCALE_COOKIE, LOCALES, type Locale } from '#ui/i18n/locale.ts';
@@ -16,8 +21,8 @@
   }
 </script>
 
-<header>
-  <a href="/" translate="no">synopsia</a>
+<header class="site-header">
+  <a class="wordmark" href="/" translate="no">synopsia</a>
   <nav aria-label={i18n.t.nav.label}>
     <a href="/import">{i18n.t.nav.import}</a>
     <a href="/dice">{i18n.t.nav.dice}</a>
@@ -27,7 +32,7 @@
     <a href="/recommendations">{i18n.t.nav.recommendations}</a>
     <a href="/similar">{i18n.t.nav.similar}</a>
   </nav>
-  <div role="group" aria-label={i18n.t.language.label}>
+  <div class="languages" role="group" aria-label={i18n.t.language.label}>
     {#each LOCALES as locale (locale)}
       <button
         type="button"
@@ -41,9 +46,11 @@
   </div>
 </header>
 
-{@render children()}
+<main>
+  {@render children()}
+</main>
 
-<footer>
+<footer class="site-footer">
   <p>{i18n.t.footer.notAffiliated}</p>
   <a href="/privacy">{i18n.t.footer.privacy}</a>
 </footer>
