@@ -19,5 +19,9 @@ test.describe('AC-31 · privacy page', () => {
     }
     await expect(page.getByTestId('privacy')).toContainText('The file is never uploaded');
     await expect(page.getByTestId('privacy')).toContainText('titles and years');
+    // The notice TMDB asks for is here, with the other sources, and not under each poster.
+    await expect(page.getByTestId('privacy')).toContainText(
+      'This product uses the TMDB API but is not endorsed or certified by TMDB.',
+    );
   });
 });

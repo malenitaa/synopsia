@@ -68,7 +68,6 @@
         {/if}
       </div>
     </article>
-    {#if card && poster}<p class="credit">{i18n.t.dice.tmdb}</p>{/if}
   {:else if roll}
     <p role="alert">{diceErrorMessage(i18n.t, roll.error)}</p>
   {/if}

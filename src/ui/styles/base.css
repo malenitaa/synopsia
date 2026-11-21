@@ -406,7 +406,7 @@ summary {
 
 /* The film the dice picked: a ticket of its own, the poster on the left when there is one. */
 .film-card {
-  /* Tilted, its lower corner and its shadow reach below its box: the line under it waits. */
+  /* Tilted, its lower corner and its shadow reach below its box: what comes under it waits. */
   margin-block: 24px 40px;
   display: flex;
   gap: 20px;
@@ -450,10 +450,6 @@ summary {
 
 .film-card .directors {
   margin: 0;
-}
-
-.credit {
-  font-size: 12px;
 }
 
 /* A die-cut sticker by the title of a tool page: a white edge, a hard shadow, a tilt. On a

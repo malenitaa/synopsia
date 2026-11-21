@@ -155,7 +155,7 @@ export const en = {
     hostHeading: 'The host',
     host: 'The site is hosted on Vercel. Like any web host, it processes technical data of each request, such as the IP address and the address of the page asked for, to deliver the page.',
     dataHeading: 'Where the reference data comes from',
-    data: 'Film data comes from Wikidata. The reference population comes from MovieLens ratings, which are anonymous and are not about you. synopsia reads a public Letterboxd profile only when you give its username to compare with; the rest works from the export you bring.',
+    data: 'Film data comes from Wikidata. The reference population comes from MovieLens ratings, which are anonymous and are not about you. synopsia reads a public Letterboxd profile only when you give its username to compare with; the rest works from the export you bring. Posters come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
   },
   import: {
     pageTitle: 'Bring your export · synopsia',
@@ -193,7 +193,6 @@ export const en = {
     tonight: 'Tonight',
     directedBy: (names: string) => `Directed by ${names}`,
     posterAlt: (title: string) => `Poster of ${title}`,
-    tmdb: 'Poster from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
     emptyWatchlist:
       'Your watchlist is empty. Add films to your watchlist on Letterboxd, download the export again and bring it back.',
   },
