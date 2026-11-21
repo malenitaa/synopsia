@@ -267,6 +267,44 @@ export const en = {
       Math.round(100 * low) === Math.round(100 * high)
         ? `More compatible than ${percent(share)} of pairs.`
         : `More compatible than ${percent(share)} of pairs: somewhere between ${percent(low)} and ${percent(high)}.`,
+    pair: {
+      heading: 'As a film pair',
+      between: 'Somewhere between these two:',
+      tooSoon: 'Too soon to name your film pair: it needs more films you both watched.',
+      // The pairs are chosen by where the pair falls among pairs, from the lowest band up.
+      bands: {
+        enemies: {
+          who: 'Oliver and Barbara Rose',
+          film: 'The War of the Roses',
+          year: 1989,
+          how: 'They wreck each other.',
+        },
+        rivals: {
+          who: 'Salieri and Mozart',
+          film: 'Amadeus',
+          year: 1984,
+          how: 'Rivals, each sure the other has it wrong.',
+        },
+        eitherWay: {
+          who: 'Harry and Sally',
+          film: 'When Harry Met Sally…',
+          year: 1989,
+          how: 'They argue about everything, and it could still work.',
+        },
+        friends: {
+          who: 'Woody and Buzz',
+          film: 'Toy Story',
+          year: 1995,
+          how: 'Friends, after some friction.',
+        },
+        inseparable: {
+          who: 'Frodo and Sam',
+          film: 'The Lord of the Rings',
+          year: 2001,
+          how: 'Inseparable.',
+        },
+      },
+    },
     youHigher: 'You rated higher',
     same: 'You gave the same',
     otherHigher: 'The other person rated higher',

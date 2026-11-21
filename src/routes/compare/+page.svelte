@@ -1,6 +1,7 @@
 <script lang="ts">
   // Minimal page for the comparison. The design comes with the visual direction.
   import type { TasteComparison } from '#domain/compare-taste.ts';
+  import type { Band } from '#domain/film-pair.ts';
   import type { Film, History, ImportError, Result } from '#domain/history.ts';
   import type { CodeError, SharedProfile } from '#domain/shared-profile.ts';
   import CodePicker from '#ui/CodePicker.svelte';
@@ -9,7 +10,7 @@
   import type { Messages } from '#ui/i18n/en.ts';
   import { codeErrorMessage, importErrorMessage } from '#ui/messages.ts';
   import { bringMyHistory, session } from '#ui/session.svelte.ts';
-  import { compareHistories, tasteCompatibility } from '../../composition.ts';
+  import { compareHistories, filmPairFor, tasteCompatibility } from '../../composition.ts';
 
   const i18n = useI18n();
   let other = $state<History | null>(null);
@@ -71,6 +72,11 @@
   <title>{i18n.t.compare.pageTitle}</title>
 </svelte:head>
 
+{#snippet pairLine(band: Band)}
+  {@const p = i18n.t.compare.pair.bands[band]}
+  <p><strong>{p.who}</strong> · <cite translate="no">{p.film} ({p.year})</cite> · {p.how}</p>
+{/snippet}
+
 <h1>{i18n.t.compare.heading}</h1>
 <p>{i18n.t.compare.intro}</p>
 
@@ -114,6 +120,21 @@
         <p>{i18n.t.compare.amongPairs(place.estimate, place.interval.low, place.interval.high)}</p>
       {/if}
       <p>{i18n.t.compare.compatibilityMeaning}</p>
+      {#if place}
+        {@const pair = filmPairFor(place)}
+        <div class="film-pair" data-testid="film-pair">
+          <h3>{i18n.t.compare.pair.heading}</h3>
+          {#if pair.kind === 'one'}
+            {@render pairLine(pair.band)}
+          {:else if pair.kind === 'between'}
+            <p>{i18n.t.compare.pair.between}</p>
+            {@render pairLine(pair.from)}
+            {@render pairLine(pair.to)}
+          {:else}
+            <p>{i18n.t.compare.pair.tooSoon}</p>
+          {/if}
+        </div>
+      {/if}
     {:else if compatibility?.status === 'unavailable'}
       <p role="status">{i18n.t.compare.compatibilityUnavailable}</p>
     {:else}

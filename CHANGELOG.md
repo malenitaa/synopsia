@@ -9,6 +9,9 @@ compatibility.
 
 ### Added
 
+- Next to your compatibility at `/compare`, a film pair that matches where you fall among pairs,
+  from Oliver and Barbara Rose to Frodo and Sam. With a wide interval it names the two pairs it
+  falls between, or says it is too soon.
 - Read your Letterboxd export at `/import`, as a zip or as the folder Safari unzips. It is read in the browser and is not uploaded.
 - A link on `/import` opens the Letterboxd page that exports your data.
 - A browser tab icon: the s of the name.

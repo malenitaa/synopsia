@@ -385,6 +385,19 @@ summary {
   padding: 0;
 }
 
+/* The film pair goes under a dashed line, like a stub of the sticker. */
+.sticker .film-pair {
+  border-top: 2px dashed var(--ink);
+  margin-top: 18px;
+  padding-top: 14px;
+}
+
+.sticker .film-pair h3 {
+  font: 500 12px / 1.4 var(--text);
+  letter-spacing: 0.1em;
+  margin: 0;
+}
+
 /* The film the dice picked: a ticket of its own, the poster on the left when there is one. */
 .film-card {
   margin-block: 24px 10px;

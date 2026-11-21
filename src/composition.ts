@@ -21,6 +21,7 @@ import { buildCode, openCode } from '#adapters/profile-code/profile-code.ts';
 import { seededRandom, systemSeed } from '#adapters/random/seeded-random.ts';
 import { httpSimilarFilms } from '#adapters/similar-api/http-similar.ts';
 import type { SimilarBody } from '#adapters/similar-api/protocol.ts';
+import type { PlaceAmongPairs } from '#domain/among-pairs.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
 import { compareTaste, type TasteComparison } from '#domain/compare-taste.ts';
 import {
@@ -30,6 +31,7 @@ import {
   whereTheyClash,
 } from '#domain/comparison.ts';
 import { type DiceError, rollDice } from '#domain/dice.ts';
+import { type FilmPair, filmPair } from '#domain/film-pair.ts';
 import { type FilmRecognition, recognizeHistory } from '#domain/film-recognition.ts';
 import { type GroupError, type GroupPick, pickFromWatchlists } from '#domain/group-watchlist.ts';
 import {
@@ -77,6 +79,10 @@ export function compareHistories(a: History, b: History) {
     favoritesOfA: favoritesTheOtherHasNotSeen(a, b, FILMS_PER_LIST),
     favoritesOfB: favoritesTheOtherHasNotSeen(b, a, FILMS_PER_LIST),
   };
+}
+
+export function filmPairFor(place: PlaceAmongPairs): FilmPair {
+  return filmPair(place);
 }
 
 export function buildProfileCode(history: History, level: CodeLevel): string {
