@@ -400,7 +400,8 @@ summary {
 
 /* The film the dice picked: a ticket of its own, the poster on the left when there is one. */
 .film-card {
-  margin-block: 24px 10px;
+  /* Tilted, its lower corner and its shadow reach below its box: the line under it waits. */
+  margin-block: 24px 40px;
   display: flex;
   gap: 20px;
   align-items: flex-start;
