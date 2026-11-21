@@ -27,6 +27,28 @@ export const es: Messages = {
     recommendations: 'Recomendaciones',
     similar: 'Películas parecidas',
   },
+  home: {
+    tagline: 'Herramientas de cine que funcionan con tu propio export de Letterboxd.',
+    intro:
+      'Compará tu gusto con el de alguien, recibí recomendaciones y elegí qué ver. Tu export se lee en tu navegador y no se sube nunca.',
+    startHeading: 'Cómo empezar',
+    steps: [
+      'En letterboxd.com, andá a Settings, después a la pestaña Data, y tocá Export your data. Baja un zip.',
+      'Traé ese zip acá. Queda en tu navegador.',
+      'Elegí una herramienta.',
+    ],
+    toolsHeading: 'Las herramientas',
+    tools: {
+      dice: 'una película al azar de tu watchlist, para cuando no te decidís.',
+      compare:
+        'qué tan compatibles son, con las películas en las que coinciden y en las que chocan.',
+      code: 'un texto con tu watchlist o tu historial, para pasárselo a alguien y que se compare con vos.',
+      group: 'las películas que están en la watchlist de más de una persona del grupo.',
+      recommendations:
+        'películas que no viste y que tu gusto predice que te van a gustar, cada una con un rango en estrellas.',
+      similar: 'películas como una que te encanta, con lo que tienen en común.',
+    },
+  },
   language: { label: 'Idioma' },
   footer: { notAffiliated: 'synopsia no está afiliada a Letterboxd.', privacy: 'Privacidad' },
   privacy: {

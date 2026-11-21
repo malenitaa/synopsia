@@ -27,6 +27,28 @@ export const en = {
     recommendations: 'Recommendations',
     similar: 'Similar films',
   },
+  home: {
+    tagline: 'Film tools that run on your own Letterboxd export.',
+    intro:
+      'Compare your taste with someone, get recommendations and pick what to watch. Your export is read in your browser and is never uploaded.',
+    startHeading: 'How to start',
+    steps: [
+      'On letterboxd.com, go to Settings, then the Data tab, and press Export your data. It downloads a zip.',
+      'Bring that zip here. It stays in your browser.',
+      'Pick a tool.',
+    ],
+    toolsHeading: 'The tools',
+    tools: {
+      dice: 'a random film from your watchlist, for when you cannot decide.',
+      compare:
+        'how compatible the two of you are, with the films you agree on and the ones you clash on.',
+      code: 'a text with your watchlist or your history, to pass to someone so they can compare with you.',
+      group: 'the films that are on the watchlist of more than one person in a group.',
+      recommendations:
+        'films you have not watched that your taste predicts you would like, each with a range in stars.',
+      similar: 'films like one you love, with what they have in common.',
+    },
+  },
   language: { label: 'Language' },
   footer: { notAffiliated: 'synopsia is not affiliated with Letterboxd.', privacy: 'Privacy' },
   privacy: {
