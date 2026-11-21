@@ -28,7 +28,37 @@ export const en = {
     similar: 'Similar films',
   },
   language: { label: 'Language' },
-  footer: { notAffiliated: 'afinidad is not affiliated with Letterboxd.' },
+  footer: { notAffiliated: 'afinidad is not affiliated with Letterboxd.', privacy: 'Privacy' },
+  privacy: {
+    pageTitle: 'Privacy · afinidad',
+    heading: 'Privacy',
+    intro:
+      'afinidad works from the export you download from Letterboxd. This page says what happens to it, in plain words.',
+    inBrowserHeading: 'What stays in your browser',
+    inBrowser: [
+      'Your export is read in your browser. The file is never uploaded.',
+      'Your ratings, likes, rewatches and diary dates never leave your browser. Compatibility, recommendations and every comparison are computed there.',
+      'Your history lives in the memory of the tab. Reload or close it and it is gone.',
+    ],
+    toServerHeading: 'What reaches our server',
+    toServer: [
+      'The titles and years of your films, to find them in the film catalog. Nothing else goes with them: a request that carries a rating or a username is rejected.',
+      'The catalog id of the film you pick in Similar films.',
+      'The reference data is the same for every visitor: the request that gets it carries nothing about you.',
+    ],
+    neverHeading: 'What is never stored',
+    never: [
+      'Our code does not store or log what it is asked: no titles, no ratings, no usernames. If something fails, it records the kind of error and where in the code it happened, never what it was working on.',
+      'There are no accounts, no ads and no analytics.',
+      'One cookie, "locale", remembers the language you chose. It holds "en" or "es" and nothing about you.',
+    ],
+    codeHeading: 'Profile codes',
+    code: 'A profile code carries your watchlist, or your history with ratings if you choose so, inside the code itself. You see what it carries before you share it, and whoever you give it to can read it. It never goes through our server.',
+    hostHeading: 'The host',
+    host: 'The site is hosted on Vercel. Like any web host, it processes technical data of each request, such as the IP address and the address of the page asked for, to deliver the page.',
+    dataHeading: 'Where the reference data comes from',
+    data: 'Film data comes from Wikidata. The reference population comes from MovieLens ratings, which are anonymous and are not about you. afinidad does not read Letterboxd: only the export you bring.',
+  },
   import: {
     pageTitle: 'Bring your export · afinidad',
     heading: 'Bring your Letterboxd export',

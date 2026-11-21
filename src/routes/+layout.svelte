@@ -45,4 +45,5 @@
 
 <footer>
   <p>{i18n.t.footer.notAffiliated}</p>
+  <a href="/privacy">{i18n.t.footer.privacy}</a>
 </footer>

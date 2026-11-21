@@ -16,10 +16,14 @@ When the fix ships, the advisory is published with credit to the person who repo
 
 The table fills in as the privacy tests pass.
 
-| Guarantee                                                                                                                       | Where                                      | Test                                                                 |
-| ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | -------------------------------------------------------------------- |
-| The catalog lookup accepts titles and years and nothing else: a request that carries a rating, a like or a username is rejected | `src/adapters/catalog-api/protocol.ts`     | `test/criteria/ac-29-stateless-server.test.ts`                       |
-| The browser sends only the title and year of each film to that lookup                                                           | `src/adapters/catalog-api/http-catalog.ts` | `test/adapters/catalog-api.test.ts`, `e2e/ac-01-drop-export.spec.ts` |
+| Guarantee                                                                                                                                          | Where                                                            | Test                                                                 |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------------------- |
+| The catalog lookup accepts titles and years and nothing else: a request that carries a rating, a like or a username is rejected                    | `src/adapters/catalog-api/protocol.ts`                           | `test/criteria/ac-29-stateless-server.test.ts`                       |
+| The browser sends only the title and year of each film to that lookup                                                                              | `src/adapters/catalog-api/http-catalog.ts`                       | `test/adapters/catalog-api.test.ts`, `e2e/ac-01-drop-export.spec.ts` |
+| The code that answers requests writes nothing to disk and nothing to a log                                                                         | `src/composition.server.ts`, `src/routes/`, the `*-api` adapters | `test/criteria/ac-29-stateless-server.test.ts`                       |
+| An unexpected error is reported with its kind and where in the code it was thrown: never its text, the address asked for or what it was working on | `src/adapters/errors/report.ts`, `src/hooks.server.ts`           | `test/criteria/ac-30-errors-without-data.test.ts`                    |
+| The similar films lookup accepts the catalog id of one film and nothing else                                                                       | `src/adapters/similar-api/answer.ts`                             | `test/adapters/similar-api.test.ts`                                  |
+| The privacy page says what is processed, where, and what is never stored, in English and Spanish                                                   | `src/routes/privacy/`                                            | `e2e/ac-31-privacy-page.spec.ts`                                     |
 
 ## What it never does
 
@@ -28,7 +32,7 @@ The table fills in as the privacy tests pass.
   similar people.
 - **Send ratings to the server.** The server receives titles or ids to look up metadata.
 - **Put your history in the share link.** The link carries the result.
-- **Send titles, usernames or ratings to error monitoring.**
+- **Write titles, usernames or ratings to a log or to error monitoring.**
 - **Store anything in your browser besides your language.** A `locale` cookie remembers the
   language you pick with the EN/ES switch. It holds `en` or `es` and nothing about you.
 

@@ -28,7 +28,37 @@ export const es: Messages = {
     similar: 'Películas parecidas',
   },
   language: { label: 'Idioma' },
-  footer: { notAffiliated: 'afinidad no está afiliada a Letterboxd.' },
+  footer: { notAffiliated: 'afinidad no está afiliada a Letterboxd.', privacy: 'Privacidad' },
+  privacy: {
+    pageTitle: 'Privacidad · afinidad',
+    heading: 'Privacidad',
+    intro:
+      'afinidad funciona con el export que bajás de Letterboxd. Esta página dice qué pasa con él, en palabras simples.',
+    inBrowserHeading: 'Qué queda en tu navegador',
+    inBrowser: [
+      'Tu export se lee en tu navegador. El archivo no se sube nunca.',
+      'Tus puntajes, likes, revistas y fechas del diario no salen nunca de tu navegador. La compatibilidad, las recomendaciones y todas las comparaciones se calculan ahí.',
+      'Tu historial vive en la memoria de la pestaña. Si la recargás o la cerrás, desaparece.',
+    ],
+    toServerHeading: 'Qué llega a nuestro servidor',
+    toServer: [
+      'Los títulos y años de tus películas, para encontrarlas en el catálogo. No va nada más con ellos: un pedido que lleve un puntaje o un nombre de usuario se rechaza.',
+      'El id de catálogo de la película que elegís en Películas parecidas.',
+      'Los datos de referencia son los mismos para cualquier visitante: el pedido que los trae no lleva nada tuyo.',
+    ],
+    neverHeading: 'Qué no se guarda nunca',
+    never: [
+      'Nuestro código no guarda ni registra lo que se le pide: ni títulos, ni puntajes, ni nombres de usuario. Si algo falla, registra el tipo de error y en qué parte del código pasó, nunca con qué estaba trabajando.',
+      'No hay cuentas, ni publicidad, ni analítica.',
+      'Una cookie, "locale", recuerda el idioma que elegiste. Guarda "en" o "es" y nada sobre vos.',
+    ],
+    codeHeading: 'Códigos de perfil',
+    code: 'Un código de perfil lleva tu watchlist, o tu historial con puntajes si así lo elegís, dentro del propio código. Ves lo que lleva antes de compartirlo, y quien lo reciba lo puede leer. Nunca pasa por nuestro servidor.',
+    hostHeading: 'El alojamiento',
+    host: 'El sitio está alojado en Vercel. Como cualquier servicio de alojamiento, procesa datos técnicos de cada pedido, como la dirección IP y la dirección de la página pedida, para entregar la página.',
+    dataHeading: 'De dónde salen los datos de referencia',
+    data: 'Los datos de las películas vienen de Wikidata. La población de referencia viene de puntajes de MovieLens, que son anónimos y no son sobre vos. afinidad no lee Letterboxd: solo el export que traés.',
+  },
   import: {
     pageTitle: 'Traé tu export · afinidad',
     heading: 'Traé tu export de Letterboxd',
