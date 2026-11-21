@@ -33,7 +33,7 @@ test.describe('AC-34 · mobile first', () => {
     await expect(page.getByTestId('compatibility-value')).toBeVisible();
     await expectNoSidewaysScroll(page, '/compare with a result');
 
-    await page.getByRole('link', { name: 'Recommendations' }).first().click();
+    await page.getByRole('link', { name: 'Watch next' }).first().click();
     await expect(page.getByTestId('recommendations')).toBeVisible();
     await expectNoSidewaysScroll(page, '/recommendations with a result');
 

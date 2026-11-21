@@ -13,7 +13,7 @@ async function bringTheFixture(page: Page) {
     buffer: fixtureZip(),
   });
   await expect(page.getByTestId('summary')).toBeVisible();
-  await page.getByRole('link', { name: 'Recommendations' }).click();
+  await page.getByRole('link', { name: 'Watch next' }).click();
 }
 
 test.describe('AC-46 · Recommendations', () => {

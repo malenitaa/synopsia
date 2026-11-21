@@ -24,7 +24,7 @@ export const en = {
     compare: 'Compare with someone',
     code: 'Build my profile code',
     group: 'Pick as a group',
-    recommendations: 'Recommendations',
+    recommendations: 'Watch next',
     similar: 'Similar films',
   },
   home: {
@@ -82,8 +82,8 @@ export const en = {
         revealSmall: 'Films the most people want, first',
       },
       recommendations: {
-        line1: 'What to',
-        line2: 'watch next.',
+        line1: 'Your next',
+        line2: 'favorite.',
         admit: 'Admit one',
         bring: 'Your ratings',
         get: 'Predictions with a range',
@@ -210,8 +210,8 @@ export const en = {
       'Similar films are not available right now: they need the film catalog and the reference population, and one of them could not be reached.',
   },
   recommendations: {
-    pageTitle: 'Recommendations · synopsia',
-    heading: 'Recommendations',
+    pageTitle: 'Watch next · synopsia',
+    heading: 'Watch next',
     needExport: 'To get recommendations, bring your Letterboxd export first.',
     intro: (outOf: number) =>
       `Films you have not watched, among the ${outOf} most rated in the reference population, the ones your taste profile predicts you would like the most.`,

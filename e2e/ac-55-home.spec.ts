@@ -5,7 +5,7 @@ const TOOLS = [
   ['Compare with someone', '/compare'],
   ['Build my profile code', '/code'],
   ['Pick as a group', '/group'],
-  ['Recommendations', '/recommendations'],
+  ['Watch next', '/recommendations'],
   ['Similar films', '/similar'],
 ] as const;
 

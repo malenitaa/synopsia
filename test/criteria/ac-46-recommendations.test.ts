@@ -74,6 +74,6 @@ describe('AC-46 · Recommendations', () => {
 
   it('given a prediction, when it is shown, then it is given in stars with its range', () => {
     expect(en.recommendations.predicted(4.24, 3.1, 5)).toBe('About 4.2★, between 3.1★ and 5★');
-    expect(en.nav.recommendations).toBe('Recommendations');
+    expect(en.nav.recommendations).toBe('Watch next');
   });
 });

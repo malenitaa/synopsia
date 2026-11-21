@@ -130,7 +130,7 @@ h3 {
 }
 
 h1 {
-  /* The longest title, one word of fifteen letters, has to fit the column on one line. */
+  /* A slab is wide: at this size the longest title fits the column. */
   font-size: clamp(32px, 8vw, 68px);
   margin: 18px auto 20px;
 }

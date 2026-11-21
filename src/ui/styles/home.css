@@ -45,6 +45,8 @@
   max-width: 570px;
   margin-inline: auto;
   transform: rotate(-3deg);
+  /* Over the band that comes after it, so a torn stub falls in front of the band. */
+  z-index: 1;
 }
 
 /* A ticket behind: only its top edge shows, with its name. */
@@ -135,11 +137,6 @@
   min-height: 14.8cqw;
 }
 
-/* A name with a very long word is set smaller, so the word stays inside the ticket. */
-.home .name.long {
-  font-size: 5.1cqw;
-}
-
 .home .seats {
   /* Room for three lines of text, so every ticket is as tall as the tallest one. */
   min-height: calc(2.1cqw + 6.2em);
@@ -170,27 +167,6 @@
   position: relative;
   flex: 1;
   min-width: 0;
-}
-
-/* The two bites where the stub meets the ticket. */
-.home .end::before,
-.home .end::after {
-  content: "";
-  position: absolute;
-  left: -1.9cqw;
-  width: 3.8cqw;
-  height: 3.8cqw;
-  border-radius: 50%;
-  background: var(--bg);
-  z-index: 3;
-}
-
-.home .end::before {
-  top: -1.9cqw;
-}
-
-.home .end::after {
-  bottom: -1.9cqw;
 }
 
 .home .under,
@@ -255,13 +231,10 @@
 /* The tear: under the mouse, or after a tap or a key press on the stub. */
 .home .front:hover .stub,
 .home .front.torn .stub {
-  transform: translate(9cqw, 30cqw) rotate(24deg);
+  transform: translate(14cqw, 37cqw) rotate(24deg);
 }
 
-/* The band is in front of the stack, so a torn stub falls behind it. */
 .home .band {
-  position: relative;
-  z-index: 20;
   margin: 0;
   background: var(--highlight);
   color: var(--ink);
