@@ -2,7 +2,6 @@ import { zipSync } from 'fflate';
 import { describe, expect, it } from 'vitest';
 import { filesFromZip, readLetterboxdExport } from '#adapters/letterboxd-export/read-export.ts';
 import { en } from '#ui/i18n/en.ts';
-import { es } from '#ui/i18n/es.ts';
 import { importErrorMessage } from '#ui/messages.ts';
 
 const bytes = (s: string) => new TextEncoder().encode(s);
@@ -24,12 +23,10 @@ describe('AC-03 · unknown format', () => {
       error: { kind: 'missing-columns', file: 'ratings.csv', missing: ['Rating'] },
     });
     if (r.ok) return;
-    for (const t of [en, es]) {
-      const message = importErrorMessage(t, r.error);
-      expect(message).toContain('ratings.csv');
-      expect(message).toContain('Rating');
-      expect(message).toContain('Export your data');
-    }
+    const message = importErrorMessage(en, r.error);
+    expect(message).toContain('ratings.csv');
+    expect(message).toContain('Rating');
+    expect(message).toContain('Export your data');
   });
 
   it('given a zip without watched.csv, when it is read, then the error says it is not a Letterboxd export', () => {
@@ -71,8 +68,7 @@ describe('AC-03 · unknown format', () => {
     for (const r of cases) {
       expect(r.ok).toBe(false);
       if (r.ok) continue;
-      const event =
-        JSON.stringify(r.error) + importErrorMessage(en, r.error) + importErrorMessage(es, r.error);
+      const event = JSON.stringify(r.error) + importErrorMessage(en, r.error);
       for (const s of secrets) expect(event).not.toContain(s);
     }
   });

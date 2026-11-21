@@ -5,7 +5,6 @@ import type { CatalogFilm } from '#domain/catalog.ts';
 import { compareTaste } from '#domain/compare-taste.ts';
 import { filmKey } from '#domain/history.ts';
 import { en } from '#ui/i18n/en.ts';
-import { es } from '#ui/i18n/es.ts';
 import { catalogFilm } from '../fakes/catalog.ts';
 import { history } from '../fakes/histories.ts';
 
@@ -63,18 +62,12 @@ describe('AC-54 · the compatibility is shown', () => {
     expect(compare(lovesDrama('A'), lovesDrama('A'), unfitted)).toBeNull();
   });
 
-  it('given a compatibility, when it is shown, then both languages give the percentage and its interval', () => {
+  it('given a compatibility, when it is shown, then it gives the percentage and its interval', () => {
     expect(en.compare.compatibilityValue(0.584)).toBe('58%');
-    expect(es.compare.compatibilityValue(0.584)).toBe('58 %');
     expect(en.compare.compatibilityInterval(0.431, 0.724)).toBe('90% interval: 43% to 72%.');
-    expect(es.compare.compatibilityInterval(0.431, 0.724)).toBe(
-      'Intervalo del 90 %: del 43 % al 72 %.',
-    );
-    for (const t of [en, es]) {
-      expect(t.compare.compatibilityHeading).not.toBe('');
-      expect(t.compare.compatibilityMeaning).not.toBe('');
-      expect(t.compare.compatibilityLoading).not.toBe('');
-      expect(t.compare.compatibilityUnavailable).not.toBe('');
-    }
+    expect(en.compare.compatibilityHeading).not.toBe('');
+    expect(en.compare.compatibilityMeaning).not.toBe('');
+    expect(en.compare.compatibilityLoading).not.toBe('');
+    expect(en.compare.compatibilityUnavailable).not.toBe('');
   });
 });

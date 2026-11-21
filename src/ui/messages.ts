@@ -1,4 +1,4 @@
-// Turns domain errors and facts into the sentence of the current language.
+// Turns domain errors and facts into the sentence a person reads.
 import type { DiceError } from '#domain/dice.ts';
 import type { GroupError } from '#domain/group-watchlist.ts';
 import type { ImportError } from '#domain/history.ts';

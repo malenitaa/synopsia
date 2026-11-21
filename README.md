@@ -40,8 +40,7 @@ will be in [docs/methodology.md](docs/methodology.md).
 - **The share link:** it carries the result, not your history.
 - **Your profile code:** it carries what you choose, only your watchlist or your history with
   ratings. It does not go through the server. Whoever receives it sees what it carries.
-- **Your language:** a `locale` cookie remembers the language you pick, and nothing else is
-  stored.
+- **Cookies:** none.
 
 ## Run and test
 

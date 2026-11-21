@@ -37,4 +37,14 @@ test.describe('AC-01 · drop the export', () => {
       }
     }
   });
+
+  test('given the import page, when the person has no export yet, then a link takes them straight to the Letterboxd page that exports it', async ({
+    page,
+  }) => {
+    await page.goto('/import');
+
+    await expect(
+      page.getByRole('link', { name: 'Open the export page on Letterboxd' }),
+    ).toHaveAttribute('href', 'https://letterboxd.com/settings/data/');
+  });
 });

@@ -36,10 +36,6 @@ test.describe('AC-55 · the home page says what the site is', () => {
       await expect(item.getByRole('link', { name })).toHaveAttribute('href', href);
       expect(((await item.textContent()) ?? '').length).toBeGreaterThan(name.length + 20);
     }
-
-    await page.getByRole('button', { name: 'ES' }).click();
-    await expect(home).toContainText('tu propio export de Letterboxd');
-    await expect(home.getByRole('link', { name: 'Traer mi export' })).toBeVisible();
   });
 
   test('given a 375 px phone, when the home page loads, then there is no horizontal scroll', async ({

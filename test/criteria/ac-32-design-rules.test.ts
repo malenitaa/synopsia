@@ -31,7 +31,7 @@ describe('AC-32 · hard design rules', () => {
     for (const file of UI) {
       expect(read(file), file).not.toMatch(/\p{Extended_Pictographic}/u);
       // Comments in code may use them; what a person reads may not.
-      if (/i18n\/(en|es)\.ts$/.test(file)) expect(read(file), file).not.toContain('—');
+      if (/i18n\/en\.ts$/.test(file)) expect(read(file), file).not.toContain('—');
     }
   });
 

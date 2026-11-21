@@ -13,7 +13,7 @@
 
   const i18n = useI18n();
   let other = $state<History | null>(null);
-  // Kept as a function of the catalog so the notice follows the language switch.
+  // Kept as a function of the catalog, like every other message.
   let notice = $state<((t: Messages) => string) | null>(null);
 
   const comparison = $derived(

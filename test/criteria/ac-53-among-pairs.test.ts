@@ -5,7 +5,6 @@ import { seededRandom } from '#adapters/random/seeded-random.ts';
 import { amongPairs, pairsTable, shareOfPairsBelow } from '#domain/among-pairs.ts';
 import { type Compatibility, compatibility } from '#domain/compatibility.ts';
 import { en } from '#ui/i18n/en.ts';
-import { es } from '#ui/i18n/es.ts';
 
 // The compatibilities of the reference pairs run evenly from 40% to 80%.
 const TABLE = Array.from({ length: 101 }, (_, i) => 0.4 + 0.004 * i);
@@ -21,7 +20,6 @@ describe('AC-53 · where the pair falls among pairs', () => {
     expect(shareOfPairsBelow(0.3, TABLE)).toBe(0);
     expect(shareOfPairsBelow(0.9, TABLE)).toBe(1);
     expect(en.compare.amongPairs(0.8, 0.75, 0.85)).toContain('80% of pairs');
-    expect(es.compare.amongPairs(0.8, 0.75, 0.85)).toContain('80 % de los pares');
   });
 
   it('given a compatibility with a wide interval, when the result is shown, then the share is given for both ends of the interval', () => {
@@ -31,9 +29,6 @@ describe('AC-53 · where the pair falls among pairs', () => {
     expect(place?.interval.level).toBe(0.9);
     expect(en.compare.amongPairs(0.5, 0.125, 0.875)).toBe(
       'More compatible than 50% of pairs: somewhere between 13% and 88%.',
-    );
-    expect(es.compare.amongPairs(0.5, 0.125, 0.875)).toBe(
-      'Más compatibles que el 50 % de los pares: en algún punto entre el 13 % y el 88 %.',
     );
     // With both ends in the same place there is no range to give.
     expect(en.compare.amongPairs(0.8, 0.801, 0.799)).toBe('More compatible than 80% of pairs.');

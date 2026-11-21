@@ -10,10 +10,11 @@ compatibility.
 ### Added
 
 - Read your Letterboxd export at `/import`, as a zip or as the folder Safari unzips. It is read in the browser and is not uploaded.
+- A link on `/import` opens the Letterboxd page that exports your data.
+- A browser tab icon: the S of the name.
 - Roll the dice at `/dice`: a random film from your watchlist.
 - Compare two exports at `/compare`: what each person watched, who rates higher, where they agree, where they clash, and one person's favorites that the other has not seen. Agreements and clashes read each rating against the mean of the person who gave it.
 - Build your profile code at `/code` and pass it to whoever you want: you choose whether it carries only your watchlist or your history with ratings, and you see what it carries before sharing it. At `/compare` you can paste the other person's code instead of having their export.
-- Use synopsia in English or Spanish: it starts in your browser's language and the EN/ES switch remembers your choice.
 - Pick as a group in `/group`: add the profile code of 2 to 6 people and see the films that are on
   more than one watchlist, first the ones the most people want.
 - After you bring your export, see how many of your films were recognized in the film catalog and

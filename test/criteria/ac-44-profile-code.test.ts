@@ -3,7 +3,6 @@ import { readLetterboxdExport } from '#adapters/letterboxd-export/read-export.ts
 import { buildCode, openCode, pack } from '#adapters/profile-code/profile-code.ts';
 import { codeContents } from '#domain/shared-profile.ts';
 import { en } from '#ui/i18n/en.ts';
-import { es } from '#ui/i18n/es.ts';
 import { codeContentsDescription, codeErrorMessage } from '#ui/messages.ts';
 import { fixtureFiles } from '../fakes/fixture-export.ts';
 
@@ -34,12 +33,10 @@ describe('AC-44 · profile code', () => {
     const withHistory = codeContents(H, 'history');
     expect(withHistory).toEqual({ inWatchlist: 3, watched: 8, rated: 6, includesRatings: true });
     expect(codeContentsDescription(en, withHistory)).toContain('sees all your ratings');
-    expect(codeContentsDescription(es, withHistory)).toContain('ve todos tus puntajes');
 
     const watchlistOnly = codeContents(H, 'watchlist');
     expect(watchlistOnly).toEqual({ inWatchlist: 3, watched: 0, rated: 0, includesRatings: false });
     expect(codeContentsDescription(en, watchlistOnly)).toContain('does not carry your ratings');
-    expect(codeContentsDescription(es, watchlistOnly)).toContain('No lleva tus puntajes');
   });
 
   it('given a code pasted with spaces and line breaks, when it is opened, then it reads the same', () => {
@@ -74,7 +71,6 @@ describe('AC-44 · profile code', () => {
       expect(r).toEqual({ ok: false, error: { kind: 'unreadable-code' } });
       if (r.ok) continue;
       expect(codeErrorMessage(en, r.error)).toContain('built again');
-      expect(codeErrorMessage(es, r.error)).toContain('armarlo de nuevo');
     }
   });
 
@@ -119,8 +115,7 @@ describe('AC-44 · profile code', () => {
     );
     expect(r.ok).toBe(false);
     if (r.ok) return;
-    const event =
-      JSON.stringify(r.error) + codeErrorMessage(en, r.error) + codeErrorMessage(es, r.error);
+    const event = JSON.stringify(r.error) + codeErrorMessage(en, r.error);
     expect(event).not.toContain(secret);
   });
 });

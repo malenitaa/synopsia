@@ -5,7 +5,6 @@ import type { CatalogFilm } from '#domain/catalog.ts';
 import { filmKey } from '#domain/history.ts';
 import { recommend } from '#domain/recommendations.ts';
 import { en } from '#ui/i18n/en.ts';
-import { es } from '#ui/i18n/es.ts';
 import { catalogFilm } from '../fakes/catalog.ts';
 import { history } from '../fakes/histories.ts';
 
@@ -73,10 +72,8 @@ describe('AC-46 · Recommendations', () => {
     expect(recommend(HISTORY, RECOGNIZED, CANDIDATES, asPopulation(unfitted), 6)).toBeNull();
   });
 
-  it('given a prediction, when it is shown, then both languages give it in stars with its range', () => {
+  it('given a prediction, when it is shown, then it is given in stars with its range', () => {
     expect(en.recommendations.predicted(4.24, 3.1, 5)).toBe('About 4.2★, between 3.1★ and 5★');
-    expect(es.recommendations.predicted(4.24, 3.1, 5)).toBe('Cerca de 4,2★, entre 3,1★ y 5★');
     expect(en.nav.recommendations).toBe('Recommendations');
-    expect(es.nav.recommendations).toBe('Recomendaciones');
   });
 });

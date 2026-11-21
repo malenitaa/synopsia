@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { pickFromWatchlists } from '#domain/group-watchlist.ts';
 import type { Film } from '#domain/history.ts';
 import { en } from '#ui/i18n/en.ts';
-import { es } from '#ui/i18n/es.ts';
 import { groupErrorMessage } from '#ui/messages.ts';
 
 const film = (title: string, year: number | null = 2000): Film => ({ title, year });
@@ -51,11 +50,9 @@ describe('AC-45 · Group Watchlist Picker', () => {
       const r = pickFromWatchlists(Array.from({ length: people }, () => titles('Everyone')));
       expect(r).toEqual({ ok: false, error: { kind: 'group-size', min: 2, max: 6, people } });
       if (r.ok) continue;
-      for (const t of [en, es]) {
-        const message = groupErrorMessage(t, r.error);
-        expect(message).toContain('2');
-        expect(message).toContain('6');
-      }
+      const message = groupErrorMessage(en, r.error);
+      expect(message).toContain('2');
+      expect(message).toContain('6');
     }
   });
 });

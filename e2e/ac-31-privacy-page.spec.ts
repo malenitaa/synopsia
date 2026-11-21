@@ -19,9 +19,5 @@ test.describe('AC-31 · privacy page', () => {
     }
     await expect(page.getByTestId('privacy')).toContainText('The file is never uploaded');
     await expect(page.getByTestId('privacy')).toContainText('titles and years');
-
-    await page.getByRole('button', { name: 'ES' }).click();
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacidad');
-    await expect(page.getByRole('heading', { name: 'Qué no se guarda nunca' })).toBeVisible();
   });
 });

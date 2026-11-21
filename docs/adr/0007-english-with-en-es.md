@@ -1,6 +1,9 @@
 # ADR-0007 · English in the repo, EN/ES switch in the UI
 
-**Date:** 2026-11-15 · **Status:** accepted · **Author:** malenitaa
+**Date:** 2026-11-15 · **Status:** accepted, Spanish UI part superseded by ADR-0015 · **Author:** malenitaa
+
+The part of this decision about a Spanish UI and its EN/ES switch is superseded by
+[ADR-0015](0015-english-only-ui.md). Everything in the repo being in English stands.
 
 ## Context
 

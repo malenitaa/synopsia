@@ -23,6 +23,12 @@
 
 <h1>{i18n.t.import.heading}</h1>
 <p>{i18n.t.import.intro}</p>
+<!-- A new tab, so the person comes back here with the zip already downloaded. -->
+<p>
+  <a href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">
+    {i18n.t.import.exportLink}
+  </a>
+</p>
 
 <ExportPicker {onRead} />
 

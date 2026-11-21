@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { searchFilms, sharedAttributes, similarFilms } from '#domain/similar-films.ts';
 import { en } from '#ui/i18n/en.ts';
-import { es } from '#ui/i18n/es.ts';
 import { catalogFilm } from '../fakes/catalog.ts';
 
 const kurosawa = (id: string, title: string, year: number, cast: string[]) =>
@@ -57,17 +56,11 @@ describe('AC-47 · Find Similar Films', () => {
     expect(searchFilms(pool, 'e', 1)).toHaveLength(1);
   });
 
-  it('given a reason, when it is shown, then both languages say it in words', () => {
+  it('given a reason, when it is shown, then it is said in words', () => {
     expect(en.similar.ratedBoth(3865, 0.88)).toBe(
       '3,865 people rated both, and 88% of them liked or disliked both.',
     );
-    expect(es.similar.ratedBoth(3865, 0.88)).toBe(
-      '3.865 personas puntuaron las dos, y al 88 % le gustaron o no le gustaron las dos.',
-    );
     expect(en.similar.shared('directors', 'Akira Kurosawa')).toBe('Directed by Akira Kurosawa');
-    expect(es.similar.shared('cast', 'Toshirō Mifune', 'Takashi Shimura')).toBe(
-      'Con Toshirō Mifune y Takashi Shimura',
-    );
     expect(en.similar.shared('decades', '1960')).toBe('Both from the 1960s');
   });
 });

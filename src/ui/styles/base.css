@@ -24,6 +24,9 @@ html {
 
 body {
   margin: 0;
+  /* A column as tall as the screen, so a short page still ends with the footer at the bottom. */
+  display: flex;
+  flex-direction: column;
   min-height: 100vh;
   background: var(--bg);
   color: var(--ink);
@@ -108,28 +111,6 @@ body::before {
   margin-right: 6px;
 }
 
-.languages {
-  display: flex;
-  gap: 4px;
-}
-
-.languages button {
-  font: 700 12px / 1 var(--text);
-  letter-spacing: 0.08em;
-  background: none;
-  color: var(--ink);
-  border: 0;
-  border-radius: 99px;
-  padding: 6px 9px;
-  box-shadow: none;
-  cursor: pointer;
-}
-
-.languages button[aria-pressed="true"] {
-  background: var(--ink);
-  color: var(--paper);
-}
-
 .site-footer {
   margin-top: 72px;
   padding: 22px var(--gutter) 34px;
@@ -150,6 +131,7 @@ body::before {
 /* ── A page ── */
 
 main {
+  flex: 1;
   padding: 18px var(--gutter) 0;
 }
 
@@ -418,7 +400,7 @@ summary {
   }
 }
 
-/* On a phone the name and the language share the first row; the way in and the tools go under. */
+/* On a phone the name takes the first row; the way in and the tools go under. */
 @media (max-width: 720px) {
   .wordmark {
     font-size: 38px;

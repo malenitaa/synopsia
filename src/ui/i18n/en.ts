@@ -1,6 +1,6 @@
 import type { Kind } from '#domain/taste-profile.ts';
 
-// English catalog. Its shape is the contract: es.ts must have every key.
+// The catalog of every string a person reads.
 const HOW_TO_EXPORT =
   'Export it from letterboxd.com: in Settings, the Data tab, the Export your data button. Upload the zip it downloads, or the folder if your browser unzipped it.';
 const HOW_TO_GET_A_CODE =
@@ -57,7 +57,6 @@ export const en = {
       similar: 'films like one you love, with what they have in common.',
     },
   },
-  language: { label: 'Language' },
   footer: { notAffiliated: 'synopsia is not affiliated with Letterboxd.', privacy: 'Privacy' },
   privacy: {
     pageTitle: 'Privacy · synopsia',
@@ -80,7 +79,6 @@ export const en = {
     never: [
       'Our code does not store or log what it is asked: no titles, no ratings, no usernames. If something fails, it records the kind of error and where in the code it happened, never what it was working on.',
       'There are no accounts, no ads and no analytics.',
-      'One cookie, "locale", remembers the language you chose. It holds "en" or "es" and nothing about you.',
     ],
     codeHeading: 'Profile codes',
     code: 'A profile code carries your watchlist, or your history with ratings if you choose so, inside the code itself. You see what it carries before you share it, and whoever you give it to can read it. It never goes through our server.',
@@ -93,6 +91,7 @@ export const en = {
     pageTitle: 'Bring your export · synopsia',
     heading: 'Bring your Letterboxd export',
     intro: 'It is read on your phone or computer. It is not uploaded anywhere.',
+    exportLink: 'Open the export page on Letterboxd',
     zipLabel: 'The zip you downloaded',
     folderLabel: 'Or the folder, if your browser unzipped it',
     watched: 'Watched',

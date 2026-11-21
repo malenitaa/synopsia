@@ -3,7 +3,6 @@ import { seededRandom } from '#adapters/random/seeded-random.ts';
 import { rollDice } from '#domain/dice.ts';
 import type { Film } from '#domain/history.ts';
 import { en } from '#ui/i18n/en.ts';
-import { es } from '#ui/i18n/es.ts';
 import { diceErrorMessage } from '#ui/messages.ts';
 
 const WATCHLIST: Film[] = [
@@ -42,11 +41,9 @@ describe('AC-43 · Random Movie Picker', () => {
     const r = rollDice([], seededRandom(1));
     expect(r).toEqual({ ok: false, error: { kind: 'empty-watchlist' } });
     if (r.ok) return;
-    for (const t of [en, es]) {
-      const message = diceErrorMessage(t, r.error);
-      expect(message).toContain('watchlist');
-      expect(message).toContain('Letterboxd');
-      expect(message).toContain('export');
-    }
+    const message = diceErrorMessage(en, r.error);
+    expect(message).toContain('watchlist');
+    expect(message).toContain('Letterboxd');
+    expect(message).toContain('export');
   });
 });

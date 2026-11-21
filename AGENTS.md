@@ -56,8 +56,7 @@ npm run labels      # builds data/catalog/labels.json from Wikidata: about 115 q
 - Conventional commits with a scope: `feat(model): …`, `fix(import): …`, `docs: …`.
   No co-author lines.
 - Everything in English: code, comments, commit messages and docs. UI strings never go inline
-  in a component: they live in the catalogs `src/ui/i18n/en.ts` and `src/ui/i18n/es.ts`
-  (Rioplatense voseo), and both must have every key.
+  in a component: they live in the catalog `src/ui/i18n/en.ts`. The site is in English only.
 - Film titles are data: render them with `translate="no"`.
 - The model never uses TMDB data: film attributes come from the Wikidata catalog. TMDB is
   only for showing posters.

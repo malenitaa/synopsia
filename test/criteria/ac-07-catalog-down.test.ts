@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { countFilms } from '#domain/comparison.ts';
 import { recognizeHistory } from '#domain/film-recognition.ts';
 import { en } from '#ui/i18n/en.ts';
-import { es } from '#ui/i18n/es.ts';
 import { unreachableCatalog } from '../fakes/catalog.ts';
 import { history } from '../fakes/histories.ts';
 
@@ -22,8 +21,6 @@ describe('AC-07 · catalog down', () => {
 
     expect(en.recognition.unavailable).toContain('could not reach the film catalog');
     expect(en.compare.noCatalog).toContain('only the films you both watched');
-    expect(es.recognition.unavailable).toContain('No pudimos llegar al catálogo');
-    expect(es.compare.noCatalog).toContain('solo las películas que vieron las dos');
   });
 
   it.todo(
