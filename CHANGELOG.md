@@ -22,7 +22,7 @@ compatibility.
   which ones were not. If the catalog cannot be reached, everything else keeps working.
 - The site has a design, the box office: a blue ground, cream tickets and a slab typeface, on a
   phone and on a desktop. The home page is a stack of tickets, one per tool: pick one to bring it
-  to the front, and move the mouse over it to tear its stub.
+  to the front, and press its stub or drag it off to tear it.
 - Read what happens to your data at `/privacy`, linked at the bottom of every page: what stays in
   your browser, what reaches the server and what is never stored.
 - Find films similar to one you love at `/similar`: the ones the people who rated it rate the same

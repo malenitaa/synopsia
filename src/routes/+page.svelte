@@ -17,8 +17,59 @@
   type Tool = (typeof TOOLS)[number][0];
 
   let front = $state<Tool>('compare');
-  // The stub also tears under the mouse, in the styles; this is for a tap or the keyboard.
-  let torn = $state(false);
+  // Where the torn stub lies, in pixels from its place on the ticket. Null while it is on.
+  let fallen = $state<{ x: number; y: number } | null>(null);
+  let dragging = $state(false);
+  const torn = $derived(fallen !== null && !dragging);
+
+  // The stack is tilted, so a move of the pointer is turned back by the same angle.
+  const TILT = (3 * Math.PI) / 180;
+  // Pulled less than this share of the stack's width, the stub goes back on.
+  const TEAR_AT = 0.08;
+  let grab: { x: number; y: number; from: { x: number; y: number }; moved: boolean } | null = null;
+  // A drag ends with a click on the same button: that click is not a press.
+  let dragged = false;
+
+  const stackWidth = (stub: HTMLElement) => stub.closest<HTMLElement>('.stack')?.clientWidth ?? 0;
+
+  function press(event: MouseEvent & { currentTarget: HTMLElement }) {
+    if (dragged) {
+      dragged = false;
+      return;
+    }
+    const width = stackWidth(event.currentTarget);
+    fallen = fallen ? null : { x: 0.15 * width, y: 0.43 * width };
+  }
+
+  function grabStub(event: PointerEvent & { currentTarget: HTMLElement }) {
+    if (event.button !== 0) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    grab = { x: event.clientX, y: event.clientY, from: fallen ?? { x: 0, y: 0 }, moved: false };
+  }
+
+  function pullStub(event: PointerEvent) {
+    if (!grab) return;
+    const dx = event.clientX - grab.x;
+    const dy = event.clientY - grab.y;
+    if (!grab.moved && Math.hypot(dx, dy) < 5) return;
+    grab.moved = true;
+    dragging = true;
+    fallen = {
+      x: grab.from.x + dx * Math.cos(TILT) - dy * Math.sin(TILT),
+      y: grab.from.y + dx * Math.sin(TILT) + dy * Math.cos(TILT),
+    };
+  }
+
+  function dropStub(event: PointerEvent & { currentTarget: HTMLElement }) {
+    if (!grab) return;
+    if (grab.moved && fallen) {
+      dragged = true;
+      const far = Math.hypot(fallen.x, fallen.y) > TEAR_AT * stackWidth(event.currentTarget);
+      if (!far) fallen = null;
+    }
+    grab = null;
+    dragging = false;
+  }
 
   const top = $derived(TOOLS.find(([tool]) => tool === front) ?? TOOLS[1]);
   const ticket = $derived(i18n.t.home.tickets[front]);
@@ -26,7 +77,7 @@
 
   function pick(tool: Tool) {
     front = tool;
-    torn = false;
+    fallen = null;
   }
 </script>
 
@@ -70,7 +121,20 @@
             <span>{ticket.revealSmall}</span>
             <a href={top[1]}>{i18n.t.home.ticket.open} <span aria-hidden="true">&rarr;</span></a>
           </div>
-          <button class="stub" type="button" onclick={() => (torn = true)}>
+          <button
+            class="stub"
+            class:dragging
+            type="button"
+            aria-pressed={torn}
+            style:transform={fallen
+              ? `translate(${fallen.x}px, ${fallen.y}px) rotate(${Math.min(24, Math.hypot(fallen.x, fallen.y) / 6)}deg)`
+              : null}
+            onclick={press}
+            onpointerdown={grabStub}
+            onpointermove={pullStub}
+            onpointerup={dropStub}
+            onpointercancel={dropStub}
+          >
             <span class="label">{i18n.t.home.ticket.stub}</span>
             <b>{i18n.t.home.ticket.tear}</b>
             <span class="arrow" aria-hidden="true">&rarr;</span>

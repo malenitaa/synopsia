@@ -1,5 +1,5 @@
 /* The landing: a stack of tickets, one per tool. The one on top gives the page its line and
-   tears under the mouse to show what is under its stub. */
+   tears when its stub is pressed or pulled off, to show what is under it. */
 
 .home {
   max-width: none;
@@ -229,10 +229,16 @@
   font-size: 3.5cqw;
 }
 
-/* The tear: under the mouse, or after a tap or a key press on the stub. */
-.home .front:hover .stub,
-.home .front.torn .stub {
-  transform: translate(15cqw, 43cqw) rotate(24deg);
+/* The stub is pressed or pulled off, and the page sets where it lies. A finger that drags it
+   must not scroll the page instead. */
+.home .stub {
+  touch-action: none;
+  cursor: grab;
+}
+
+.home .stub.dragging {
+  cursor: grabbing;
+  transition: none;
 }
 
 .home .band {

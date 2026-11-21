@@ -25,8 +25,9 @@ shadows, yellow for what matters most, a slab face for titles and a typewriter f
   and no gradient wash.
 - **The landing is a stack of tickets, one per tool.** Each tool keeps one colour, behind or
   on top. Picking a ticket brings it to the front and changes the line of the page. The stub
-  of the front ticket tears under the mouse, or with a tap or a key press, and shows an
-  example or a fact about the tool, with the way in.
+  of the front ticket tears when it is pressed or dragged off, and shows an example or a fact
+  about the tool, with the way in. Pressed again, or dropped back near its place, it goes
+  back on. It first tore under the mouse; the author found a press or a pull better.
 - **One piece moves by the person's hand, the rest stays still.** A band runs under the
   stack. With reduced motion asked for, nothing animates and the tear is instant.
 - **The tool pages keep their structure:** one column, results on paper, the number that

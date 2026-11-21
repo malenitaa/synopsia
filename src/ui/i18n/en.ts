@@ -36,7 +36,7 @@ export const en = {
       stub: 'Stub',
       tear: 'Tear to see',
       open: 'Open',
-      hint: 'Pick a ticket from the stack. Move your mouse over the front one, or tap its stub, to tear it.',
+      hint: 'Pick a ticket from the stack. Press the stub of the front one, or drag it off, to tear it.',
     },
     // One ticket per tool. What is under the stub is an example or a fact about the tool,
     // never anyone's result.
