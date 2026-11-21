@@ -322,6 +322,10 @@ export const en = {
           : `${fine(share)} of people have three or more of their films rated that high: between ${fine(low)} and ${fine(high)}.`,
       below: (share: number) =>
         `Fewer than ${fine(share)} of people have three or more of their films rated that high.`,
+      yours: 'yours',
+      theirs: 'theirs',
+      shareShort: (share: number) => `${fine(share)} of people`,
+      belowShort: (share: number) => `Under ${fine(share)} of people`,
       none: 'No director or cast member yet with three or more films you each rated above your own average.',
       unavailable:
         'How common each one is cannot be shown right now: the table of reference people could not be reached.',

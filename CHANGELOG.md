@@ -31,6 +31,9 @@ compatibility.
 - Build your profile code at `/code` and pass it to whoever you want: you choose whether it carries only your watchlist or your history with ratings, and you see what it carries before sharing it. At `/compare` you can paste the other person's code instead of having their export.
 - Pick as a group in `/group`: add the profile code of 2 to 6 people and see the films that are on
   more than one watchlist, first the ones the most people want.
+- The lower half of a comparison is wider and has pictures: the directors you have in common as
+  big cards with their photo, the cast as pills, your favorites and theirs as two tickets, the
+  bridge films facing each other and three big posters over each list of favorites.
 - The group's first three films come as options, each a card with its poster, its directors and
   its synopsis; the rest stay a list.
 - After you bring your export, see how many of your films were recognized in the film catalog and

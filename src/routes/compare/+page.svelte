@@ -11,6 +11,7 @@
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
   import type { Messages } from '#ui/i18n/en.ts';
   import { codeErrorMessage, importErrorMessage } from '#ui/messages.ts';
+  import PersonPhoto from '#ui/PersonPhoto.svelte';
   import PosterSticker from '#ui/PosterSticker.svelte';
   import { PAIR_FILMS, postersAtTheEnds, postersAtTheTop } from '#ui/posters.ts';
   import { bringMyHistory, session } from '#ui/session.svelte.ts';
@@ -97,20 +98,31 @@
   <title>{i18n.t.compare.pageTitle}</title>
 </svelte:head>
 
-{#snippet inCommonOf(list: ComparedTaste['inCommon'], heading: string)}
+{#snippet inCommonOf(list: ComparedTaste['inCommon'], heading: string, shape: 'card' | 'round')}
   {@const m = i18n.t.compare.matches}
   {#if list.length > 0}
-    <h3>{heading}</h3>
-    <ol>
-      {#each list as x (x.id)}
-        <li>
-          <strong translate="no">{x.name}</strong>
-          <br />{m.films(x.films.a, x.films.b)}
-          {#if x.share}
-            <br />{'below' in x.share
-              ? m.below(x.share.below)
-              : m.share(x.share.estimate, x.share.interval.low, x.share.interval.high)}
-          {/if}
+    <h3 class="kicker">{heading}</h3>
+    <ol class="people {shape === 'card' ? 'cards' : 'pills'}">
+      {#each list as x, i (x.id)}
+        <li style:--tilt="{[-1.5, 1, -1][i % 3]}deg">
+          <PersonPhoto id={x.id} name={x.name} {shape} />
+          <div class="who">
+            <strong translate="no">{x.name}</strong>
+            <!-- The full sentence is the accessible name; the numbers are what the eye reads. -->
+            <p class="counts" aria-label={m.films(x.films.a, x.films.b)}>
+              <b>{x.films.a}</b> {m.yours} · <b>{x.films.b}</b> {m.theirs}
+            </p>
+            {#if x.share}
+              <p
+                class="rarity"
+                title={'below' in x.share
+                  ? m.below(x.share.below)
+                  : m.share(x.share.estimate, x.share.interval.low, x.share.interval.high)}
+              >
+                {'below' in x.share ? m.belowShort(x.share.below) : m.shareShort(x.share.estimate)}
+              </p>
+            {/if}
+          </div>
         </li>
       {/each}
     </ol>
@@ -119,20 +131,26 @@
 
 {#snippet favoritesColumn(
   heading: string,
-  f: { director: { name: string; films: number } | null; cast: { name: string; films: number } | null },
+  f: {
+    director: { id: string; name: string; films: number } | null;
+    cast: { id: string; name: string; films: number } | null;
+  },
 )}
   {@const m = i18n.t.compare.matches}
-  <div>
+  <div class="side-ticket">
     <h3>{heading}</h3>
     {#each [[m.director, f.director], [m.actor, f.cast]] as const as [label, who] (label)}
-      <p>
-        <span class="side-label">{label}</span><br />
-        {#if who}
-          <strong translate="no">{who.name}</strong><br />{m.favoriteFilms(who.films)}
-        {:else}
-          {m.noFavorite}
-        {/if}
-      </p>
+      <div class="side-row">
+        {#if who}<PersonPhoto id={who.id} name={who.name} shape="round" />{/if}
+        <p>
+          <span class="side-label">{label}</span><br />
+          {#if who}
+            <strong translate="no">{who.name}</strong><br />{m.favoriteFilms(who.films)}
+          {:else}
+            {m.noFavorite}
+          {/if}
+        </p>
+      </div>
     {/each}
   </div>
 {/snippet}
@@ -152,12 +170,17 @@
 {/snippet}
 
 {#snippet favoritesList(films: Film[], none: string)}
-  {@const top = postersAtTheTop(films, catalogOf)}
+  {@const top = postersAtTheTop(films, catalogOf, 3)}
+  {#if top.length > 0}
+    <div class="poster-row">
+      {#each top as poster, i (poster.id)}
+        <PosterSticker id={poster.id} tilt={[-3, 2, -1][i] ?? 0} place="big" />
+      {/each}
+    </div>
+  {/if}
   <ol class="favorites">
     {#each films as w, i (name(w))}
-      {@const poster = top.find((p) => p.title === w.title)}
       <li>
-        {#if poster}<PosterSticker id={poster.id} tilt={i % 2 === 0 ? -6 : 6} />{/if}
         <span translate="no">{name(w)}</span>
         {#if i === 0}
           <span class="must-watch">
@@ -314,7 +337,7 @@
   {#if compatibility?.status === 'done'}
     {@const result = compatibility.result}
     {@const m = i18n.t.compare.matches}
-    <section data-testid="matches">
+    <section class="wide" data-testid="matches">
       <h2>{m.heading}</h2>
       {#if result.inCommon.length === 0}
         <p>{m.none}</p>
@@ -323,12 +346,12 @@
         {#if !result.rarityKnown}
           <p role="status">{m.unavailable}</p>
         {/if}
-        {@render inCommonOf(result.inCommon.filter((x) => x.kind === 'directors'), m.directors)}
-        {@render inCommonOf(result.inCommon.filter((x) => x.kind === 'cast'), m.cast)}
+        {@render inCommonOf(result.inCommon.filter((x) => x.kind === 'directors'), m.directors, 'card')}
+        {@render inCommonOf(result.inCommon.filter((x) => x.kind === 'cast'), m.cast, 'round')}
       {/if}
     </section>
 
-    <section data-testid="side-by-side">
+    <section class="wide" data-testid="side-by-side">
       <h2>{m.sideBySide}</h2>
       <p>{m.sideBySideIntro}</p>
       <div class="side-by-side">
@@ -341,50 +364,53 @@
   {#if compatibility?.status === 'done'}
     {@const { forA, forB } = compatibility.result.bridges}
     {#if forA || forB}
-      <section data-testid="bridge">
+      <section class="wide" data-testid="bridge">
         <h2>{i18n.t.compare.bridge.heading}</h2>
         <p>{i18n.t.compare.bridge.intro}</p>
-        <h3>{i18n.t.compare.bridge.forYou}</h3>
-        {#if forA}
-          {@const s = forA.stars}
-          <p class="bridge-title" translate="no" data-testid="bridge-for-you">
-            {#if catalogOf(forA.film)?.tmdbId}
-              <PosterSticker id={catalogOf(forA.film)?.id ?? ''} tilt={-6} place="beside" />
+        <div class="bridge-duo">
+          <div class="bridge-side">
+            <h3 class="kicker">{i18n.t.compare.bridge.forYou}</h3>
+            {#if forA}
+              {@const s = forA.stars}
+              {@const poster = catalogOf(forA.film)}
+              {#if poster?.tmdbId}<PosterSticker id={poster.id} tilt={-4} place="big" />{/if}
+              <p class="bridge-title" translate="no" data-testid="bridge-for-you">{name(forA.film)}</p>
+              <p>
+                {s ? i18n.t.compare.bridge.theirs(s.estimate, s.interval.low, s.interval.high) : i18n.t.compare.bridge.theirsUnrated}
+              </p>
+            {:else}
+              <p>{i18n.t.compare.bridge.noneForYou}</p>
             {/if}
-            {name(forA.film)}
-          </p>
-          <p>
-            {s ? i18n.t.compare.bridge.theirs(s.estimate, s.interval.low, s.interval.high) : i18n.t.compare.bridge.theirsUnrated}
-          </p>
-        {:else}
-          <p>{i18n.t.compare.bridge.noneForYou}</p>
-        {/if}
-        <h3>{i18n.t.compare.bridge.forThem}</h3>
-        {#if forB}
-          {@const s = forB.stars}
-          <p class="bridge-title" translate="no" data-testid="bridge-for-them">
-            {#if catalogOf(forB.film)?.tmdbId}
-              <PosterSticker id={catalogOf(forB.film)?.id ?? ''} tilt={-6} place="beside" />
+          </div>
+          <p class="bridge-swap" aria-hidden="true">⇄</p>
+          <div class="bridge-side other">
+            <h3 class="kicker">{i18n.t.compare.bridge.forThem}</h3>
+            {#if forB}
+              {@const s = forB.stars}
+              {@const poster = catalogOf(forB.film)}
+              {#if poster?.tmdbId}<PosterSticker id={poster.id} tilt={4} place="big" />{/if}
+              <p class="bridge-title" translate="no" data-testid="bridge-for-them">{name(forB.film)}</p>
+              <p>
+                {s ? i18n.t.compare.bridge.yours(s.estimate, s.interval.low, s.interval.high) : i18n.t.compare.bridge.yoursUnrated}
+              </p>
+            {:else}
+              <p>{i18n.t.compare.bridge.noneForThem}</p>
             {/if}
-            {name(forB.film)}
-          </p>
-          <p>
-            {s ? i18n.t.compare.bridge.yours(s.estimate, s.interval.low, s.interval.high) : i18n.t.compare.bridge.yoursUnrated}
-          </p>
-        {:else}
-          <p>{i18n.t.compare.bridge.noneForThem}</p>
-        {/if}
+          </div>
+        </div>
       </section>
     {/if}
   {/if}
 
-  <section data-testid="my-favorites">
-    <h2>{i18n.t.compare.yourFavorites}</h2>
-    {@render favoritesList(favorites?.favoritesOfA ?? [], i18n.t.compare.noneOfYours)}
-  </section>
+  <div class="wide favorites-duo">
+    <section data-testid="my-favorites">
+      <h2>{i18n.t.compare.yourFavorites}</h2>
+      {@render favoritesList(favorites?.favoritesOfA ?? [], i18n.t.compare.noneOfYours)}
+    </section>
 
-  <section data-testid="their-favorites">
-    <h2>{i18n.t.compare.theirFavorites}</h2>
-    {@render favoritesList(favorites?.favoritesOfB ?? [], i18n.t.compare.noneOfTheirs)}
-  </section>
+    <section data-testid="their-favorites">
+      <h2>{i18n.t.compare.theirFavorites}</h2>
+      {@render favoritesList(favorites?.favoritesOfB ?? [], i18n.t.compare.noneOfTheirs)}
+    </section>
+  </div>
 {/if}

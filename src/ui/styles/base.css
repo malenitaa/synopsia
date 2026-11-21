@@ -392,11 +392,46 @@ summary {
   padding-top: 14px;
 }
 
-/* The favorites of each, in two columns that let a long name wrap on a phone. */
+/* The favorites of each, as two tickets: yours yellow, theirs cream. On a phone one goes under
+   the other. */
 .side-by-side {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 28px;
+}
+
+.side-ticket {
+  background: var(--highlight);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 22px 24px;
+  box-shadow: 10px 12px 0 var(--shadow);
+  rotate: -1deg;
+}
+
+.side-ticket + .side-ticket {
+  background: var(--paper);
+  rotate: 1deg;
+}
+
+.side-ticket h3 {
+  font-size: 32px;
+  margin: 0 0 14px;
+}
+
+.side-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 14px;
+}
+
+.side-row p {
+  margin: 0;
+}
+
+.side-row strong {
+  font: 400 22px / 1.1 var(--display);
 }
 
 .side-label {
@@ -405,14 +440,10 @@ summary {
   text-transform: uppercase;
 }
 
-/* The bridge film: its title as large as a heading, since it is the one film to watch. */
+/* The bridge films: one for each of you, facing each other, its title as large as a heading. */
 .bridge-title {
-  font: 400 clamp(28px, 7vw, 44px) / 1.05 var(--display);
-  margin: 12px 0 4px;
-  /* Its poster, when it has one, sits before it and the title wraps beside it. */
-  display: flex;
-  align-items: center;
-  gap: 16px;
+  font: 400 clamp(26px, 5vw, 34px) / 1.05 var(--display);
+  margin: 18px 0 4px;
 }
 
 .sticker .film-pair h3 {
@@ -538,22 +569,239 @@ summary {
   gap: 14px;
 }
 
-.bridge-title .poster-sticker {
-  width: 72px;
+/* ── The lower half of the comparison: wider than the column, with room for pictures ── */
+
+main > .wide {
+  max-width: 1180px;
 }
 
-/* A favorite most worth watching carries its poster, small, before its title, and the title
-   wraps beside it. The row stays a list item, so it keeps its number. */
-.favorites .poster-sticker {
-  float: left;
-  width: 40px;
-  margin: 2px 12px 6px 4px;
+.kicker {
+  font: 500 12px / 1.4 var(--text);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin: 26px 0 14px;
 }
 
-.favorites li::after {
-  content: "";
-  display: table;
-  clear: both;
+.people {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+/* A director in common: a big card, photo on top, the two numbers large and how common it is
+   as a small tag. */
+.people.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 26px;
+}
+
+.people.cards li {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 10px 12px 0 var(--shadow);
+  rotate: var(--tilt);
+  padding: 0;
+}
+
+.people.cards .who {
+  padding: 16px 18px 18px;
+}
+
+.people strong {
+  font: 400 24px / 1.05 var(--display);
+}
+
+.people .counts {
+  margin: 8px 0 0;
+}
+
+.people .counts b {
+  font: 400 28px / 1 var(--display);
+}
+
+.people .rarity {
+  display: inline-block;
+  margin: 10px 0 0;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: var(--highlight);
+  color: var(--ink);
+  font: 500 12px / 1.4 var(--text);
+}
+
+/* A cast member in common: a pill with a round photo. */
+.people.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.people.pills li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 20px 6px 6px;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 99px;
+  box-shadow: 5px 5px 0 var(--shadow);
+}
+
+.people.pills strong {
+  font-size: 18px;
+}
+
+.people.pills .counts {
+  margin: 2px 0 0;
+}
+
+.people.pills .counts b {
+  font-size: 18px;
+}
+
+.people.pills .rarity {
+  display: none;
+}
+
+.person-photo {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--shadow);
+  color: var(--fg);
+  flex: none;
+}
+
+.person-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.person-photo .initials {
+  font: 400 40px / 1 var(--display);
+}
+
+.person-photo.card {
+  width: 100%;
+  height: 280px;
+}
+
+/* A face sits in the upper part of a portrait: the crop keeps it. */
+.person-photo img {
+  object-position: center 20%;
+}
+
+.person-photo.round {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+.person-photo.round .initials {
+  font-size: 20px;
+}
+
+.side-row .person-photo.round {
+  width: 76px;
+  height: 76px;
+  border: 4px solid #fff;
+}
+
+/* The bridge films face each other: yours on the left, theirs on the right. */
+.bridge-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+}
+
+.bridge-side .poster-sticker.big {
+  width: min(220px, 100%);
+}
+
+.bridge-side.other {
+  text-align: right;
+}
+
+.bridge-side.other .poster-sticker.big {
+  margin-left: auto;
+  display: block;
+}
+
+.bridge-swap {
+  font: 400 64px / 1 var(--display);
+  color: var(--highlight);
+  margin: 0;
+}
+
+/* The favorites the other has not seen: two columns, three big posters on each, then the list. */
+.favorites-duo {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 20px 48px;
+  margin-inline: auto;
+}
+
+.favorites-duo h2 {
+  font-size: clamp(24px, 3.4vw, 32px);
+}
+
+.poster-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 6px 0 20px;
+}
+
+.poster-sticker.big {
+  width: 100%;
+}
+
+.poster-sticker.big img {
+  border-width: 6px;
+  box-shadow: 7px 8px 0 var(--shadow);
+}
+
+/* On a phone the bridge films stack, and the arrow between them turns; a director's card puts
+   the photo beside the name, so three cards do not take three screens. */
+@media (max-width: 640px) {
+  .people.cards {
+    gap: 18px;
+  }
+
+  .people.cards li {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .people.cards .person-photo.card {
+    width: 108px;
+    height: auto;
+    min-height: 132px;
+  }
+
+  .bridge-duo {
+    grid-template-columns: 1fr;
+  }
+
+  .bridge-swap {
+    rotate: 90deg;
+    justify-self: center;
+    font-size: 48px;
+  }
+
+  .bridge-side.other {
+    text-align: left;
+  }
+
+  .bridge-side.other .poster-sticker.big {
+    margin-left: 0;
+  }
 }
 
 /* A list framed by two posters. On a phone both sit by its heading, above the table, so they
