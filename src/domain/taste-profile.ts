@@ -177,6 +177,20 @@ export function preferences(profile: TasteProfile): Preference[] {
 }
 
 /**
+ * The estimate of `predict` alone, without its interval. It costs a few sums, where the
+ * interval costs a solve over every attribute of the profile: enough to order thousands of
+ * films before predicting the few that are shown.
+ */
+export function expected(profile: TasteProfile, film: CatalogFilm, population: Population): number {
+  const { at, values } = rowOf(film, profile.index);
+  let estimate = generalScore(film, population);
+  at.forEach((i, k) => {
+    estimate += (values[k] as number) * (profile.effects[i] as number);
+  });
+  return estimate;
+}
+
+/**
  * How much the person would like a film, on their own scale, with the uncertainty of the
  * effects and the noise of a single rating. A film with nothing the profile knows is predicted
  * as it does in general.

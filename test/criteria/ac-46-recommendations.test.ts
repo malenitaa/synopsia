@@ -4,9 +4,11 @@ import { asPopulation, type ReferencePopulation } from '#adapters/movielens/popu
 import type { CatalogFilm } from '#domain/catalog.ts';
 import { filmKey } from '#domain/history.ts';
 import { recommend } from '#domain/recommendations.ts';
+import { expected, predict, tasteProfile } from '#domain/taste-profile.ts';
 import { en } from '#ui/i18n/en.ts';
 import { catalogFilm } from '../fakes/catalog.ts';
 import { history } from '../fakes/histories.ts';
+import { PROTOTYPE_TASTE } from '../fakes/population.ts';
 
 const reference: ReferencePopulation = JSON.parse(
   readFileSync('test/fixtures/population/reference.json', 'utf8'),
@@ -65,6 +67,29 @@ describe('AC-46 · Recommendations', () => {
     expect(ids).not.toContain('Q-drama-0');
     // Same title, a year off: the same film under another id, not recommended back.
     expect(ids).not.toContain('Q-other-id');
+  });
+
+  it('given many candidates, when they are ordered, then the order is the one of the full predictions', () => {
+    const profile = tasteProfile(
+      HISTORY,
+      RECOGNIZED,
+      population,
+      population.taste ?? PROTOTYPE_TASTE,
+    );
+    const unwatched = CANDIDATES.slice(2);
+    for (const film of unwatched) {
+      // The cheap number used to order is the estimate of the full prediction, to the last digit.
+      expect(expected(profile, film, population)).toBe(predict(profile, film, population).estimate);
+    }
+    const byFullPrediction = [...unwatched]
+      .sort(
+        (a, b) =>
+          predict(profile, b, population).estimate - predict(profile, a, population).estimate ||
+          (a.id < b.id ? -1 : 1),
+      )
+      .map((f) => f.id);
+    const found = recommend(HISTORY, RECOGNIZED, CANDIDATES, population, 100) ?? [];
+    expect(found.map((r) => r.film.id)).toEqual(byFullPrediction);
   });
 
   it('given a population without fitted settings, when recommendations are asked for, then there are none to give', () => {

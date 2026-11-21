@@ -27,7 +27,7 @@ describe('the reference data in the repository', () => {
     expect(population.taste).not.toBeNull();
     expect(population.compatibility).not.toBeNull();
     expect(population.pairs).toHaveLength(101);
-    expect(reference.popular?.length).toBeGreaterThan(1000);
+    expect(reference.popular).toHaveLength(10_000);
     expect(reference.citation).toContain('https://doi.org/10.1145/2827872');
     // Aggregates only: two numbers per film.
     for (const film of Object.values(reference.films).slice(0, 500)) {

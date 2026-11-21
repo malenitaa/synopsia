@@ -2,7 +2,7 @@
 // receives nothing from the person asking.
 import type { ReferencePopulation } from '#adapters/movielens/population.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
-import type { PopulationBody } from './protocol.ts';
+import type { CandidatePoolBody, PopulationBody } from './protocol.ts';
 
 export type PopulationAnswer =
   | { status: 200; body: PopulationBody }
@@ -38,23 +38,35 @@ export function answerPopulation(
   };
 }
 
+/**
+ * How many films go in one answer. A host limits how much one answer can weigh, and the whole
+ * list is several megabytes, so it is served in parts of about one.
+ */
+export const FILMS_PER_PART = 2500;
+
 export type CandidatePoolAnswer =
-  | { status: 200; body: { films: CatalogFilm[] } }
+  | { status: 200; body: CandidatePoolBody }
+  | { status: 400; body: { error: 'invalid-request' } }
   | { status: 503; body: { error: 'population-unavailable' } };
 
-/** The catalog films of the most rated films of the population, most rated first. */
+/**
+ * One part of the catalog films of the most rated films of the population, most rated first,
+ * and how many parts there are.
+ */
 export function answerCandidatePool(
   reference: ReferencePopulation | null,
   catalogFilm: (id: string) => CatalogFilm | undefined,
+  part: number,
+  perPart: number = FILMS_PER_PART,
 ): CandidatePoolAnswer {
   if (!reference?.popular) return { status: 503, body: { error: 'population-unavailable' } };
-  return {
-    status: 200,
-    body: {
-      films: reference.popular.flatMap((id) => {
-        const film = catalogFilm(id);
-        return film ? [film] : [];
-      }),
-    },
-  };
+  const films = reference.popular.flatMap((id) => {
+    const film = catalogFilm(id);
+    return film ? [film] : [];
+  });
+  const parts = Math.max(1, Math.ceil(films.length / perPart));
+  if (!Number.isInteger(part) || part < 0 || part >= parts) {
+    return { status: 400, body: { error: 'invalid-request' } };
+  }
+  return { status: 200, body: { films: films.slice(part * perPart, (part + 1) * perPart), parts } };
 }

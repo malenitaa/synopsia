@@ -48,7 +48,8 @@ describe('AC-29 · stateless server', () => {
     answerCandidates(null, 'not even an object');
     answerPopulation(reference, film);
     answerPopulation(null, film);
-    answerCandidatePool(reference, film);
+    answerCandidatePool(reference, film, 0);
+    answerCandidatePool(reference, film, 99);
     answerSimilar('Q900001', similar, film, () => undefined);
     answerSimilar('a title instead of an id', similar, film, () => undefined);
     for (const spy of logged) expect(spy).not.toHaveBeenCalled();

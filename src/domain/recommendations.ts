@@ -5,7 +5,7 @@ import type { CatalogFilm } from './catalog.ts';
 import { normalizeTitle } from './film-recognition.ts';
 import { filmKey, type History } from './history.ts';
 import { fromOwnScale } from './own-scale.ts';
-import { type Estimate, predict, tasteProfile } from './taste-profile.ts';
+import { type Estimate, expected, predict, tasteProfile } from './taste-profile.ts';
 
 export interface Recommendation {
   film: CatalogFilm;
@@ -53,25 +53,28 @@ export function recommend(
 
   const profile = tasteProfile(history, recognized, population, taste);
   const toStars = fromOwnScale(history);
-  return candidates
-    .filter((film) => !watched(film))
-    .map((film) => ({ film, prediction: predict(profile, film, population) }))
-    .sort(
-      (a, b) =>
-        b.prediction.estimate - a.prediction.estimate ||
-        (a.film.id < b.film.id ? -1 : a.film.id > b.film.id ? 1 : 0),
-    )
-    .slice(0, count)
-    .map(({ film, prediction }) => ({
-      film,
-      prediction,
-      stars: toStars && {
-        estimate: toStars(prediction.estimate),
-        interval: {
-          low: toStars(prediction.interval.low),
-          high: toStars(prediction.interval.high),
-          level: 0.9,
+  return (
+    candidates
+      .filter((film) => !watched(film))
+      .map((film) => ({ film, estimate: expected(profile, film, population) }))
+      .sort(
+        (a, b) =>
+          b.estimate - a.estimate || (a.film.id < b.film.id ? -1 : a.film.id > b.film.id ? 1 : 0),
+      )
+      .slice(0, count)
+      // The interval is worked out only for the films that are shown.
+      .map(({ film }) => ({ film, prediction: predict(profile, film, population) }))
+      .map(({ film, prediction }) => ({
+        film,
+        prediction,
+        stars: toStars && {
+          estimate: toStars(prediction.estimate),
+          interval: {
+            low: toStars(prediction.interval.low),
+            high: toStars(prediction.interval.high),
+            level: 0.9,
+          },
         },
-      },
-    }));
+      }))
+  );
 }

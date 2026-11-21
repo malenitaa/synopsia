@@ -114,9 +114,11 @@ the person's own scale.
 
 `/recommendations` uses the same taste profile, in the browser.
 
-- **Which films:** the 5,000 most rated films of the reference population that are in the
-  catalog. The browser asks for them as a whole, so the server never learns whose list it is.
+- **Which films:** the 10,000 most rated films of the reference population that are in the
+  catalog. The browser asks for the whole list, in four parts, so the server never learns
+  whose list it is.
 - **Which order:** by what the profile predicts, from the most liked. Ties go by catalog id.
+  Every candidate is ordered by its estimate; the range is worked out only for the ones shown.
 - **What it shows:** the prediction in the stars of the person's export, with the range where 9
   out of 10 of their ratings of that film would land. That range is wide: on held-out ratings
   the profile misses by 0.88 deviations of the person's own scale (RMSE).
@@ -128,7 +130,9 @@ the person's own scale.
 
 `/similar` finds the films the people of MovieLens rate the same way as the one picked.
 
-- **Which films:** the same 5,000 most rated films the recommendations come from.
+- **Which films:** the same 10,000 most rated films the recommendations come from. Further
+  down that list fewer people rated both films of a pair: half of the pairs shown have 211
+  people or fewer behind them, against 785 when the list stopped at 5,000.
 - **How alike two films are:** each rating is read on the person's own scale, and the two films
   are compared over everyone who rated either (cosine similarity, a missing rating counting as
   the person's mean). A pair needs 20 people who rated both, and the value is pulled toward

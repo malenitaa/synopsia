@@ -3,7 +3,7 @@ import type { CatalogFilm } from '#domain/catalog.ts';
 import type { Result } from '#domain/history.ts';
 import type { Population } from '#ports/population.ts';
 import {
-  CANDIDATE_POOL_PATH,
+  candidatePoolPath,
   POPULATION_PATH,
   readCandidatePoolResponse,
   readPopulationResponse,
@@ -29,18 +29,32 @@ export function httpPopulation(send: typeof fetch = fetch) {
   };
 }
 
-/** The films recommendations come from. The request carries nothing about the person. */
+/**
+ * The films recommendations come from. They come in parts: the first says how many there are
+ * and the rest are asked for together. No request carries anything about the person.
+ */
 export function httpCandidatePool(send: typeof fetch = fetch) {
+  const unavailable = { ok: false, error: { kind: 'population-unavailable' } } as const;
+  async function part(n: number) {
+    const response = await send(candidatePoolPath(n));
+    return response.ok ? readCandidatePoolResponse(await response.json()) : null;
+  }
   return {
     async load(): Promise<Result<CatalogFilm[], PopulationError>> {
       try {
-        const response = await send(CANDIDATE_POOL_PATH);
-        const films = response.ok ? readCandidatePoolResponse(await response.json()) : null;
-        return films
-          ? { ok: true, value: films }
-          : { ok: false, error: { kind: 'population-unavailable' } };
+        const first = await part(0);
+        if (!first) return unavailable;
+        const rest = await Promise.all(
+          Array.from({ length: first.parts - 1 }, (_, i) => part(i + 1)),
+        );
+        const films = [...first.films];
+        for (const next of rest) {
+          if (!next) return unavailable;
+          films.push(...next.films);
+        }
+        return { ok: true, value: films };
       } catch {
-        return { ok: false, error: { kind: 'population-unavailable' } };
+        return unavailable;
       }
     },
   };

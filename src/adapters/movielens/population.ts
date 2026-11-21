@@ -55,7 +55,7 @@ export const DEFAULTS: Options = {
   minInCommon: 25,
   heldOutShare: 0.005,
   referenceFilms: 300,
-  popularFilms: 5000,
+  popularFilms: 10_000,
 };
 
 /**

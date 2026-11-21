@@ -77,9 +77,9 @@ export async function answerReferencePopulation(): Promise<PopulationAnswer> {
   return answerPopulation(file, (id) => index?.byId.get(id));
 }
 
-export async function answerCandidateFilms(): Promise<CandidatePoolAnswer> {
+export async function answerCandidateFilms(part: number): Promise<CandidatePoolAnswer> {
   const [file, index] = await Promise.all([populationFile(), catalogIndex()]);
-  return answerCandidatePool(file, (id) => index?.byId.get(id));
+  return answerCandidatePool(file, (id) => index?.byId.get(id), part);
 }
 
 // Loaded on the first request and kept, like the catalog.

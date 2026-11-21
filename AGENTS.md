@@ -47,7 +47,7 @@ npm run build       # production build in build/
 npm run catalog     # builds the catalog from Wikidata: about 130 queries, several minutes
 npm run population  # builds data/population/ from data/movielens/ml-32m/ and the catalog;
                     # fitting the taste profile takes about 45 minutes
-npm run similar     # builds data/population/similar.json: about 2 minutes, 1.5 GB of memory
+npm run similar     # builds data/population/similar.json: about 3 minutes, 3.6 GB of memory
 npm run labels      # builds data/catalog/labels.json from Wikidata: about 115 queries
 ```
 

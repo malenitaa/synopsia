@@ -35,7 +35,7 @@ notice with the license conditions copied from the README of the dataset.**
 | Alternative                                   | Why not                                                                         |
 | --------------------------------------------- | ------------------------------------------------------------------------------- |
 | Building the files on each deploy             | It needs the dataset on the build machine and 45 minutes                        |
-| A blob store outside the repository           | One more service and one more secret, for 1.5 MB that change a few times a year |
+| A blob store outside the repository           | One more service and one more secret, for 2.2 MB that change a few times a year |
 | A second repository only for the data         | Two things to keep in step; the notice next to the files does the same job      |
 | Keeping them out and leaving the tools broken | The tools are the point of the site                                             |
 
@@ -48,7 +48,7 @@ notice with the license conditions copied from the README of the dataset.**
 - **The files are public as static assets of the site,** like the catalog. They hold
   aggregates only: no person and no single rating, and films with fewer than 20 ratings are
   left out.
-- **The repository grows by about 1.5 MB each time they are rebuilt.**
+- **The repository grows by about 2.2 MB each time they are rebuilt.**
 
 ## How it is verified
 

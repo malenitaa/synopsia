@@ -89,14 +89,28 @@ export function readPopulationResponse(
   };
 }
 
-/** The candidate films, or null if the answer is not a list of catalog films. */
-export function readCandidatePoolResponse(body: unknown): CatalogFilm[] | null {
+/** One part of the candidate films, and how many parts the whole list takes. */
+export interface CandidatePoolBody {
+  films: CatalogFilm[];
+  parts: number;
+}
+
+export const candidatePoolPath = (part: number) => `${CANDIDATE_POOL_PATH}?part=${part}`;
+// More parts than this is not an answer of ours.
+const MAX_PARTS = 40;
+
+/** A part of the candidate films, or null if the answer is not one. */
+export function readCandidatePoolResponse(body: unknown): CandidatePoolBody | null {
   if (!isObject(body) || !Array.isArray(body.films)) return null;
+  const { parts } = body;
+  if (typeof parts !== 'number' || !Number.isInteger(parts) || parts < 1 || parts > MAX_PARTS) {
+    return null;
+  }
   const films: CatalogFilm[] = [];
   for (const item of body.films) {
     const film = readCatalogFilm(item);
     if (!film) return null;
     films.push(film);
   }
-  return films;
+  return { films, parts };
 }
