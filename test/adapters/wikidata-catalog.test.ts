@@ -156,6 +156,12 @@ describe('Wikidata queries', () => {
     expect(titlesQuery(set)).toContain('wdt:P1476 ?v');
   });
 
+  it('ask for the English and multilingual aliases too, since sites such as Letterboxd use a film’s common title', () => {
+    // "The Empire Strikes Back" and "Se7en" are aliases on Wikidata, not labels or titles.
+    expect(titlesQuery(set)).toContain('skos:altLabel ?v');
+    expect(titlesQuery(set)).toContain("LANG(?v) IN ('en', 'mul')");
+  });
+
   it('cover every film with 5 or more sitelinks, with no gap and no overlap', () => {
     const ranges = filmSets(2026)
       .filter((s) => s.class === 'Q11424' && s.year === undefined)
@@ -175,8 +181,16 @@ describe('Wikidata queries', () => {
     expect(filmsQuery(recent[0] as FilmSet)).toContain('YEAR(?released) = 2022');
   });
 
-  it('add animated, television, short and silent films', () => {
+  it('add animated, television, short, silent, anime and animated feature films, which Wikidata types as only that', () => {
     const classes = new Set(filmSets(2026).map((s) => s.class));
-    expect([...classes].sort()).toEqual(['Q11424', 'Q202866', 'Q226730', 'Q24862', 'Q506240']);
+    expect([...classes].sort()).toEqual([
+      'Q11424',
+      'Q202866',
+      'Q20650540',
+      'Q226730',
+      'Q24862',
+      'Q29168811',
+      'Q506240',
+    ]);
   });
 });
