@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { zipSync } from 'fflate';
 import { fixtureFiles } from '../test/fakes/fixture-export.ts';
+import { openPage } from './open-page.ts';
 
 const fixtureZip = () => Buffer.from(zipSync(Object.fromEntries(fixtureFiles())));
 
@@ -9,7 +10,7 @@ test.describe('AC-04 · unmatched films', () => {
   test('given a synthetic export, when it is dropped on the page, then it says how many films were recognized and lists the ones that were not', async ({
     page,
   }) => {
-    await page.goto('/import');
+    await openPage(page, '/import');
     const lookup = page.waitForRequest('**/api/catalog/candidates');
     await page.locator('input[accept^=".zip"]').setInputFiles({
       name: 'letterboxd-someone-2026-01-01-00-00-utc.zip',

@@ -1,6 +1,7 @@
 import { expect, type Request, test } from '@playwright/test';
 import { zipSync } from 'fflate';
 import { fixtureFiles } from '../test/fakes/fixture-export.ts';
+import { openPage } from './open-page.ts';
 
 const fixtureZip = () => Buffer.from(zipSync(Object.fromEntries(fixtureFiles())));
 
@@ -8,7 +9,7 @@ test.describe('AC-01 · drop the export', () => {
   test('given a synthetic Letterboxd zip, when it is dropped on the page, then the films it read show up and no request carries the file', async ({
     page,
   }) => {
-    await page.goto('/import');
+    await openPage(page, '/import');
     const requests: Request[] = [];
     page.on('request', (r) => requests.push(r));
 
@@ -41,7 +42,7 @@ test.describe('AC-01 · drop the export', () => {
   test('given the import page, when the person has no export yet, then a link takes them straight to the Letterboxd page that exports it', async ({
     page,
   }) => {
-    await page.goto('/import');
+    await openPage(page, '/import');
 
     await expect(
       page.getByRole('link', { name: 'Open the export page on Letterboxd' }),
