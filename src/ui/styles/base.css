@@ -130,7 +130,8 @@ h3 {
 }
 
 h1 {
-  font-size: clamp(32px, 8vw, 84px);
+  /* The longest title, one word of fifteen letters, has to fit the column on one line. */
+  font-size: clamp(32px, 8vw, 68px);
   margin: 18px auto 20px;
 }
 
@@ -148,6 +149,16 @@ a {
   text-decoration-color: var(--highlight);
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
+}
+
+/* A link or a button on its own starts where the column starts, like the text around it. */
+main > a {
+  display: block;
+}
+
+main > button {
+  display: block;
+  margin-left: max(0px, (100% - var(--measure)) / 2);
 }
 
 section {
@@ -371,7 +382,50 @@ summary {
   padding: 0;
 }
 
+/* A die-cut sticker by the title of a tool page: a white edge, a hard shadow, a tilt. On a
+   phone it sits above the title, to the right; with room, beside the column. */
+.page-sticker {
+  display: flex;
+  justify-content: flex-end;
+  height: 76px;
+}
+
+.page-sticker svg {
+  width: 84px;
+  height: 84px;
+  rotate: 10deg;
+  overflow: visible;
+  filter: drop-shadow(4px 5px 0 var(--shadow));
+}
+
+.page-sticker .cut {
+  stroke: #fff;
+  stroke-width: 10px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+@media (min-width: 1100px) {
+  .page-sticker {
+    height: 0;
+  }
+
+  .page-sticker svg {
+    width: 128px;
+    height: 128px;
+    translate: 150px 20px;
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .page-sticker svg {
+    transition: rotate 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .page-sticker svg:hover {
+    rotate: -6deg;
+  }
+
   button,
   .site-header nav a {
     transition:

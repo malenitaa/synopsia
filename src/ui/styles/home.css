@@ -135,7 +135,14 @@
   min-height: 14.8cqw;
 }
 
+/* A name with a very long word is set smaller, so the word stays inside the ticket. */
+.home .name.long {
+  font-size: 5.1cqw;
+}
+
 .home .seats {
+  /* Room for three lines of text, so every ticket is as tall as the tallest one. */
+  min-height: calc(2.1cqw + 6.2em);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 1.8cqw;
@@ -208,7 +215,8 @@
 }
 
 .home .under b {
-  font: 400 9cqw / 1 var(--display);
+  /* Sized for the widest one, a number with a star, to stay inside the stub's place. */
+  font: 400 6.4cqw / 1.1 var(--display);
   color: var(--highlight);
 }
 
@@ -250,7 +258,10 @@
   transform: translate(9cqw, 30cqw) rotate(24deg);
 }
 
+/* The band is in front of the stack, so a torn stub falls behind it. */
 .home .band {
+  position: relative;
+  z-index: 20;
   margin: 0;
   background: var(--highlight);
   color: var(--ink);

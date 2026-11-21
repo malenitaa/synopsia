@@ -3,11 +3,24 @@
   import '@fontsource/dm-mono/latin-400.css';
   import '@fontsource/dm-mono/latin-500.css';
   import '#ui/styles/base.css';
+  import { page } from '$app/state';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
+  import Sticker from '#ui/Sticker.svelte';
 
   let { children } = $props();
 
   const i18n = useI18n();
+  // The home page has its tickets and the privacy page stays plain.
+  const STICKERS: Record<string, 'die' | 'star' | 'clapper'> = {
+    '/import': 'clapper',
+    '/dice': 'die',
+    '/compare': 'star',
+    '/code': 'clapper',
+    '/group': 'star',
+    '/recommendations': 'star',
+    '/similar': 'clapper',
+  };
+  const sticker = $derived(STICKERS[page.route.id ?? '']);
 </script>
 
 <header class="site-header">
@@ -24,6 +37,7 @@
 </header>
 
 <main>
+  {#if sticker}<Sticker kind={sticker} />{/if}
   {@render children()}
 </main>
 

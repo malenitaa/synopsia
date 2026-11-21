@@ -55,7 +55,9 @@
         <div class="body">
           <i class="holes" aria-hidden="true"></i>
           <p class="row"><span>{ticket.admit}</span><span>{i18n.t.home.ticket.club}</span></p>
-          <p class="name">{i18n.t.nav[front]}</p>
+          <p class="name" class:long={i18n.t.nav[front].split(' ').some((word) => word.length > 10)}>
+            {i18n.t.nav[front]}
+          </p>
           <p class="seats">
             <span><small>{i18n.t.home.ticket.bring}</small>{ticket.bring}</span>
             <span><small>{i18n.t.home.ticket.get}</small>{ticket.get}</span>

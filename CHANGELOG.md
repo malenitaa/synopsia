@@ -12,6 +12,7 @@ compatibility.
 - Read your Letterboxd export at `/import`, as a zip or as the folder Safari unzips. It is read in the browser and is not uploaded.
 - A link on `/import` opens the Letterboxd page that exports your data.
 - A browser tab icon: the s of the name.
+- A sticker by the title of each tool page: a die, a star or a clapperboard.
 - Roll the dice at `/dice`: a random film from your watchlist.
 - Compare two exports at `/compare`: what each person watched, who rates higher, where they agree, where they clash, and one person's favorites that the other has not seen. Agreements and clashes read each rating against the mean of the person who gave it.
 - Build your profile code at `/code` and pass it to whoever you want: you choose whether it carries only your watchlist or your history with ratings, and you see what it carries before sharing it. At `/compare` you can paste the other person's code instead of having their export.
