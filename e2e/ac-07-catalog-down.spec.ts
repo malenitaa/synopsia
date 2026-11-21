@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { zipSync } from 'fflate';
 import { fixtureFiles } from '../test/fakes/fixture-export.ts';
+import { openPage } from './open-page.ts';
 
 const fixtureZip = () => Buffer.from(zipSync(Object.fromEntries(fixtureFiles())));
 
@@ -11,7 +12,7 @@ test.describe('AC-07 · catalog down', () => {
     await page.route('**/api/catalog/candidates', (route) =>
       route.fulfill({ status: 503, json: { error: 'catalog-unavailable' } }),
     );
-    await page.goto('/import');
+    await openPage(page, '/import');
     await page.locator('input[accept^=".zip"]').setInputFiles({
       name: 'letterboxd-someone-2026-01-01-00-00-utc.zip',
       mimeType: 'application/zip',
