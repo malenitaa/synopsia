@@ -13,6 +13,12 @@ function fakeTmdb(calls: { url: string; auth: string | null }[]) {
     }
     if (url === 'https://api.themoviedb.org/3/movie/121')
       return Response.json({ poster_path: null });
+    if (url === 'https://api.themoviedb.org/3/person/525') {
+      return Response.json({ profile_path: '/nolan.jpg' });
+    }
+    if (url === 'https://image.tmdb.org/t/p/w185/nolan.jpg') {
+      return new Response(IMAGE, { headers: { 'content-type': 'image/jpeg' } });
+    }
     if (url === 'https://image.tmdb.org/t/p/w342/abc.jpg') {
       return new Response(IMAGE, { headers: { 'content-type': 'image/jpeg' } });
     }
@@ -63,5 +69,21 @@ describe('posters from TMDB', () => {
     expect(calls.filter((c) => c.url.includes('api.themoviedb.org'))).toHaveLength(1);
     expect(await films.synopsis('121')).toBeNull();
     expect(await tmdbPosters(undefined, fakeTmdb(calls)).synopsis('120')).toBeNull();
+  });
+
+  it('finds the photo of a person by their TMDB id, asking the API once per person', async () => {
+    const calls: { url: string; auth: string | null }[] = [];
+    const tmdb = tmdbPosters('secret', fakeTmdb(calls));
+    expect(await tmdb.photo('525')).toEqual({
+      ok: true,
+      value: { bytes: IMAGE, type: 'image/jpeg' },
+    });
+    await tmdb.photo('525');
+    expect(calls.filter((c) => c.url.includes('/person/'))).toEqual([
+      { url: 'https://api.themoviedb.org/3/person/525', auth: 'Bearer secret' },
+    ]);
+    expect(await tmdb.photo('404')).toMatchObject({ ok: false });
+    expect(await tmdb.photo('../x')).toMatchObject({ ok: false });
+    expect(await tmdbPosters(undefined, fakeTmdb(calls)).photo('525')).toMatchObject({ ok: false });
   });
 });

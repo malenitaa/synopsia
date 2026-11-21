@@ -26,6 +26,8 @@ This file is for agents and people who develop synopsia. To use synopsia, read t
   so it is committed; `npm run catalog` rewrites it.
 - `catalog/labels.json.gz`: the names of people, genres and countries, also from Wikidata;
   `npm run labels` rewrites it.
+- `catalog/people.json.gz`: the TMDB id of the directors and cast who have a name, also from
+  Wikidata, to show their photo; `npm run people` rewrites it.
 - `movielens/`: the reference population, the table of similar films and the table of how
   many people rated three or more films of each director and cast member above their mean,
   the app ships with, compressed, with the notice of their license. They are aggregates of MovieLens 32M,
@@ -53,6 +55,7 @@ npm run population  # builds data/population/ from data/movielens/ml-32m/ and th
 npm run similar     # builds data/population/similar.json: about 3 minutes, 3.6 GB of memory
 npm run rarity      # builds data/population/rarity.json: about a minute
 npm run labels      # builds data/catalog/labels.json from Wikidata: about 115 queries
+npm run people      # builds data/catalog/people.json from Wikidata: about 170 queries
 ```
 
 ## Conventions
@@ -63,7 +66,7 @@ npm run labels      # builds data/catalog/labels.json from Wikidata: about 115 q
   in a component: they live in the catalog `src/ui/i18n/en.ts`. The site is in English only.
 - Film titles are data: render them with `translate="no"`.
 - The model never uses TMDB data: film attributes come from the Wikidata catalog. TMDB is
-  only for showing posters and synopses.
+  only for showing posters, synopses and photos of people.
 - No personal statistics: a person's taste is shown only inside a comparison between people,
   never as a page of their own most-watched counts or a year in review.
 - MovieLens: only `ml-32m`, and the dataset is never versioned. The aggregates derived from it

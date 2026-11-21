@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { answerFilmCard } from '#adapters/film-api/answer.ts';
 import { httpFilmCards } from '#adapters/film-api/http-film.ts';
-import { filmCardPath, posterPath, readFilmCard } from '#adapters/film-api/protocol.ts';
+import { filmCardPath, photoPath, posterPath, readFilmCard } from '#adapters/film-api/protocol.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
 
 const labels: Record<string, string> = JSON.parse(
@@ -50,6 +50,7 @@ describe('the card of a film over HTTP', () => {
   it('asks for one film by its id only, and reads back only a well formed card', async () => {
     expect(filmCardPath('Q900001')).toBe('/api/films/Q900001');
     expect(posterPath('Q900001')).toBe('/api/films/Q900001/poster');
+    expect(photoPath('Q910001')).toBe('/api/people/Q910001/photo');
     expect(
       readFilmCard({ id: 'Q1', title: 'A', year: null, directors: ['B'], synopsis: 'C' }),
     ).toEqual({ id: 'Q1', title: 'A', year: null, directors: ['B'], synopsis: 'C' });

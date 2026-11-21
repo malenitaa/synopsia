@@ -4,6 +4,8 @@
 
 export const filmCardPath = (id: string) => `/api/films/${encodeURIComponent(id)}`;
 export const posterPath = (id: string) => `/api/films/${encodeURIComponent(id)}/poster`;
+/** The photo of a person, by their Wikidata id, from our own server. */
+export const photoPath = (id: string) => `/api/people/${encodeURIComponent(id)}/photo`;
 
 /** A film as it is shown on its own: its title, year, directors and what it is about. */
 export interface FilmCard {

@@ -13,6 +13,8 @@ ALLOWED=(
   catalog/films.json.gz
   # The names of people, genres and countries shown next to a film: also from Wikidata.
   catalog/labels.json.gz
+  # The TMDB id of the people named in the app, to show their photo: also from Wikidata.
+  catalog/people.json.gz
   # Aggregates of MovieLens 32M the app ships with, under the MovieLens license conditions and
   # not under MIT: the notice in the folder says so. The dataset itself never goes in.
   movielens/NOTICE.md movielens/reference.json.gz movielens/similar.json.gz

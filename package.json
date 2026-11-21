@@ -27,7 +27,8 @@
     "population": "node scripts/build-population.ts",
     "similar": "node scripts/build-similar.ts",
     "rarity": "node scripts/build-rarity.ts",
-    "labels": "node scripts/build-labels.ts"
+    "labels": "node scripts/build-labels.ts",
+    "people": "node scripts/build-people.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.6",

@@ -88,3 +88,16 @@ export function labelsQuery(ids: readonly string[]): string {
   const values = ids.map((id) => `wd:${id}`).join(' ');
   return `SELECT ?f (SAMPLE(?en) AS ?label) (SAMPLE(?mul) AS ?any) WHERE { VALUES ?f { ${values} } OPTIONAL { ?f rdfs:label ?en FILTER(LANG(?en) = 'en') } OPTIONAL { ?f rdfs:label ?mul FILTER(LANG(?mul) = 'mul') } } GROUP BY ?f`;
 }
+
+/**
+ * The TMDB person id of each person, so their photo can be shown. Like the labels, every id is
+ * checked so nothing but an item can go into the query.
+ */
+export function tmdbPeopleQuery(ids: readonly string[]): string {
+  if (ids.length === 0) throw new Error('no ids to ask TMDB ids for');
+  for (const id of ids) {
+    if (!/^Q\d+$/.test(id)) throw new Error('an id is not a Wikidata item');
+  }
+  const values = ids.map((id) => `wd:${id}`).join(' ');
+  return `SELECT ?f ?tmdb WHERE { VALUES ?f { ${values} } ?f wdt:P4985 ?tmdb }`;
+}

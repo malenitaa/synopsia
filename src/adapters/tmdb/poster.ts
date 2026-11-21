@@ -1,11 +1,14 @@
-// Posters and synopses from TMDB, only to show them: the model never sees TMDB data. The key
-// stays on the server, and the image is passed on by our server so that the person's browser
-// never asks TMDB for anything.
+// Posters, synopses and photos of people from TMDB, only to show them: the model never sees
+// TMDB data. The key stays on the server, and every image is passed on by our server so that
+// the person's browser never asks TMDB for anything.
 import type { Result } from '#domain/history.ts';
 
 const API = 'https://api.themoviedb.org/3/movie/';
+const PEOPLE = 'https://api.themoviedb.org/3/person/';
 // Wide enough for a card on a phone with a dense screen, small enough to pass on quickly.
 const IMAGES = 'https://image.tmdb.org/t/p/w342';
+// A face on a card needs less than a poster.
+const FACES = 'https://image.tmdb.org/t/p/w185';
 const TMDB_ID = /^\d+$/;
 const POSTER_PATH = /^\/[\w-]+\.(jpg|jpeg|png|webp)$/;
 // Long enough for any synopsis TMDB writes; anything longer is not what we asked for.
@@ -50,16 +53,49 @@ export function tmdbPosters(token: string | undefined, send: typeof fetch = fetc
     return found;
   }
 
+  // Where the photo of each person is, as TMDB answered it. Kept while the server runs.
+  const faces = new Map<string, string | null>();
+
+  async function faceOf(tmdbPersonId: string): Promise<string | null> {
+    if (faces.has(tmdbPersonId)) return faces.get(tmdbPersonId) ?? null;
+    const response = await send(PEOPLE + tmdbPersonId, {
+      headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
+    });
+    if (!response.ok) return null;
+    const body: unknown = await response.json();
+    const found =
+      typeof body === 'object' && body !== null && 'profile_path' in body
+        ? body.profile_path
+        : null;
+    const path = typeof found === 'string' && POSTER_PATH.test(found) ? found : null;
+    faces.set(tmdbPersonId, path);
+    return path;
+  }
+
+  async function imageAt(url: string): Promise<Result<Poster, PosterError>> {
+    const response = await send(url);
+    const type = response.headers.get('content-type') ?? '';
+    if (!response.ok || !type.startsWith('image/')) return none;
+    return { ok: true, value: { bytes: new Uint8Array(await response.arrayBuffer()), type } };
+  }
+
   return {
     async image(tmdbId: string): Promise<Result<Poster, PosterError>> {
       if (!token || !TMDB_ID.test(tmdbId)) return none;
       try {
         const { path } = await detailsOf(tmdbId);
-        if (!path) return none;
-        const response = await send(IMAGES + path);
-        const type = response.headers.get('content-type') ?? '';
-        if (!response.ok || !type.startsWith('image/')) return none;
-        return { ok: true, value: { bytes: new Uint8Array(await response.arrayBuffer()), type } };
+        return path ? await imageAt(IMAGES + path) : none;
+      } catch {
+        return none;
+      }
+    },
+
+    /** The photo of a person, by their TMDB person id. */
+    async photo(tmdbPersonId: string): Promise<Result<Poster, PosterError>> {
+      if (!token || !TMDB_ID.test(tmdbPersonId)) return none;
+      try {
+        const path = await faceOf(tmdbPersonId);
+        return path ? await imageAt(FACES + path) : none;
       } catch {
         return none;
       }

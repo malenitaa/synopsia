@@ -52,6 +52,19 @@ describe('the reference data in the repository', () => {
     expect(Object.values(rarity.counts).every((n) => n >= rarity.minPeople)).toBe(true);
   });
 
+  it('has the TMDB id of people with a name, so their photo can be shown', () => {
+    const labels = shipped<Record<string, string>>('catalog/labels.json.gz');
+    const people = shipped<Record<string, string>>('catalog/people.json.gz');
+    expect(Object.keys(people).length).toBeGreaterThan(5_000);
+    for (const [id, tmdb] of Object.entries(people)) {
+      expect(id).toMatch(/^Q\d+$/);
+      expect(tmdb).toMatch(/^\d+$/);
+    }
+    // Christopher Nolan, whose TMDB person id is 525.
+    expect(labels.Q25191).toBe('Christopher Nolan');
+    expect(people.Q25191).toBe('525');
+  });
+
   it('has the names of people, genres and countries', () => {
     const labels = shipped<Record<string, string>>('catalog/labels.json.gz');
     expect(Object.keys(labels).length).toBeGreaterThan(10_000);

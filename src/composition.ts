@@ -4,7 +4,7 @@
 
 import { httpCatalog } from '#adapters/catalog-api/http-catalog.ts';
 import { type FilmCardError, httpFilmCards } from '#adapters/film-api/http-film.ts';
-import { type FilmCard, posterPath } from '#adapters/film-api/protocol.ts';
+import { type FilmCard, photoPath, posterPath } from '#adapters/film-api/protocol.ts';
 import { readImdbRatings } from '#adapters/imdb-export/read-ratings.ts';
 import { httpLabels } from '#adapters/labels-api/http-labels.ts';
 import {
@@ -276,6 +276,11 @@ export function filmCard(id: string): Promise<Result<FilmCard, FilmCardError>> {
 /** Where the poster of a catalog film is asked for, from our own server. */
 export function posterOf(id: string): string {
   return posterPath(id);
+}
+
+/** Where the photo of a person is asked for, by their Wikidata id, from our own server. */
+export function photoOf(id: string): string {
+  return photoPath(id);
 }
 
 /**

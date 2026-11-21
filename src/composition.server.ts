@@ -27,6 +27,7 @@ import type { CatalogIndex } from '#domain/film-recognition.ts';
 import { read } from '$app/server';
 import shippedCatalog from '../catalog/films.json.gz?url';
 import shippedLabels from '../catalog/labels.json.gz?url';
+import shippedPeople from '../catalog/people.json.gz?url';
 import shippedRarity from '../movielens/rarity.json.gz?url';
 import shippedPopulation from '../movielens/reference.json.gz?url';
 import shippedSimilar from '../movielens/similar.json.gz?url';
@@ -39,6 +40,7 @@ const CATALOG_FILE = process.env.CATALOG_FILE;
 const POPULATION_FILE = process.env.POPULATION_FILE;
 const SIMILAR_FILE = process.env.SIMILAR_FILE;
 const LABELS_FILE = process.env.LABELS_FILE;
+const PEOPLE_FILE = process.env.PEOPLE_FILE;
 const RARITY_FILE = process.env.RARITY_FILE;
 
 /**
@@ -125,6 +127,20 @@ export async function answerFilm(id: string): Promise<FilmCardAnswer> {
   const tmdbId = CATALOG_ID.test(id) ? index?.byId.get(id)?.tmdbId : null;
   const synopsis = tmdbId ? await posters.synopsis(tmdbId) : null;
   return answerFilmCard(id, (x) => index?.byId.get(x), label, synopsis);
+}
+
+// The TMDB id of each person the app names, loaded on the first request and kept.
+let people: Promise<Record<string, string> | null> | undefined;
+
+/** The photo of a person, by their Wikidata id, or null when TMDB has none or cannot give it. */
+export async function answerPhoto(id: string): Promise<Poster | null> {
+  if (!CATALOG_ID.test(id)) return null;
+  people ??= loadJson<Record<string, string>>(PEOPLE_FILE, shippedPeople);
+  const ids = (await people) ?? {};
+  const tmdbPersonId = Object.hasOwn(ids, id) ? ids[id] : undefined;
+  if (!tmdbPersonId) return null;
+  const photo = await posters.photo(tmdbPersonId);
+  return photo.ok ? photo.value : null;
 }
 
 /** The poster of a catalog film, or null when it has none or TMDB cannot give it. */
