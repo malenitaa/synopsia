@@ -6,6 +6,8 @@ import { asPopulation, type ReferencePopulation } from '#adapters/movielens/popu
 import type { RarityFile } from '#adapters/rarity-api/answer.ts';
 import { readRarityResponse } from '#adapters/rarity-api/protocol.ts';
 import type { SimilarTable } from '#adapters/similar-api/answer.ts';
+import type { CatalogFilm } from '#domain/catalog.ts';
+import { buildIndex, candidatesFor } from '#domain/film-recognition.ts';
 
 describe('a JSON file that ships with the app', () => {
   it('is read the same compressed or plain', () => {
@@ -50,6 +52,21 @@ describe('the reference data in the repository', () => {
     expect(readRarityResponse(rarity)).not.toBeNull();
     expect(rarity.people).toBeGreaterThan(100_000);
     expect(Object.values(rarity.counts).every((n) => n >= rarity.minPeople)).toBe(true);
+  });
+
+  it('recognizes films that Letterboxd names by their common title or that Wikidata types as anime', () => {
+    const index = buildIndex(shipped<CatalogFilm[]>('catalog/films.json.gz'));
+    for (const [title, year] of [
+      ['The Empire Strikes Back', 1980],
+      ['Return of the Jedi', 1983],
+      ['Se7en', 1995],
+      ['Twelve Monkeys', 1995],
+      ['Kill Bill: Vol. 1', 2003],
+      ['Spirited Away', 2001],
+      ['Porco Rosso', 1992],
+    ] as const) {
+      expect(candidatesFor(index, { title, year }), `${title} (${year})`).toHaveLength(1);
+    }
   });
 
   it('has the names of people, genres and countries', () => {

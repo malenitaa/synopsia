@@ -49,4 +49,11 @@ compatibility.
   people are less compatible. It is computed in your browser; how it works is in
   `docs/methodology.md`.
 
+### Fixed
+
+- Films that Letterboxd names by their common title are recognized: The Empire Strikes Back,
+  Se7en, Twelve Monkeys or Kill Bill: Vol. 1 were missed, so their ratings were left out and a
+  film already watched could be recommended. The catalog also has the films Wikidata types only
+  as anime or animated features, such as those of Studio Ghibli.
+
 [Unreleased]: https://github.com/malenitaa/afinidad/commits/main

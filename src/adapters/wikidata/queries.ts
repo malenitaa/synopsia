@@ -19,8 +19,10 @@ export const PROPERTY: Record<Attribute, string> = {
 };
 
 const FILM = 'Q11424';
-// Wikidata types some films only as one of these, so they are asked for apart.
-const OTHER_CLASSES = ['Q202866', 'Q506240', 'Q24862', 'Q226730'];
+// Wikidata types some films only as one of these, so they are asked for apart: animated film,
+// television film, short film, silent film, anime film and animated feature film. Studio
+// Ghibli's films, for one, are typed only as anime films.
+const OTHER_CLASSES = ['Q202866', 'Q506240', 'Q24862', 'Q226730', 'Q20650540', 'Q29168811'];
 // Sitelinks stand in for popularity. The ranges keep each query under the service's time limit.
 const RANGES: [number, number][] = [
   [40, 9999],
@@ -66,9 +68,13 @@ export function filmsQuery(set: FilmSet): string {
   return `SELECT ?f (SAMPLE(?en) AS ?label) (SAMPLE(?mul) AS ?any) (MIN(YEAR(?d)) AS ?year) (SAMPLE(?i) AS ?imdb) (SAMPLE(?m) AS ?tmdb) WHERE { ${selector(set)} OPTIONAL { ?f rdfs:label ?en FILTER(LANG(?en) = 'en') } OPTIONAL { ?f rdfs:label ?mul FILTER(LANG(?mul) = 'mul') } OPTIONAL { ?f wdt:P577 ?d } OPTIONAL { ?f wdt:P345 ?i } OPTIONAL { ?f wdt:P4947 ?m } } GROUP BY ?f`;
 }
 
-/** Every title of each film. A film can have several, in several languages. */
+/**
+ * Every title of each film: its titles, in any language, and its English and multilingual
+ * aliases. Sites such as Letterboxd name a film by its common title, which Wikidata often keeps
+ * as an alias: "The Empire Strikes Back" or "Se7en", not the label.
+ */
 export function titlesQuery(set: FilmSet): string {
-  return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} ?f wdt:P1476 ?v }`;
+  return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} { ?f wdt:P1476 ?v } UNION { ?f skos:altLabel ?v FILTER(LANG(?v) IN ('en', 'mul')) } }`;
 }
 
 /** One row per film and value. Values that are not an item, such as "unknown", are left out. */
