@@ -60,6 +60,10 @@
     }
   }
 
+  // Once the taste profiles are in, the favorites come ordered by how much the other person
+  // would probably like them; until then, or without them, by the ratings alone.
+  const favorites = $derived(compatibility?.status === 'done' ? compatibility.result : comparison);
+
   const name = (f: Film) => (f.year === null ? f.title : `${f.title} (${f.year})`);
 </script>
 
@@ -187,7 +191,7 @@
   <section data-testid="my-favorites">
     <h2>{i18n.t.compare.yourFavorites}</h2>
     <ol>
-      {#each comparison.favoritesOfA as w (name(w))}
+      {#each favorites?.favoritesOfA ?? [] as w (name(w))}
         <li translate="no">{name(w)}</li>
       {:else}
         <li>{i18n.t.compare.noneOfYours}</li>
@@ -198,7 +202,7 @@
   <section data-testid="their-favorites">
     <h2>{i18n.t.compare.theirFavorites}</h2>
     <ol>
-      {#each comparison.favoritesOfB as w (name(w))}
+      {#each favorites?.favoritesOfB ?? [] as w (name(w))}
         <li translate="no">{name(w)}</li>
       {:else}
         <li>{i18n.t.compare.noneOfTheirs}</li>

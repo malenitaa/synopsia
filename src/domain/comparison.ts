@@ -55,23 +55,38 @@ export function countFilms(a: History, b: History): Counts {
   return counts;
 }
 
-/** The ones `of` rated above their own mean or liked, and `other` has not seen. */
+/**
+ * The ones `of` rated above their own mean or liked, and `other` has not seen. In a long
+ * history many are rated and liked the same; `wouldLike` says how much `other` would probably
+ * like each, and among those the ones `other` would like the most go first. A film with no
+ * prediction goes after the ones with one.
+ */
 export function favoritesTheOtherHasNotSeen(
   of: History,
   other: History,
   howMany: number,
+  wouldLike: (w: WatchedFilm) => number | null = () => null,
 ): WatchedFilm[] {
   const own = onOwnScale(of);
   const seenByOther = index(other);
   // A liked film with no rating goes after the rated ones: we know they liked it, not how much.
   const worth = (w: WatchedFilm) => (w.rating === null ? 0 : own(w.rating));
-  return of.watched
-    .filter((w) => !seenByOther.has(filmKey(w)) && (w.liked || worth(w) > TOLERANCE))
+  const favorites = of.watched.filter(
+    (w) => !seenByOther.has(filmKey(w)) && (w.liked || worth(w) > TOLERANCE),
+  );
+  const predicted = new Map(favorites.map((w) => [w, wouldLike(w) ?? -Infinity]));
+  const byPrediction = (x: WatchedFilm, y: WatchedFilm) => {
+    const px = predicted.get(x) as number;
+    const py = predicted.get(y) as number;
+    return px === py ? 0 : py > px ? 1 : -1;
+  };
+  return favorites
     .sort(
       (x, y) =>
         worth(y) - worth(x) ||
         Number(y.liked) - Number(x.liked) ||
         y.rewatches - x.rewatches ||
+        byPrediction(x, y) ||
         x.title.localeCompare(y.title),
     )
     .slice(0, howMany);

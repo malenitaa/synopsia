@@ -34,7 +34,7 @@ const lovesDrama = (prefix: string) =>
     ),
   );
 const compare = (a: ReturnType<typeof person>, b: ReturnType<typeof person>, p = population) =>
-  compareTaste(a.history, b.history, { a: a.films, b: b.films }, p, REFERENCE_FILMS);
+  compareTaste(a.history, b.history, { a: a.films, b: b.films }, p, REFERENCE_FILMS, 10);
 
 describe('AC-54 · the compatibility is shown', () => {
   it('given two histories, when they are compared, then there is a compatibility with its interval and where the pair falls among pairs', () => {

@@ -128,6 +128,7 @@ export async function tasteCompatibility(
     { a: byKey(ofA.value), b: byKey(ofB.value) },
     loaded.value.population,
     loaded.value.reference,
+    FILMS_PER_LIST,
   );
   return result ? { ok: true, value: result } : unavailable;
 }
