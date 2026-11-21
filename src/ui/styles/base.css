@@ -282,7 +282,10 @@ dt {
   font: 500 12px / 1.6 var(--text);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  align-self: center;
+  /* As tall as the number beside it, so the rule over both is one line; the name sits in the
+     middle of that height. */
+  display: flex;
+  align-items: center;
 }
 
 dd {
