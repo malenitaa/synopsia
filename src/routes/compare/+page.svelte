@@ -209,6 +209,23 @@
     {/if}
   </section>
 
+  {#if compatibility?.status === 'done' && compatibility.result.bridge}
+    {@const bridge = compatibility.result.bridge}
+    {@const s = bridge.stars}
+    <section data-testid="bridge">
+      <h2>{i18n.t.compare.bridge.heading}</h2>
+      <p>{i18n.t.compare.bridge.intro}</p>
+      <p class="bridge-title" translate="no">{name(bridge.film)}</p>
+      <p>
+        {#if bridge.from === 'a'}
+          {s ? i18n.t.compare.bridge.yours(s.estimate, s.interval.low, s.interval.high) : i18n.t.compare.bridge.yoursUnrated}
+        {:else}
+          {s ? i18n.t.compare.bridge.theirs(s.estimate, s.interval.low, s.interval.high) : i18n.t.compare.bridge.theirsUnrated}
+        {/if}
+      </p>
+    </section>
+  {/if}
+
   <section data-testid="my-favorites">
     <h2>{i18n.t.compare.yourFavorites}</h2>
     <ol>

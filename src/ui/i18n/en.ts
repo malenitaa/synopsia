@@ -305,6 +305,16 @@ export const en = {
         },
       },
     },
+    bridge: {
+      heading: 'The bridge film',
+      intro: 'A favorite of one of you that the other has not seen and would probably like.',
+      yours: (estimate: number, low: number, high: number) =>
+        `One of your favorites. They would probably give it about ${stars(estimate)}★, between ${stars(low)}★ and ${stars(high)}★.`,
+      theirs: (estimate: number, low: number, high: number) =>
+        `One of their favorites. You would probably give it about ${stars(estimate)}★, between ${stars(low)}★ and ${stars(high)}★.`,
+      yoursUnrated: 'One of your favorites, and their taste says they would like it.',
+      theirsUnrated: 'One of their favorites, and your taste says you would like it.',
+    },
     youHigher: 'You rated higher',
     same: 'You gave the same',
     otherHigher: 'The other person rated higher',

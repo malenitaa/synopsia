@@ -392,6 +392,12 @@ summary {
   padding-top: 14px;
 }
 
+/* The bridge film: its title as large as a heading, since it is the one film to watch. */
+.bridge-title {
+  font: 400 clamp(28px, 7vw, 44px) / 1.05 var(--display);
+  margin: 12px 0 4px;
+}
+
 .sticker .film-pair h3 {
   font: 500 12px / 1.4 var(--text);
   letter-spacing: 0.1em;

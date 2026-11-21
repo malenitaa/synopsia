@@ -9,6 +9,9 @@ compatibility.
 
 ### Added
 
+- The bridge film at `/compare`: a favorite of one of you that the other has not seen and whose
+  taste says they would like it, with the range of stars they would probably give it. When no
+  such film is predicted above what the other usually likes, none is shown.
 - Next to your compatibility at `/compare`, a film pair that matches where you fall among pairs,
   from Oliver and Barbara Rose to Frodo and Sam. With a wide interval it names the two pairs it
   falls between, or says it is too soon.
