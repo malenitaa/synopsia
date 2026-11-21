@@ -32,7 +32,11 @@ import {
 } from '#domain/comparison.ts';
 import { type DiceError, rollDice } from '#domain/dice.ts';
 import { type FilmPair, filmPair } from '#domain/film-pair.ts';
-import { type FilmRecognition, recognizeHistory } from '#domain/film-recognition.ts';
+import {
+  type FilmRecognition,
+  recognizeFilms,
+  recognizeHistory,
+} from '#domain/film-recognition.ts';
 import { type GroupError, type GroupPick, pickFromWatchlists } from '#domain/group-watchlist.ts';
 import {
   type Film,
@@ -214,4 +218,26 @@ export function filmCard(id: string): Promise<Result<FilmCard, FilmCardError>> {
 /** Where the poster of a catalog film is asked for, from our own server. */
 export function posterOf(id: string): string {
   return posterPath(id);
+}
+
+/**
+ * The cards of a few films that are not in your history, such as the group's options: they are
+ * looked up in the catalog by title and year, and each one found is asked for by its id. A film
+ * not found has no card.
+ */
+export type CardOf = { card: FilmCard; hasPoster: boolean } | null;
+
+export async function cardsFor(films: readonly Film[]): Promise<CardOf[]> {
+  const nothing = films.map(() => null);
+  const candidates = await httpCatalog().candidates(films);
+  if (!candidates.ok) return nothing;
+  const found = recognizeFilms(films, candidates.value).recognized;
+  return Promise.all(
+    films.map(async (film) => {
+      const catalog = found.find((r) => filmKey(r.film) === filmKey(film))?.catalog;
+      if (!catalog) return null;
+      const card = await httpFilmCards().load(catalog.id);
+      return card.ok ? { card: card.value, hasPoster: catalog.tmdbId !== null } : null;
+    }),
+  );
 }

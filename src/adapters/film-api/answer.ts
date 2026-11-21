@@ -14,10 +14,14 @@ export function answerFilmCard(
   id: string,
   catalogFilm: (id: string) => CatalogFilm | undefined,
   label: (id: string) => string | undefined,
+  synopsis: string | null,
 ): FilmCardAnswer {
   if (!CATALOG_ID.test(id)) return { status: 400, body: { error: 'invalid-request' } };
   const film = catalogFilm(id);
   if (!film) return { status: 404, body: { error: 'unknown-film' } };
   const directors = film.directors.flatMap((d) => label(d) ?? []);
-  return { status: 200, body: { id: film.id, title: film.title, year: film.year, directors } };
+  return {
+    status: 200,
+    body: { id: film.id, title: film.title, year: film.year, directors, synopsis },
+  };
 }

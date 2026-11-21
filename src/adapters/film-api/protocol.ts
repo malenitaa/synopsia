@@ -5,12 +5,14 @@
 export const filmCardPath = (id: string) => `/api/films/${encodeURIComponent(id)}`;
 export const posterPath = (id: string) => `/api/films/${encodeURIComponent(id)}/poster`;
 
-/** A film as it is shown on its own: its title, its year and who directed it, by name. */
+/** A film as it is shown on its own: its title, year, directors and what it is about. */
 export interface FilmCard {
   id: string;
   title: string;
   year: number | null;
   directors: string[];
+  /** From TMDB, only to be read. Null when there is none. */
+  synopsis: string | null;
 }
 
 const isObject = (x: unknown): x is Record<string, unknown> =>
@@ -24,5 +26,12 @@ export function readFilmCard(body: unknown): FilmCard | null {
   if (body.year !== null && !Number.isInteger(body.year)) return null;
   const directors = body.directors;
   if (!Array.isArray(directors) || !directors.every((d) => typeof d === 'string')) return null;
-  return { id: body.id, title: body.title, year: body.year as number | null, directors };
+  if (body.synopsis !== null && typeof body.synopsis !== 'string') return null;
+  return {
+    id: body.id,
+    title: body.title,
+    year: body.year as number | null,
+    directors,
+    synopsis: body.synopsis,
+  };
 }

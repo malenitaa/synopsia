@@ -141,7 +141,7 @@ export const en = {
     toServerHeading: 'What reaches our server',
     toServer: [
       'The titles and years of your films, to find them in the film catalog. Nothing else goes with them: a request that carries a rating or a username is rejected.',
-      'The catalog id of the film you pick in Similar films, and of the film the dice picks, to show its directors and its poster, and of the few films a comparison shows with their poster. Our server asks TMDB for the poster; your browser never does.',
+      'The catalog id of the film you pick in Similar films, and of the film the dice picks and the three options of a group, to show their directors, poster and synopsis, and of the few films a comparison shows with their poster. Our server asks TMDB for the poster; your browser never does.',
       'The reference data is the same for every visitor: the request that gets it carries nothing about you.',
       'A Letterboxd username you give to compare with: the server reads that public profile\x27s films and ratings from Letterboxd, and does not store them.',
     ],
@@ -155,7 +155,7 @@ export const en = {
     hostHeading: 'The host',
     host: 'The site is hosted on Vercel. Like any web host, it processes technical data of each request, such as the IP address and the address of the page asked for, to deliver the page.',
     dataHeading: 'Where the reference data comes from',
-    data: 'Film data comes from Wikidata. The reference population comes from MovieLens ratings, which are anonymous and are not about you. synopsia reads a public Letterboxd profile only when you give its username to compare with; the rest works from the export you bring. Posters come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
+    data: 'Film data comes from Wikidata. The reference population comes from MovieLens ratings, which are anonymous and are not about you. synopsia reads a public Letterboxd profile only when you give its username to compare with; the rest works from the export you bring. Posters and synopses come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
   },
   import: {
     pageTitle: 'Bring your export · synopsia',
@@ -393,6 +393,9 @@ export const en = {
     film: 'Film',
     wantedBy: 'On how many watchlists',
     outOf: (people: number, group: number) => `${people} of ${group}`,
+    option: (n: number) => `Option ${n}`,
+    onWatchlists: (people: number, group: number) => `On ${people} of the ${group} watchlists.`,
+    more: 'More films you share',
     nothingShared: 'No film is on two of these watchlists yet.',
   },
 };

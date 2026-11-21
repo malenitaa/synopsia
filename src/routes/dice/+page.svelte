@@ -8,7 +8,8 @@
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
   import { diceErrorMessage } from '#ui/messages.ts';
   import { session } from '#ui/session.svelte.ts';
-  import { filmCard, posterOf, rollTheDice } from '../../composition.ts';
+  import FilmTicket from '#ui/FilmTicket.svelte';
+  import { filmCard, rollTheDice } from '../../composition.ts';
 
   const i18n = useI18n();
   let roll = $state<Result<Film, DiceError> | null>(null);
@@ -49,25 +50,13 @@
   <p>{i18n.t.dice.intro(session.history.watchlist.length)}</p>
   <button type="button" onclick={rollNow}>{roll ? i18n.t.dice.rollAgain : i18n.t.dice.roll}</button>
   {#if roll?.ok}
-    <article class="film-card" data-testid="film">
-      {#if card && poster}
-        <img
-          src={posterOf(card.id)}
-          alt={i18n.t.dice.posterAlt(roll.value.title)}
-          width="342"
-          height="513"
-          onerror={() => (poster = false)}
-        />
-      {/if}
-      <div class="about">
-        <p class="label">{i18n.t.dice.tonight}</p>
-        <h2 translate="no">{roll.value.title}</h2>
-        {#if roll.value.year !== null}<p class="year">{roll.value.year}</p>{/if}
-        {#if card && card.directors.length > 0}
-          <p class="directors">{i18n.t.dice.directedBy(card.directors.join(', '))}</p>
-        {/if}
-      </div>
-    </article>
+    <FilmTicket
+      film={roll.value}
+      label={i18n.t.dice.tonight}
+      {card}
+      hasPoster={poster}
+      testid="film"
+    />
   {:else if roll}
     <p role="alert">{diceErrorMessage(i18n.t, roll.error)}</p>
   {/if}

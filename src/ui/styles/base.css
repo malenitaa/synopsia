@@ -456,6 +456,49 @@ summary {
   margin: 0;
 }
 
+.film-card .synopsis,
+.film-card .note {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+
+.film-card .note {
+  font-weight: 500;
+}
+
+/* The group's options: three tickets, one under the other, each tilted its own way. */
+.options .film-card {
+  margin-block: 0 34px;
+}
+
+.options .film-card:nth-child(even) {
+  rotate: 1.5deg;
+}
+
+.options + h3 {
+  font-size: clamp(22px, 4vw, 28px);
+  margin: 8px 0 14px;
+}
+
+/* On a phone the text wraps around the poster, so a synopsis gets the whole width below it. */
+@media (max-width: 560px) {
+  .film-card {
+    display: block;
+  }
+
+  .film-card img {
+    float: left;
+    width: 96px;
+    margin: 0 14px 8px 0;
+  }
+
+  .film-card::after {
+    content: "";
+    display: table;
+    clear: both;
+  }
+}
+
 /* A film poster cut out like a sticker: a white edge, a hard shadow, a tilt. It comes in with
    a small bounce when it scrolls into view. */
 .poster-sticker {

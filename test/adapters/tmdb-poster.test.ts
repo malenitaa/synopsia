@@ -9,7 +9,7 @@ function fakeTmdb(calls: { url: string; auth: string | null }[]) {
     const url = String(input);
     calls.push({ url, auth: new Headers(init?.headers).get('authorization') });
     if (url === 'https://api.themoviedb.org/3/movie/120') {
-      return Response.json({ poster_path: '/abc.jpg' });
+      return Response.json({ poster_path: '/abc.jpg', overview: 'A man remembers Mars.' });
     }
     if (url === 'https://api.themoviedb.org/3/movie/121')
       return Response.json({ poster_path: null });
@@ -53,5 +53,15 @@ describe('posters from TMDB', () => {
       throw new Error('offline');
     }) as typeof fetch;
     expect(await tmdbPosters('secret', broken).image('120')).toMatchObject({ ok: false });
+  });
+
+  it('gives the synopsis of a film from the same answer as its poster, asking the API once', async () => {
+    const calls: { url: string; auth: string | null }[] = [];
+    const films = tmdbPosters('secret', fakeTmdb(calls));
+    expect(await films.synopsis('120')).toBe('A man remembers Mars.');
+    await films.image('120');
+    expect(calls.filter((c) => c.url.includes('api.themoviedb.org'))).toHaveLength(1);
+    expect(await films.synopsis('121')).toBeNull();
+    expect(await tmdbPosters(undefined, fakeTmdb(calls)).synopsis('120')).toBeNull();
   });
 });

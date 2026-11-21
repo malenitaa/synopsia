@@ -102,13 +102,15 @@ export async function answerSimilarFilms(id: string): Promise<SimilarAnswer> {
   return answerSimilar(id, table, (x) => index?.byId.get(x), label);
 }
 
+// Without TMDB_TOKEN there are no posters nor synopses, and the rest of the site works the same.
+const posters = tmdbPosters(process.env.TMDB_TOKEN || undefined);
+
 export async function answerFilm(id: string): Promise<FilmCardAnswer> {
   const [label, index] = await Promise.all([labelOf(), catalogIndex()]);
-  return answerFilmCard(id, (x) => index?.byId.get(x), label);
+  const tmdbId = CATALOG_ID.test(id) ? index?.byId.get(id)?.tmdbId : null;
+  const synopsis = tmdbId ? await posters.synopsis(tmdbId) : null;
+  return answerFilmCard(id, (x) => index?.byId.get(x), label, synopsis);
 }
-
-// Without TMDB_TOKEN there are no posters, and the rest of the site works the same.
-const posters = tmdbPosters(process.env.TMDB_TOKEN || undefined);
 
 /** The poster of a catalog film, or null when it has none or TMDB cannot give it. */
 export async function answerPoster(id: string): Promise<Poster | null> {

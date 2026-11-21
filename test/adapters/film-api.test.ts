@@ -10,11 +10,12 @@ const labels: Record<string, string> = JSON.parse(
 );
 const films: CatalogFilm[] = JSON.parse(readFileSync('test/fixtures/catalog/films.json', 'utf8'));
 const catalog = new Map(films.map((f) => [f.id, f]));
-const answer = (id: string) =>
+const answer = (id: string, synopsis: string | null = null) =>
   answerFilmCard(
     id,
     (x) => catalog.get(x),
     (x) => labels[x],
+    synopsis,
   );
 
 describe('the card of a film over HTTP', () => {
@@ -27,7 +28,11 @@ describe('the card of a film over HTTP', () => {
         title: 'The Lighthouse of the South',
         year: 2019,
         directors: ['Ana Directora'],
+        synopsis: null,
       },
+    });
+    expect(answer('Q900001', 'A keeper and a storm.')).toMatchObject({
+      body: { synopsis: 'A keeper and a storm.' },
     });
   });
 
@@ -45,12 +50,12 @@ describe('the card of a film over HTTP', () => {
   it('asks for one film by its id only, and reads back only a well formed card', async () => {
     expect(filmCardPath('Q900001')).toBe('/api/films/Q900001');
     expect(posterPath('Q900001')).toBe('/api/films/Q900001/poster');
-    expect(readFilmCard({ id: 'Q1', title: 'A', year: null, directors: ['B'] })).toEqual({
-      id: 'Q1',
-      title: 'A',
-      year: null,
-      directors: ['B'],
-    });
+    expect(
+      readFilmCard({ id: 'Q1', title: 'A', year: null, directors: ['B'], synopsis: 'C' }),
+    ).toEqual({ id: 'Q1', title: 'A', year: null, directors: ['B'], synopsis: 'C' });
+    expect(
+      readFilmCard({ id: 'Q1', title: 'A', year: null, directors: [], synopsis: 3 }),
+    ).toBeNull();
     expect(readFilmCard({ id: 'Q1', title: 'A', year: '2019', directors: [] })).toBeNull();
     expect(readFilmCard({ id: 'Q1', title: 'A', year: 2019, directors: [3] })).toBeNull();
 

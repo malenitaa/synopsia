@@ -1,14 +1,17 @@
 <script lang="ts">
-  // Minimal page for the group pick. The design comes with the visual direction.
+  // The group pick: the first three films as options, each a ticket with its poster, its
+  // directors and its synopsis, and the rest as a list.
   import { MAX_PEOPLE } from '#domain/group-watchlist.ts';
   import type { Film, Result } from '#domain/history.ts';
   import type { CodeError, SharedProfile } from '#domain/shared-profile.ts';
   import CodePicker from '#ui/CodePicker.svelte';
+  import FilmTicket from '#ui/FilmTicket.svelte';
+  import { topOptions } from '#ui/group-cards.ts';
   import type { Messages } from '#ui/i18n/en.ts';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
   import { codeErrorMessage, groupErrorMessage } from '#ui/messages.ts';
   import { session } from '#ui/session.svelte.ts';
-  import { pickForTheGroup } from '../../composition.ts';
+  import { type CardOf, cardsFor, pickForTheGroup } from '../../composition.ts';
 
   const i18n = useI18n();
   // The watchlist of each person added with a code. Yours comes from the session.
@@ -19,6 +22,20 @@
     session.history ? [session.history.watchlist, ...others] : others,
   );
   const picks = $derived(pickForTheGroup(watchlists));
+  const shown = $derived(picks.ok ? topOptions(picks.value) : { options: [], rest: [] });
+
+  // The cards of the options arrive after the list; a newer group drops an older answer.
+  let cards = $state<CardOf[]>([]);
+  let asked = 0;
+  $effect(() => {
+    const films = shown.options.map((p) => p.film);
+    const ask = ++asked;
+    cards = [];
+    if (films.length === 0) return;
+    cardsFor(films).then((found) => {
+      if (ask === asked) cards = found;
+    });
+  });
 
   function onOpen(r: Result<SharedProfile, CodeError>) {
     notice = r.ok ? null : (t) => codeErrorMessage(t, r.error);
@@ -75,18 +92,32 @@
   {:else if picks.value.length === 0}
     <p>{i18n.t.group.nothingShared}</p>
   {:else}
-    <table>
-      <thead>
-        <tr><th>{i18n.t.group.film}</th><th>{i18n.t.group.wantedBy}</th></tr>
-      </thead>
-      <tbody>
-        {#each picks.value as pick (name(pick.film))}
-          <tr>
-            <td translate="no">{name(pick.film)}</td>
-            <td>{i18n.t.group.outOf(pick.people, watchlists.length)}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
+    <div class="options" data-testid="options">
+      {#each shown.options as pick, i (name(pick.film))}
+        <FilmTicket
+          film={pick.film}
+          label={i18n.t.group.option(i + 1)}
+          card={cards[i]?.card ?? null}
+          hasPoster={cards[i]?.hasPoster ?? false}
+          note={i18n.t.group.onWatchlists(pick.people, watchlists.length)}
+        />
+      {/each}
+    </div>
+    {#if shown.rest.length > 0}
+      <h3>{i18n.t.group.more}</h3>
+      <table>
+        <thead>
+          <tr><th>{i18n.t.group.film}</th><th>{i18n.t.group.wantedBy}</th></tr>
+        </thead>
+        <tbody>
+          {#each shown.rest as pick (name(pick.film))}
+            <tr>
+              <td translate="no">{name(pick.film)}</td>
+              <td>{i18n.t.group.outOf(pick.people, watchlists.length)}</td>
+            </tr>
+          {/each}
+        </tbody>
+      </table>
+    {/if}
   {/if}
 </section>

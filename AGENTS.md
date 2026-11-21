@@ -60,7 +60,7 @@ npm run labels      # builds data/catalog/labels.json from Wikidata: about 115 q
   in a component: they live in the catalog `src/ui/i18n/en.ts`. The site is in English only.
 - Film titles are data: render them with `translate="no"`.
 - The model never uses TMDB data: film attributes come from the Wikidata catalog. TMDB is
-  only for showing posters.
+  only for showing posters and synopses.
 - No personal statistics: a person's taste is shown only inside a comparison between people,
   never as a page of their own most-watched counts or a year in review.
 - MovieLens: only `ml-32m`, and the dataset is never versioned. The aggregates derived from it

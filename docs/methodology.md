@@ -303,4 +303,4 @@ M4). Not measured on a phone.
   History and Context. ACM Transactions on Interactive Intelligent Systems (TiiS) 5, 4:
   19:1–19:19. https://doi.org/10.1145/2827872. Used for research, not for commercial purposes.
   Files derived from it ship under its license conditions.
-- **TMDB:** only for posters. It does not feed the model.
+- **TMDB:** only for posters and synopses, to show them. It does not feed the model.
