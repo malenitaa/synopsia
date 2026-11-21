@@ -242,6 +242,10 @@ export const en = {
     other: 'The other person',
     yoursReady: (watched: number) => `Your export is in: ${watched} watched.`,
     theirsReady: (watched: number) => `Their history is in: ${watched} watched.`,
+    orYourUsername: 'Or your Letterboxd username. synopsia reads your public profile for you.',
+    yourUsernameLabel: 'Your Letterboxd username',
+    readYourUsername: 'Read my profile',
+    readingYourUsername: 'Reading your public Letterboxd profile…',
     orTheirExport: 'Or their export, if you have it on this device:',
     orTheirUsername: 'Or their Letterboxd username. synopsia reads their public profile for you.',
     usernameLabel: 'Their Letterboxd username',
@@ -249,10 +253,10 @@ export const en = {
     readingUsername: 'Reading their public Letterboxd profile…',
     letterboxd: {
       invalidUsername:
-        'That is not a Letterboxd username. It is the name in their profile link, as in letterboxd.com/their-name/.',
+        'That is not a Letterboxd username. It is the name in the profile link, as in letterboxd.com/the-name/.',
       noSuchProfile: 'There is no Letterboxd profile with that username.',
       unreadable:
-        'Their Letterboxd profile could not be read. It may be private, or Letterboxd may be unreachable right now. They can send their export or a profile code instead.',
+        'That Letterboxd profile could not be read. It may be private, or Letterboxd may be unreachable right now. An export works instead.',
       noFilms: 'That profile has no films to read, or it is private.',
     },
     watchlistOnlyCode:

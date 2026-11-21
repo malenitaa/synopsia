@@ -44,6 +44,21 @@ test.describe('AC-56 · compare by Letterboxd username', () => {
     expect(asked[0]).toBe('/api/letterboxd/cinephile?page=1');
   });
 
+  test('given I have not brought my export, when I give my own Letterboxd username, then my public profile is read and I can compare', async ({
+    page,
+  }) => {
+    await page.route('**/api/letterboxd/**', (route) => route.fulfill({ json: theirPage }));
+    await page.goto('/compare', { waitUntil: 'networkidle' });
+
+    await page.getByLabel('Your Letterboxd username').fill('your_username');
+    await page.getByRole('button', { name: 'Read my profile' }).click();
+    await expect(page.getByTestId('mine-ready')).toBeVisible();
+
+    await page.getByLabel('Their Letterboxd username').fill('cinephile');
+    await page.getByRole('button', { name: 'Read their profile' }).click();
+    await expect(page.getByTestId('compatibility-value')).toBeVisible();
+  });
+
   test('given a username with no such profile, when I give it, then it says so and the rest keeps working', async ({
     page,
   }) => {

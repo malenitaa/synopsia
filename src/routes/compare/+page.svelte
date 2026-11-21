@@ -60,6 +60,19 @@
     }
   }
 
+  let readingMine = $state(false);
+  async function readMyUsername(event: SubmitEvent) {
+    event.preventDefault();
+    const username = new FormData(event.currentTarget as HTMLFormElement).get('username');
+    if (typeof username !== 'string' || username.trim() === '') return;
+    readingMine = true;
+    notice = null;
+    const read = await readLetterboxdUser(username.trim());
+    readingMine = false;
+    if (read.ok) bringMyHistory(read.value);
+    else notice = (t) => letterboxdErrorMessage(t, read.error);
+  }
+
   let reading = $state(false);
   async function readTheirUsername(event: SubmitEvent) {
     event.preventDefault();
@@ -89,6 +102,17 @@
     <p data-testid="mine-ready">{i18n.t.compare.yoursReady(session.history.watched.length)}</p>
   {:else}
     <ExportPicker onRead={onReadMine} />
+    <p>{i18n.t.compare.orYourUsername}</p>
+    <form onsubmit={readMyUsername}>
+      <label>
+        {i18n.t.compare.yourUsernameLabel}
+        <input name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      </label>
+      <button type="submit">{i18n.t.compare.readYourUsername}</button>
+    </form>
+    {#if readingMine}
+      <p role="status">{i18n.t.compare.readingYourUsername}</p>
+    {/if}
   {/if}
 </section>
 
