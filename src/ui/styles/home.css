@@ -4,6 +4,9 @@
 .home {
   max-width: none;
   margin-inline: calc(-1 * var(--gutter));
+  /* The stack is tilted and its stub falls. They may leave their column, but they are cut at
+     the edge of the window, so the page never scrolls sideways. */
+  overflow-x: clip;
 }
 
 .home .hero {
@@ -13,8 +16,6 @@
   display: grid;
   gap: 34px;
   align-items: center;
-  /* The stack is tilted and its stub falls: neither may push the page sideways. */
-  overflow-x: clip;
 }
 
 .home .pitch h1 {
@@ -231,7 +232,7 @@
 /* The tear: under the mouse, or after a tap or a key press on the stub. */
 .home .front:hover .stub,
 .home .front.torn .stub {
-  transform: translate(14cqw, 37cqw) rotate(24deg);
+  transform: translate(15cqw, 43cqw) rotate(24deg);
 }
 
 .home .band {
