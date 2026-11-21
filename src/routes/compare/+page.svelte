@@ -7,9 +7,9 @@
   import ExportPicker from '#ui/ExportPicker.svelte';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
   import type { Messages } from '#ui/i18n/en.ts';
-  import { codeErrorMessage, importErrorMessage } from '#ui/messages.ts';
+  import { codeErrorMessage, importErrorMessage, letterboxdErrorMessage } from '#ui/messages.ts';
   import { bringMyHistory, session } from '#ui/session.svelte.ts';
-  import { compareHistories, tasteCompatibility } from '../../composition.ts';
+  import { compareHistories, readLetterboxdUser, tasteCompatibility } from '../../composition.ts';
 
   const i18n = useI18n();
   let other = $state<History | null>(null);
@@ -60,6 +60,19 @@
     }
   }
 
+  let reading = $state(false);
+  async function readTheirUsername(event: SubmitEvent) {
+    event.preventDefault();
+    const username = new FormData(event.currentTarget as HTMLFormElement).get('username');
+    if (typeof username !== 'string' || username.trim() === '') return;
+    reading = true;
+    notice = null;
+    const read = await readLetterboxdUser(username.trim());
+    reading = false;
+    if (read.ok) other = read.value;
+    else notice = (t) => letterboxdErrorMessage(t, read.error);
+  }
+
   const name = (f: Film) => (f.year === null ? f.title : `${f.title} (${f.year})`);
 </script>
 
@@ -87,6 +100,17 @@
     <CodePicker onOpen={onOpenTheirCode} />
     <p>{i18n.t.compare.orTheirExport}</p>
     <ExportPicker onRead={onReadTheirs} />
+    <p>{i18n.t.compare.orTheirUsername}</p>
+    <form onsubmit={readTheirUsername}>
+      <label>
+        {i18n.t.compare.usernameLabel}
+        <input name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      </label>
+      <button type="submit">{i18n.t.compare.readUsername}</button>
+    </form>
+    {#if reading}
+      <p role="status">{i18n.t.compare.readingUsername}</p>
+    {/if}
   {/if}
 </section>
 

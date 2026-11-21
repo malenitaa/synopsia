@@ -9,6 +9,10 @@ compatibility.
 
 ### Added
 
+- Compare with someone by their Letterboxd username at `/compare`, so they do not have to send
+  an export: synopsia reads their public profile for you. It reads only public film lists and
+  ratings, says who it is, and stores nothing; it is against Letterboxd's terms (`docs/adr/0016`).
+
 - Read your Letterboxd export at `/import`, as a zip or as the folder Safari unzips. It is read in the browser and is not uploaded.
 - A link on `/import` opens the Letterboxd page that exports your data.
 - A browser tab icon: the s of the name.
