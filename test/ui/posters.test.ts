@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { CatalogFilm } from '#domain/catalog.ts';
 import type { Film } from '#domain/history.ts';
-import { PAIR_FILMS, postersAtTheEnds } from '#ui/posters.ts';
+import { PAIR_FILMS, postersAtTheEnds, postersAtTheTop } from '#ui/posters.ts';
 
 const film = (title: string): Film => ({ title, year: 2000 });
 const catalog = (id: string, tmdbId: string | null): CatalogFilm => ({
@@ -51,5 +51,14 @@ describe('posters next to a list of films', () => {
       friends: 'Q171048',
       inseparable: 'Q127367',
     });
+  });
+
+  it('takes the first two films of a ranked list that have a poster, the ones most worth watching', () => {
+    const rows = ['B', 'C', 'E', 'A', 'D'].map(film);
+    expect(postersAtTheTop(rows, catalogOf)).toEqual([
+      { id: 'Q3', title: 'C' },
+      { id: 'Q1', title: 'A' },
+    ]);
+    expect(postersAtTheTop(['B', 'E'].map(film), catalogOf)).toEqual([]);
   });
 });

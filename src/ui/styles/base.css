@@ -396,6 +396,10 @@ summary {
 .bridge-title {
   font: 400 clamp(28px, 7vw, 44px) / 1.05 var(--display);
   margin: 12px 0 4px;
+  /* Its poster, when it has one, sits before it and the title wraps beside it. */
+  display: flex;
+  align-items: center;
+  gap: 16px;
 }
 
 .sticker .film-pair h3 {
@@ -480,8 +484,20 @@ summary {
 
 .bridge-title .poster-sticker {
   width: 72px;
-  vertical-align: middle;
-  margin-right: 14px;
+}
+
+/* A favorite most worth watching carries its poster, small, before its title, and the title
+   wraps beside it. The row stays a list item, so it keeps its number. */
+.favorites .poster-sticker {
+  float: left;
+  width: 40px;
+  margin: 2px 12px 6px 4px;
+}
+
+.favorites li::after {
+  content: "";
+  display: table;
+  clear: both;
 }
 
 /* A list framed by two posters. On a phone both sit by its heading, above the table, so they
@@ -523,6 +539,31 @@ section.framed .poster-sticker.bottom {
     right: -150px;
     bottom: 0;
   }
+}
+
+/* The film most worth watching in a list: a small sticker with a pair of eyes. */
+.must-watch {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: 10px;
+  padding: 3px 10px 3px 6px;
+  background: var(--highlight);
+  color: var(--ink);
+  border: 2px solid #fff;
+  border-radius: 99px;
+  box-shadow: 3px 3px 0 var(--shadow);
+  font: 500 11px / 1.4 var(--text);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  rotate: -4deg;
+  vertical-align: 1px;
+}
+
+.must-watch svg {
+  width: 22px;
+  height: 13px;
 }
 
 @media (prefers-reduced-motion: no-preference) {

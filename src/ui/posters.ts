@@ -21,6 +21,21 @@ export function postersAtTheEnds(
   return first.id === last.id ? [first] : [first, last];
 }
 
+/** The first films of a ranked list that have a poster: the ones most worth watching. */
+export function postersAtTheTop(
+  films: readonly Film[],
+  catalogOf: (film: Film) => CatalogFilm | undefined,
+  count = 2,
+): PosterFilm[] {
+  const top: PosterFilm[] = [];
+  for (const film of films) {
+    const found = catalogOf(film);
+    if (found?.tmdbId) top.push({ id: found.id, title: film.title });
+    if (top.length === count) break;
+  }
+  return top;
+}
+
 /** The catalog film of each film pair, as the catalog that ships with the app names it. */
 export const PAIR_FILMS: Record<Band, string> = {
   enemies: 'Q1121597',

@@ -324,6 +324,7 @@ export const en = {
     noAgreements: 'No films yet that you both rated above your own mean.',
     clashHeading: 'Where you clash',
     noClashes: 'No clashes: no film that one of you liked and the other disliked.',
+    mustWatch: 'Must watch',
     yourFavorites: 'Your favorites the other person has not seen',
     theirFavorites: 'Their favorites you have not seen',
     noneOfYours: 'None: they have seen all your favorites.',

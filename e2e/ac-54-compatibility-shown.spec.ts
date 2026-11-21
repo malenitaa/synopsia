@@ -77,4 +77,33 @@ test.describe('AC-54 · the compatibility is shown', () => {
     await expect(stickers.last()).toBeVisible();
     expect([...hosts]).toEqual([new URL(page.url()).host]);
   });
+
+  test('given favorites of yours the other person has not seen, when they are shown, then the first one is marked as one to watch', async ({
+    page,
+  }) => {
+    // The other person is the same synthetic export without two of your favorites.
+    const unseen = ['El faro del sur', 'Ñandú en la ciudad'];
+    const theirs = new Map(
+      [...fixtureFiles()].map(([path, bytes]) => {
+        const lines = new TextDecoder().decode(bytes).split('\n');
+        const kept = lines.filter((line) => !unseen.some((title) => line.includes(title)));
+        return [path, new TextEncoder().encode(kept.join('\n'))];
+      }),
+    );
+    await page.goto('/compare', { waitUntil: 'networkidle' });
+    const zip = (files: Map<string, Uint8Array>) => ({
+      name: 'letterboxd-someone-2026-01-01-00-00-utc.zip',
+      mimeType: 'application/zip',
+      buffer: Buffer.from(zipSync(Object.fromEntries(files))),
+    });
+    await page.locator('input[accept^=".zip"]').first().setInputFiles(zip(fixtureFiles()));
+    await expect(page.getByTestId('mine-ready')).toBeVisible();
+    await page.locator('input[accept^=".zip"]').first().setInputFiles(zip(theirs));
+    await expect(page.getByTestId('theirs-ready')).toBeVisible();
+
+    const favorites = page.getByTestId('my-favorites').getByRole('listitem');
+    await expect(favorites).toHaveCount(2);
+    await expect(favorites.first()).toContainText('Must watch');
+    await expect(favorites.last()).not.toContainText('Must watch');
+  });
 });

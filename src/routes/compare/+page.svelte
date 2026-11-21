@@ -13,7 +13,7 @@
   import type { Messages } from '#ui/i18n/en.ts';
   import { codeErrorMessage, importErrorMessage } from '#ui/messages.ts';
   import PosterSticker from '#ui/PosterSticker.svelte';
-  import { PAIR_FILMS, postersAtTheEnds } from '#ui/posters.ts';
+  import { PAIR_FILMS, postersAtTheEnds, postersAtTheTop } from '#ui/posters.ts';
   import { bringMyHistory, session } from '#ui/session.svelte.ts';
   import {
     compareHistories,
@@ -109,6 +109,32 @@
   {#each postersAtTheEnds(films, catalogOf) as poster, i (poster.id)}
     <PosterSticker id={poster.id} tilt={i === 0 ? -8 : 7} place={i === 0 ? 'top' : 'bottom'} />
   {/each}
+{/snippet}
+
+{#snippet favoritesList(films: Film[], none: string)}
+  {@const top = postersAtTheTop(films, catalogOf)}
+  <ol class="favorites">
+    {#each films as w, i (name(w))}
+      {@const poster = top.find((p) => p.title === w.title)}
+      <li>
+        {#if poster}<PosterSticker id={poster.id} tilt={i % 2 === 0 ? -6 : 6} />{/if}
+        <span translate="no">{name(w)}</span>
+        {#if i === 0}
+          <span class="must-watch">
+            <svg viewBox="0 0 28 16" aria-hidden="true">
+              <ellipse cx="7" cy="8" rx="6" ry="7" fill="#fff" stroke="#121212" stroke-width="1.6" />
+              <ellipse cx="21" cy="8" rx="6" ry="7" fill="#fff" stroke="#121212" stroke-width="1.6" />
+              <circle cx="9" cy="9" r="2.6" fill="#121212" />
+              <circle cx="23" cy="9" r="2.6" fill="#121212" />
+            </svg>
+            {i18n.t.compare.mustWatch}
+          </span>
+        {/if}
+      </li>
+    {:else}
+      <li>{none}</li>
+    {/each}
+  </ol>
 {/snippet}
 
 <h1>{i18n.t.compare.heading}</h1>
@@ -269,23 +295,11 @@
 
   <section data-testid="my-favorites">
     <h2>{i18n.t.compare.yourFavorites}</h2>
-    <ol>
-      {#each favorites?.favoritesOfA ?? [] as w (name(w))}
-        <li translate="no">{name(w)}</li>
-      {:else}
-        <li>{i18n.t.compare.noneOfYours}</li>
-      {/each}
-    </ol>
+    {@render favoritesList(favorites?.favoritesOfA ?? [], i18n.t.compare.noneOfYours)}
   </section>
 
   <section data-testid="their-favorites">
     <h2>{i18n.t.compare.theirFavorites}</h2>
-    <ol>
-      {#each favorites?.favoritesOfB ?? [] as w (name(w))}
-        <li translate="no">{name(w)}</li>
-      {:else}
-        <li>{i18n.t.compare.noneOfTheirs}</li>
-      {/each}
-    </ol>
+    {@render favoritesList(favorites?.favoritesOfB ?? [], i18n.t.compare.noneOfTheirs)}
   </section>
 {/if}
