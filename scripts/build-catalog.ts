@@ -7,7 +7,7 @@
 // to ask for everything again.
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { gzipSync } from 'node:zlib';
+import { shippedBytes } from '#adapters/json-file.ts';
 import { buildCatalog, type SetAnswers } from '#adapters/wikidata/catalog.ts';
 import {
   attributeQuery,
@@ -47,7 +47,7 @@ const { films, summary } = buildCatalog(answers);
 const json = `${JSON.stringify(films)}\n`;
 writeFileSync(join(OUT, 'films.json'), json);
 // The same bytes for the same catalog, so a rebuild with no changes leaves git clean.
-writeFileSync(SHIPPED, gzipSync(json, { level: 9 }));
+writeFileSync(SHIPPED, shippedBytes(json));
 writeFileSync(join(OUT, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`);
 
 const share = (n: number) => `${n} (${((100 * n) / summary.films).toFixed(1)}%)`;

@@ -1,0 +1,65 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { gzipSync } from 'node:zlib';
+import { describe, expect, it } from 'vitest';
+import { readJsonFile } from '#adapters/json-file.ts';
+import { asPopulation, type ReferencePopulation } from '#adapters/movielens/population.ts';
+import type { SimilarTable } from '#adapters/similar-api/answer.ts';
+
+describe('a JSON file that ships with the app', () => {
+  it('is read the same compressed or plain', () => {
+    const plain = new TextEncoder().encode('{"a":[1,2]}');
+    expect(readJsonFile(plain)).toEqual({ a: [1, 2] });
+    expect(readJsonFile(gzipSync(plain))).toEqual({ a: [1, 2] });
+  });
+
+  it('is null when the bytes are not JSON, so the app works without it', () => {
+    expect(readJsonFile(new TextEncoder().encode('not json'))).toBeNull();
+    expect(readJsonFile(Uint8Array.from([0x1f, 0x8b, 1, 2, 3]))).toBeNull();
+  });
+});
+
+const shipped = <T>(path: string) => readJsonFile(readFileSync(path)) as T;
+
+describe('the reference data in the repository', () => {
+  it('has the population with everything the app needs fitted', () => {
+    const reference = shipped<ReferencePopulation>('movielens/reference.json.gz');
+    const population = asPopulation(reference);
+    expect(population.taste).not.toBeNull();
+    expect(population.compatibility).not.toBeNull();
+    expect(population.pairs).toHaveLength(101);
+    expect(reference.popular?.length).toBeGreaterThan(1000);
+    expect(reference.citation).toContain('https://doi.org/10.1145/2827872');
+    // Aggregates only: two numbers per film.
+    for (const film of Object.values(reference.films).slice(0, 500)) {
+      expect(film).toHaveLength(2);
+    }
+  });
+
+  it('has the similar films of every popular film, with the citation', () => {
+    const reference = shipped<ReferencePopulation>('movielens/reference.json.gz');
+    const similar = shipped<SimilarTable>('movielens/similar.json.gz');
+    expect(similar.citation).toContain('https://doi.org/10.1145/2827872');
+    expect(Object.keys(similar.films).sort()).toEqual([...(reference.popular ?? [])].sort());
+  });
+
+  it('has the names of people, genres and countries', () => {
+    const labels = shipped<Record<string, string>>('catalog/labels.json.gz');
+    expect(Object.keys(labels).length).toBeGreaterThan(10_000);
+    expect(Object.keys(labels).every((id) => /^Q\d+$/.test(id))).toBe(true);
+  });
+
+  it('keeps what comes from MovieLens in a folder of its own, next to the conditions of its license', () => {
+    expect(readdirSync('movielens').sort()).toEqual([
+      'NOTICE.md',
+      'reference.json.gz',
+      'similar.json.gz',
+    ]);
+    const notice = readFileSync('movielens/NOTICE.md', 'utf8');
+    expect(notice).toContain('The user may redistribute the data set, including transformations');
+    expect(notice).toContain('may not use this information for any commercial');
+    expect(notice).toContain('https://doi.org/10.1145/2827872');
+    expect(notice).toContain('not under the license of the afinidad source code');
+    // The dataset itself and the validation report stay out.
+    expect(existsSync('movielens/ratings.csv')).toBe(false);
+  });
+});

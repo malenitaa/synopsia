@@ -2,6 +2,7 @@
 // Endpoints in src/routes/ ask for what they need here.
 import { existsSync, readFileSync } from 'node:fs';
 import { answerCandidates, type CandidatesAnswer } from '#adapters/catalog-api/answer.ts';
+import { readJsonFile } from '#adapters/json-file.ts';
 import type { ReferencePopulation } from '#adapters/movielens/population.ts';
 import {
   answerCandidatePool,
@@ -18,11 +19,31 @@ import { loadCatalogIndex, readCatalog } from '#adapters/wikidata/catalog-file.t
 import type { CatalogIndex } from '#domain/film-recognition.ts';
 import { read } from '$app/server';
 import shippedCatalog from '../catalog/films.json.gz?url';
+import shippedLabels from '../catalog/labels.json.gz?url';
+import shippedPopulation from '../movielens/reference.json.gz?url';
+import shippedSimilar from '../movielens/similar.json.gz?url';
 
 // The catalog ships with the app as an asset, so it is there on any host. CATALOG_FILE points
 // to another one on disk instead, such as the small synthetic catalog of the end-to-end tests.
 const CATALOG_FILE = process.env.CATALOG_FILE;
-const POPULATION_FILE = process.env.POPULATION_FILE ?? 'data/population/reference.json';
+// The same goes for the reference data: it ships with the app, and each of these points to
+// another file on disk instead.
+const POPULATION_FILE = process.env.POPULATION_FILE;
+const SIMILAR_FILE = process.env.SIMILAR_FILE;
+const LABELS_FILE = process.env.LABELS_FILE;
+
+/**
+ * A JSON file from disk when `file` is set, or else the one that ships with the app. Null
+ * when it is not there or cannot be read: the app has to work without it.
+ */
+async function loadJson<T>(file: string | undefined, shipped: string): Promise<T | null> {
+  try {
+    if (file) return existsSync(file) ? (readJsonFile(readFileSync(file)) as T | null) : null;
+    return readJsonFile(new Uint8Array(await read(shipped).arrayBuffer())) as T | null;
+  } catch {
+    return null;
+  }
+}
 
 async function loadCatalog(): Promise<CatalogIndex | null> {
   if (CATALOG_FILE) return loadCatalogIndex(CATALOG_FILE);
@@ -45,56 +66,32 @@ export async function answerCatalogCandidates(body: unknown): Promise<Candidates
 }
 
 // Loaded on the first request and kept, like the catalog.
-let population: { file: ReferencePopulation | null } | undefined;
-
-/** Null when the file is not there or cannot be read: the app has to work without it. */
-function loadPopulation(path: string): ReferencePopulation | null {
-  if (!existsSync(path)) return null;
-  try {
-    return JSON.parse(readFileSync(path, 'utf8')) as ReferencePopulation;
-  } catch {
-    return null;
-  }
-}
-
+let population: Promise<ReferencePopulation | null> | undefined;
 const populationFile = () => {
-  population ??= { file: loadPopulation(POPULATION_FILE) };
-  return population.file;
+  population ??= loadJson<ReferencePopulation>(POPULATION_FILE, shippedPopulation);
+  return population;
 };
 
 export async function answerReferencePopulation(): Promise<PopulationAnswer> {
-  const index = await catalogIndex();
-  return answerPopulation(populationFile(), (id) => index?.byId.get(id));
+  const [file, index] = await Promise.all([populationFile(), catalogIndex()]);
+  return answerPopulation(file, (id) => index?.byId.get(id));
 }
 
 export async function answerCandidateFilms(): Promise<CandidatePoolAnswer> {
-  const index = await catalogIndex();
-  return answerCandidatePool(populationFile(), (id) => index?.byId.get(id));
-}
-
-const SIMILAR_FILE = process.env.SIMILAR_FILE ?? 'data/population/similar.json';
-const LABELS_FILE = process.env.LABELS_FILE ?? 'data/catalog/labels.json';
-
-/** A JSON file the app can work without: null when it is not there or cannot be read. */
-function loadJson<T>(path: string): T | null {
-  if (!existsSync(path)) return null;
-  try {
-    return JSON.parse(readFileSync(path, 'utf8')) as T;
-  } catch {
-    return null;
-  }
+  const [file, index] = await Promise.all([populationFile(), catalogIndex()]);
+  return answerCandidatePool(file, (id) => index?.byId.get(id));
 }
 
 // Loaded on the first request and kept, like the catalog.
-let similar: { table: SimilarTable | null; labels: Record<string, string> } | undefined;
+let similar: Promise<[SimilarTable | null, Record<string, string> | null]> | undefined;
 
 export async function answerSimilarFilms(id: string): Promise<SimilarAnswer> {
-  similar ??= {
-    table: loadJson<SimilarTable>(SIMILAR_FILE),
-    labels: loadJson<Record<string, string>>(LABELS_FILE) ?? {},
-  };
-  const { table, labels } = similar;
-  const index = await catalogIndex();
+  similar ??= Promise.all([
+    loadJson<SimilarTable>(SIMILAR_FILE, shippedSimilar),
+    loadJson<Record<string, string>>(LABELS_FILE, shippedLabels),
+  ]);
+  const [[table, names], index] = await Promise.all([similar, catalogIndex()]);
+  const labels = names ?? {};
   return answerSimilar(
     id,
     table,

@@ -4,6 +4,7 @@
 // CC0. Answers are cached in data/catalog/cache/; pass --fresh to ask for everything again.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { shippedBytes } from '#adapters/json-file.ts';
 import type { ReferencePopulation } from '#adapters/movielens/population.ts';
 import { readLabels } from '#adapters/wikidata/labels.ts';
 import { labelsQuery } from '#adapters/wikidata/queries.ts';
@@ -54,6 +55,9 @@ for (let b = 0; b < batches; b++) {
 }
 // Sorted by id, so two runs over the same answers write the same file.
 const out = Object.fromEntries([...labels].sort(([a], [b]) => (a < b ? -1 : 1)));
-writeFileSync(join(OUT, 'labels.json'), `${JSON.stringify(out)}\n`);
+const json = `${JSON.stringify(out)}\n`;
+writeFileSync(join(OUT, 'labels.json'), json);
+// The copy that ships with the app. Wikidata is CC0, so it is committed like the catalog.
+writeFileSync('catalog/labels.json.gz', shippedBytes(json));
 console.log(`\nWrote ${labels.size} names of ${ids.length} ids to ${join(OUT, 'labels.json')}`);
 console.log(`  left out: ${anonymous} unknown values, which have no name`);

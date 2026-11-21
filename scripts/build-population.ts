@@ -7,6 +7,7 @@
 import { createReadStream, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
+import { shippedBytes } from '#adapters/json-file.ts';
 import {
   asPopulation,
   CITATION,
@@ -25,6 +26,7 @@ import type { Kind } from '#domain/taste-profile.ts';
 const DATASET = 'data/movielens/ml-32m';
 const CATALOG = 'data/catalog/films.json';
 const OUT = 'data/population';
+const SHIPPED = 'movielens';
 // Fixed, so two runs over the same dataset keep the same people for the base rate.
 const SEED = 20261116;
 // Where the search for the prior strengths starts: what the prototype found on the small
@@ -119,34 +121,40 @@ const reference = {
   pairs: tableOfPairs,
 };
 mkdirSync(OUT, { recursive: true });
-writeFileSync(join(OUT, 'reference.json'), `${JSON.stringify(reference)}\n`);
+const referenceJson = `${JSON.stringify(reference)}\n`;
+writeFileSync(join(OUT, 'reference.json'), referenceJson);
 const report: ValidationReport = {
   ratings: { validation: fit.validation, test: fit.test, baselines: fit.baselines },
   pairs: pairs.evaluation,
 };
 writeFileSync(join(OUT, 'validation.json'), `${JSON.stringify(report, null, 2)}\n`);
-writeFileSync(
-  join(OUT, 'NOTICE.md'),
-  `# Notice
+const notice = `# Notice
 
-\`reference.json\` is a transformation of the ${SOURCE} dataset of GroupLens Research. It holds
-aggregates only: per film, a general score and a spread; for all of it, a few totals and the
-settings of the taste profile and of where the compatibility of a pair starts. No person and
-no single rating.
+The files in this folder are transformations of the ${SOURCE} dataset of GroupLens Research.
+They hold aggregates only, no person and no single rating:
 
-It is distributed under the license conditions of that dataset, copied below from its README,
-and not under the license of the afinidad source code. So is \`similar.json\`, written by
-\`npm run similar\`, and so is \`validation.json\`, how the model
-did on the held-out ratings, which stays where the dataset was built. Neither the University of Minnesota nor
-the GroupLens Research Group endorses afinidad.
+- \`reference.json\`: per film, a general score and a spread; for all of it, a few totals,
+  the most rated films, the settings of the taste profile and of where the compatibility of a
+  pair starts, and the compatibility at each percentile of a sample of pairs.
+- \`similar.json\`, written by \`npm run similar\`: for each of the most rated films, the
+  films people rate the same way, how many people rated both and what share of them agreed.
+
+They are distributed under the license conditions of that dataset, copied below from its
+README, and not under the license of the afinidad source code. They ship with the app
+compressed, as \`.json.gz\`. afinidad uses them for no commercial purpose. Neither the
+University of Minnesota nor the GroupLens Research Group endorses afinidad.
 
 ${CITATION}
 
 ## From the README of the dataset
 
 ${licenseConditions()}
-`,
-);
+`;
+writeFileSync(join(OUT, 'NOTICE.md'), notice);
+// The copies that ship with the app, in a folder of their own with the notice.
+mkdirSync(SHIPPED, { recursive: true });
+writeFileSync(join(SHIPPED, 'reference.json.gz'), shippedBytes(referenceJson));
+writeFileSync(join(SHIPPED, 'NOTICE.md'), notice);
 
 const share = (part: number, whole: number) => `${((100 * part) / whole).toFixed(1)}%`;
 console.log(`\nWrote ${summary.films} films to ${join(OUT, 'reference.json')}`);

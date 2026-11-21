@@ -6,6 +6,7 @@
 import { createReadStream, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
+import { shippedBytes } from '#adapters/json-file.ts';
 import {
   CITATION,
   filmsByMovieId,
@@ -19,6 +20,7 @@ import type { CatalogFilm } from '#domain/catalog.ts';
 const DATASET = 'data/movielens/ml-32m';
 const CATALOG = 'data/catalog/films.json';
 const OUT = 'data/population';
+const SHIPPED = 'movielens';
 
 for (const [file, hint] of [
   [CATALOG, 'run `npm run catalog` first'],
@@ -51,16 +53,16 @@ for await (const ratings of peopleFrom(lines, films)) {
   if (people % 50_000 === 0) console.log(`  ${people} people read`);
 }
 const table = builder.build();
-writeFileSync(
-  join(OUT, 'similar.json'),
-  `${JSON.stringify({
-    source: SOURCE,
-    citation: CITATION,
-    license:
-      'A transformation of the MovieLens 32M dataset, distributed under its license conditions and not under the license of the afinidad source code.',
-    ...table,
-  })}\n`,
-);
+const json = `${JSON.stringify({
+  source: SOURCE,
+  citation: CITATION,
+  license:
+    'A transformation of the MovieLens 32M dataset, distributed under its license conditions and not under the license of the afinidad source code.',
+  ...table,
+})}\n`;
+writeFileSync(join(OUT, 'similar.json'), json);
+// The copy that ships with the app, next to the notice of its license.
+writeFileSync(join(SHIPPED, 'similar.json.gz'), shippedBytes(json));
 
 const lists = Object.values(table.films);
 const withSome = lists.filter((list) => list.length > 0).length;

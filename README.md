@@ -64,6 +64,12 @@ npm run dev         # http://localhost:5173
 
 ## License
 
-[MIT](LICENSE). It covers the code. The data from TMDB, MovieLens and the showtimes belongs to
-its owners and is not in this repo. Files derived from MovieLens ship under the MovieLens
-license conditions, not under MIT.
+[MIT](LICENSE). It covers the code. Two folders hold data, not code:
+
+- `catalog/`: built from Wikidata, which is CC0.
+- `movielens/`: aggregates derived from the MovieLens 32M dataset. They are **not under MIT**:
+  they ship under the MovieLens license conditions, for no commercial purpose, as
+  [its notice](movielens/NOTICE.md) says.
+
+The MovieLens dataset itself and the data from TMDB and the showtimes belong to their owners
+and are not in this repo.

@@ -23,6 +23,12 @@ This file is for agents and people who develop afinidad. To use afinidad, read t
 - `e2e/`: Playwright flows in a phone viewport.
 - `catalog/films.json.gz`: the film catalog the app ships with, compressed. Wikidata is CC0,
   so it is committed; `npm run catalog` rewrites it.
+- `catalog/labels.json.gz`: the names of people, genres and countries, also from Wikidata;
+  `npm run labels` rewrites it.
+- `movielens/`: the reference population and the table of similar films the app ships with,
+  compressed, with the notice of their license. They are aggregates of MovieLens 32M, under
+  its license conditions and not under MIT. `npm run population` and `npm run similar`
+  rewrite them. Nothing else goes in that folder.
 - `scripts/`: what runs outside the app. `build-catalog.ts` builds the film catalog from
   Wikidata into `data/catalog/`, which git ignores, and into `catalog/films.json.gz`.
   `build-population.ts` builds the reference population from MovieLens 32M into
@@ -57,8 +63,9 @@ npm run labels      # builds data/catalog/labels.json from Wikidata: about 115 q
   only for showing posters.
 - No personal statistics: a person's taste is shown only inside a comparison between people,
   never as a page of their own most-watched counts or a year in review.
-- MovieLens: only `ml-32m`, never versioned. Files derived from it ship under the MovieLens
-  license conditions with its citation, not under MIT.
+- MovieLens: only `ml-32m`, and the dataset is never versioned. The aggregates derived from it
+  are versioned only in `movielens/`, under the MovieLens license conditions with its
+  citation, not under MIT.
 - SvelteKit 3: the configuration goes in `vite.config.ts` (`sveltekit({...})`); there is no
   `svelte.config.js`. Imports between rings use the subpath imports in `package.json`
   (`#domain/…`, `#ports/…`), not aliases or `$lib`.
