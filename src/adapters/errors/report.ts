@@ -31,7 +31,7 @@ export function errorEvent(
   return { name, route: where.route, status: where.status, frames };
 }
 
-/** One line per error, in the log of the host. It is the only log line afinidad writes. */
+/** One line per error, in the log of the host. It is the only log line synopsia writes. */
 export function reportError(
   event: ErrorEvent,
   write: (line: string) => void = (line) => console.error(line),

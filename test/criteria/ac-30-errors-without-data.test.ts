@@ -8,7 +8,7 @@ function leaky(): Error {
   );
   error.stack = [
     `TypeError: ${error.message}`,
-    '    at readExport (/Users/someone/afinidad/src/adapters/letterboxd-export/read-export.ts:50:11)',
+    '    at readExport (/Users/someone/synopsia/src/adapters/letterboxd-export/read-export.ts:50:11)',
     '    at file:///var/task/src/composition.server.ts:44:10',
     'El faro del sur',
   ].join('\n');

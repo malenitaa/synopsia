@@ -4,7 +4,7 @@ import type { Messages } from './en.ts';
 const COMO_EXPORTAR =
   'Exportalo desde letterboxd.com: en Settings, la pestaña Data, botón Export your data. Subí el zip que baja, o la carpeta si tu navegador lo descomprimió.';
 const COMO_CONSEGUIR_UN_CODIGO =
-  'Hay que armarlo de nuevo: pedile a la otra persona que lo genere otra vez desde afinidad y te lo mande entero.';
+  'Hay que armarlo de nuevo: pedile a la otra persona que lo genere otra vez desde synopsia y te lo mande entero.';
 
 const peliculas = (n: number) => `${n} ${n === 1 ? 'película' : 'películas'}`;
 // Un decimal con coma, y ninguno cuando es entero: 4,2, 5.
@@ -28,12 +28,12 @@ export const es: Messages = {
     similar: 'Películas parecidas',
   },
   language: { label: 'Idioma' },
-  footer: { notAffiliated: 'afinidad no está afiliada a Letterboxd.', privacy: 'Privacidad' },
+  footer: { notAffiliated: 'synopsia no está afiliada a Letterboxd.', privacy: 'Privacidad' },
   privacy: {
-    pageTitle: 'Privacidad · afinidad',
+    pageTitle: 'Privacidad · synopsia',
     heading: 'Privacidad',
     intro:
-      'afinidad funciona con el export que bajás de Letterboxd. Esta página dice qué pasa con él, en palabras simples.',
+      'synopsia funciona con el export que bajás de Letterboxd. Esta página dice qué pasa con él, en palabras simples.',
     inBrowserHeading: 'Qué queda en tu navegador',
     inBrowser: [
       'Tu export se lee en tu navegador. El archivo no se sube nunca.',
@@ -57,10 +57,10 @@ export const es: Messages = {
     hostHeading: 'El alojamiento',
     host: 'El sitio está alojado en Vercel. Como cualquier servicio de alojamiento, procesa datos técnicos de cada pedido, como la dirección IP y la dirección de la página pedida, para entregar la página.',
     dataHeading: 'De dónde salen los datos de referencia',
-    data: 'Los datos de las películas vienen de Wikidata. La población de referencia viene de puntajes de MovieLens, que son anónimos y no son sobre vos. afinidad no lee Letterboxd: solo el export que traés.',
+    data: 'Los datos de las películas vienen de Wikidata. La población de referencia viene de puntajes de MovieLens, que son anónimos y no son sobre vos. synopsia no lee Letterboxd: solo el export que traés.',
   },
   import: {
-    pageTitle: 'Traé tu export · afinidad',
+    pageTitle: 'Traé tu export · synopsia',
     heading: 'Traé tu export de Letterboxd',
     intro: 'Se lee en tu teléfono o tu compu. No se sube a ningún lado.',
     zipLabel: 'El zip que bajaste',
@@ -80,7 +80,7 @@ export const es: Messages = {
     },
   },
   dice: {
-    pageTitle: 'Tirá el dado · afinidad',
+    pageTitle: 'Tirá el dado · synopsia',
     heading: 'Tirá el dado',
     needExport: 'Para elegir de tu watchlist, primero traé tu export de Letterboxd.',
     intro: (films) => `Una película al azar entre las ${films} de tu watchlist.`,
@@ -90,7 +90,7 @@ export const es: Messages = {
       'Tu watchlist está vacía. Sumá películas a tu watchlist en Letterboxd, bajá el export de nuevo y volvé a traerlo.',
   },
   similar: {
-    pageTitle: 'Películas parecidas · afinidad',
+    pageTitle: 'Películas parecidas · synopsia',
     heading: 'Películas parecidas',
     intro: (outOf) =>
       `Elegí una película que te encante, entre las ${outOf} más puntuadas de la población de referencia: estas son las que la gente que la puntuó puntúa igual, y lo que tienen en común.`,
@@ -114,7 +114,7 @@ export const es: Messages = {
       'Las películas parecidas no están disponibles ahora: necesitan el catálogo de películas y la población de referencia, y no se pudo llegar a uno de los dos.',
   },
   recommendations: {
-    pageTitle: 'Recomendaciones · afinidad',
+    pageTitle: 'Recomendaciones · synopsia',
     heading: 'Recomendaciones',
     needExport: 'Para recibir recomendaciones, primero traé tu export de Letterboxd.',
     intro: (outOf) =>
@@ -130,7 +130,7 @@ export const es: Messages = {
       'Las recomendaciones no están disponibles ahora: necesitan el catálogo de películas y la población de referencia, y no se pudo llegar a uno de los dos.',
   },
   compare: {
-    pageTitle: 'Comparar · afinidad',
+    pageTitle: 'Comparar · synopsia',
     heading: 'Comparar con otra persona',
     intro:
       'Hace falta tu export y el de la otra persona, o el código de perfil que te mande. Se leen acá y no se suben a ningún lado.',
@@ -188,7 +188,7 @@ export const es: Messages = {
       'No pudimos llegar al catálogo de películas. El dado, elegir en grupo y comparar siguen andando con tus películas. Lo que necesita directores, elenco o géneros va a faltar hasta que vuelva.',
   },
   code: {
-    pageTitle: 'Tu código de perfil · afinidad',
+    pageTitle: 'Tu código de perfil · synopsia',
     heading: 'Tu código de perfil',
     needExport: 'Para armar tu código, primero traé tu export de Letterboxd.',
     intro:
@@ -209,14 +209,14 @@ export const es: Messages = {
     open: 'Abrir el código',
     fileLabel: 'O el archivo que te mandó',
     errors: {
-      unreadable: `No pudimos leer ese código. Puede estar cortado o no ser un código de afinidad. ${COMO_CONSEGUIR_UN_CODIGO}`,
+      unreadable: `No pudimos leer ese código. Puede estar cortado o no ser un código de synopsia. ${COMO_CONSEGUIR_UN_CODIGO}`,
       unknownVersion: (version) =>
-        `Ese código es de una versión de afinidad que no conocemos (la ${version}). Recargá la página y, si sigue igual, hay que armarlo de nuevo.`,
+        `Ese código es de una versión de synopsia que no conocemos (la ${version}). Recargá la página y, si sigue igual, hay que armarlo de nuevo.`,
       invalid: `Ese código tiene datos que no esperábamos y no lo abrimos. ${COMO_CONSEGUIR_UN_CODIGO}`,
     },
   },
   group: {
-    pageTitle: 'Elegir en grupo · afinidad',
+    pageTitle: 'Elegir en grupo · synopsia',
     heading: 'Elegir en grupo',
     intro:
       'Sumá el código de perfil de cada persona. Salen las películas que están en más de una watchlist, primero las que más gente quiere ver. Los códigos se leen acá y no se suben a ningún lado.',

@@ -1,4 +1,4 @@
-# Contributing to afinidad
+# Contributing to synopsia
 
 Thanks for joining. For anything bigger than a fix, open or take an issue first so we agree on
 the approach. Issues labelled `ready` can be started right away.
@@ -33,7 +33,7 @@ read it too.
   It becomes the squash message.
 - Everything in English: code, comments, commit messages and docs. UI strings go in both
   catalogs, `src/ui/i18n/en.ts` and `src/ui/i18n/es.ts`.
-- Anything visible to the people who use afinidad adds a line to `CHANGELOG.md` under
+- Anything visible to the people who use synopsia adds a line to `CHANGELOG.md` under
   `Unreleased`.
 - Do not bump the version: the release does that.
 

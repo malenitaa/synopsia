@@ -4,7 +4,7 @@ import type { Kind } from '#domain/taste-profile.ts';
 const HOW_TO_EXPORT =
   'Export it from letterboxd.com: in Settings, the Data tab, the Export your data button. Upload the zip it downloads, or the folder if your browser unzipped it.';
 const HOW_TO_GET_A_CODE =
-  'It has to be built again: ask the other person to generate it again from afinidad and send it whole.';
+  'It has to be built again: ask the other person to generate it again from synopsia and send it whole.';
 
 const films = (n: number) => `${n} ${n === 1 ? 'film' : 'films'}`;
 // One decimal, and none when it is whole: 4.2, 5.
@@ -28,12 +28,12 @@ export const en = {
     similar: 'Similar films',
   },
   language: { label: 'Language' },
-  footer: { notAffiliated: 'afinidad is not affiliated with Letterboxd.', privacy: 'Privacy' },
+  footer: { notAffiliated: 'synopsia is not affiliated with Letterboxd.', privacy: 'Privacy' },
   privacy: {
-    pageTitle: 'Privacy · afinidad',
+    pageTitle: 'Privacy · synopsia',
     heading: 'Privacy',
     intro:
-      'afinidad works from the export you download from Letterboxd. This page says what happens to it, in plain words.',
+      'synopsia works from the export you download from Letterboxd. This page says what happens to it, in plain words.',
     inBrowserHeading: 'What stays in your browser',
     inBrowser: [
       'Your export is read in your browser. The file is never uploaded.',
@@ -57,10 +57,10 @@ export const en = {
     hostHeading: 'The host',
     host: 'The site is hosted on Vercel. Like any web host, it processes technical data of each request, such as the IP address and the address of the page asked for, to deliver the page.',
     dataHeading: 'Where the reference data comes from',
-    data: 'Film data comes from Wikidata. The reference population comes from MovieLens ratings, which are anonymous and are not about you. afinidad does not read Letterboxd: only the export you bring.',
+    data: 'Film data comes from Wikidata. The reference population comes from MovieLens ratings, which are anonymous and are not about you. synopsia does not read Letterboxd: only the export you bring.',
   },
   import: {
-    pageTitle: 'Bring your export · afinidad',
+    pageTitle: 'Bring your export · synopsia',
     heading: 'Bring your Letterboxd export',
     intro: 'It is read on your phone or computer. It is not uploaded anywhere.',
     zipLabel: 'The zip you downloaded',
@@ -80,7 +80,7 @@ export const en = {
     },
   },
   dice: {
-    pageTitle: 'Roll the dice · afinidad',
+    pageTitle: 'Roll the dice · synopsia',
     heading: 'Roll the dice',
     needExport: 'To pick from your watchlist, bring your Letterboxd export first.',
     intro: (films: number) => `A random film out of the ${films} in your watchlist.`,
@@ -90,7 +90,7 @@ export const en = {
       'Your watchlist is empty. Add films to your watchlist on Letterboxd, download the export again and bring it back.',
   },
   similar: {
-    pageTitle: 'Similar films · afinidad',
+    pageTitle: 'Similar films · synopsia',
     heading: 'Similar films',
     intro: (outOf: number) =>
       `Pick a film you love, among the ${outOf} most rated in the reference population: these are the films the people who rated it rate the same way, and what they have in common.`,
@@ -114,7 +114,7 @@ export const en = {
       'Similar films are not available right now: they need the film catalog and the reference population, and one of them could not be reached.',
   },
   recommendations: {
-    pageTitle: 'Recommendations · afinidad',
+    pageTitle: 'Recommendations · synopsia',
     heading: 'Recommendations',
     needExport: 'To get recommendations, bring your Letterboxd export first.',
     intro: (outOf: number) =>
@@ -130,7 +130,7 @@ export const en = {
       'Recommendations are not available right now: they need the film catalog and the reference population, and one of them could not be reached.',
   },
   compare: {
-    pageTitle: 'Compare · afinidad',
+    pageTitle: 'Compare · synopsia',
     heading: 'Compare with someone',
     intro:
       'You need your export and the other person’s export, or the profile code they send you. They are read here and not uploaded anywhere.',
@@ -189,7 +189,7 @@ export const en = {
       'We could not reach the film catalog. The dice, the group pick and the comparison still work with your films. What needs directors, cast or genres will be missing until it is back.',
   },
   code: {
-    pageTitle: 'Your profile code · afinidad',
+    pageTitle: 'Your profile code · synopsia',
     heading: 'Your profile code',
     needExport: 'To build your code, bring your Letterboxd export first.',
     intro:
@@ -210,14 +210,14 @@ export const en = {
     open: 'Open the code',
     fileLabel: 'Or the file they sent you',
     errors: {
-      unreadable: `We could not read that code. It may be cut off or not an afinidad code. ${HOW_TO_GET_A_CODE}`,
+      unreadable: `We could not read that code. It may be cut off or not an synopsia code. ${HOW_TO_GET_A_CODE}`,
       unknownVersion: (version: number) =>
-        `That code is from a version of afinidad we do not know (version ${version}). Reload the page and, if it is still the same, it has to be built again.`,
+        `That code is from a version of synopsia we do not know (version ${version}). Reload the page and, if it is still the same, it has to be built again.`,
       invalid: `That code has data we did not expect, so we did not open it. ${HOW_TO_GET_A_CODE}`,
     },
   },
   group: {
-    pageTitle: 'Pick as a group · afinidad',
+    pageTitle: 'Pick as a group · synopsia',
     heading: 'Pick as a group',
     intro:
       'Add the profile code of each person. You get the films that are on more than one watchlist, first the ones the most people want. Codes are read here and not uploaded anywhere.',

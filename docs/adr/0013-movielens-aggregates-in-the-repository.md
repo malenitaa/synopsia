@@ -44,7 +44,7 @@ notice with the license conditions copied from the README of the dataset.**
 - **The repository now holds data under two licenses besides MIT:** CC0 in `catalog/` and the
   MovieLens conditions in `movielens/`. If the repository becomes public, that folder is
   redistributed with its notice, which the license allows.
-- **afinidad has to stay non-commercial** while it ships them: no ads and no revenue.
+- **synopsia has to stay non-commercial** while it ships them: no ads and no revenue.
 - **The files are public as static assets of the site,** like the catalog. They hold
   aggregates only: no person and no single rating, and films with fewer than 20 ratings are
   left out.

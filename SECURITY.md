@@ -1,6 +1,6 @@
 # Security
 
-How to report a security or privacy problem in afinidad, and what this policy covers.
+How to report a security or privacy problem in synopsia, and what this policy covers.
 
 ## Report a problem
 

@@ -48,8 +48,28 @@ describe('AC-44 · profile code', () => {
     expect(openCode(split)).toEqual(openCode(code));
   });
 
+  it('given a code built today, when it is read, then it starts with the name of the site', () => {
+    expect(buildCode(H, 'watchlist')).toMatch(/^synopsia1\.[\w-]+$/);
+  });
+
+  it('given a code built when the site had its first name, when it is opened, then it still opens', () => {
+    const code = buildCode(H, 'history');
+    const old = code.replace('synopsia1.', 'afinidad1.');
+    expect(old).not.toBe(code);
+    expect(openCode(old)).toEqual(openCode(code));
+    expect(openCode(old).ok).toBe(true);
+  });
+
   it('given a text that is not a code, when it is opened, then the error says so and explains how to get one', () => {
-    for (const text of ['', 'hello', 'afinidad1.', 'afinidad1.%%%%', 'afinidad1.AAAA']) {
+    for (const text of [
+      '',
+      'hello',
+      'synopsia1.',
+      'synopsia1.%%%%',
+      'synopsia1.AAAA',
+      'afinidad1.',
+      'other1.AAAA',
+    ]) {
       const r = openCode(text);
       expect(r).toEqual({ ok: false, error: { kind: 'unreadable-code' } });
       if (r.ok) continue;
@@ -59,7 +79,7 @@ describe('AC-44 · profile code', () => {
   });
 
   it('given a code from a version that is not known, when it is opened, then the error says the version', () => {
-    const r = openCode(buildCode(H, 'watchlist').replace('afinidad1.', 'afinidad7.'));
+    const r = openCode(buildCode(H, 'watchlist').replace('synopsia1.', 'synopsia7.'));
     expect(r).toEqual({ ok: false, error: { kind: 'unknown-version', version: 7 } });
     if (!r.ok) expect(codeErrorMessage(en, r.error)).toContain('version 7');
   });

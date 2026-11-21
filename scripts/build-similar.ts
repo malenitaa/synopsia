@@ -57,7 +57,7 @@ const json = `${JSON.stringify({
   source: SOURCE,
   citation: CITATION,
   license:
-    'A transformation of the MovieLens 32M dataset, distributed under its license conditions and not under the license of the afinidad source code.',
+    'A transformation of the MovieLens 32M dataset, distributed under its license conditions and not under the license of the synopsia source code.',
   ...table,
 })}\n`;
 writeFileSync(join(OUT, 'similar.json'), json);

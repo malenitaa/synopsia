@@ -1,4 +1,4 @@
-# ADR-0006 · Exports only: afinidad does not read Letterboxd
+# ADR-0006 · Exports only: synopsia does not read Letterboxd
 
 **Date:** 2026-11-15 · **Status:** accepted · **Author:** malenitaa
 
@@ -15,7 +15,7 @@ own Posted Content").
 
 ## Decision
 
-**afinidad only uses what each person brings: their Letterboxd or IMDb export. It does not
+**synopsia only uses what each person brings: their Letterboxd or IMDb export. It does not
 read Letterboxd, neither by scraping nor through its API. To bring a group together, each
 person builds a profile code in their browser and shares it.**
 

@@ -38,7 +38,7 @@ git-ignored `data/catalog/`, so no host could build the app with it.
 
 ## Consequences
 
-- The Hobby plan of Vercel is for non-commercial use. If afinidad earns money, it moves to a
+- The Hobby plan of Vercel is for non-commercial use. If synopsia earns money, it moves to a
   paid plan or back to a VPS; the `Dockerfile` keeps that door open.
 - Vercel keeps request logs (path, time, status) of its own. The app still logs no body, so no
   title, rating or username reaches them.

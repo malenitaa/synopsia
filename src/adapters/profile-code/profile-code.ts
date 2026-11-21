@@ -1,5 +1,6 @@
 // The profile code is a text one person hands to another. It never goes through the server.
-// Format: "afinidad" + version + "." + base64url of a compact JSON compressed with deflate.
+// Format: "synopsia" + version + "." + base64url of a compact JSON compressed with deflate.
+// The site was first called "afinidad": a code with that prefix is the same code and still opens.
 import { deflateSync, Inflate } from 'fflate';
 import type { Film, History, Result, Scale, WatchedFilm } from '#domain/history.ts';
 import {
@@ -10,7 +11,7 @@ import {
 } from '#domain/shared-profile.ts';
 
 const VERSION = 1;
-const PREFIX = /^afinidad(\d+)\.(.*)$/s;
+const PREFIX = /^(?:synopsia|afinidad)(\d+)\.(.*)$/s;
 
 // A code comes from another person: it gets limits before it is trusted.
 const MAX_CHARACTERS = 2_000_000;
@@ -43,7 +44,7 @@ export function pack(text: string): string {
     binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
   }
   const base64url = btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
-  return `afinidad${VERSION}.${base64url}`;
+  return `synopsia${VERSION}.${base64url}`;
 }
 
 export function openCode(text: string): Result<SharedProfile, CodeError> {

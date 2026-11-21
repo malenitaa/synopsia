@@ -4,7 +4,7 @@
 
 ## Context
 
-afinidad needs a model that gives a compatibility with an interval, a taste profile that leans
+synopsia needs a model that gives a compatibility with an interval, a taste profile that leans
 on genre, decade and country when it knows little about a director, and signals of different
 strength. It runs in TypeScript in the browser (ADR-0001), takes film attributes from Wikidata
 (ADR-0008) and a reference population from MovieLens (ADR-0009).

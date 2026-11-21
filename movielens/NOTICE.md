@@ -10,9 +10,9 @@ They hold aggregates only, no person and no single rating:
   films people rate the same way, how many people rated both and what share of them agreed.
 
 They are distributed under the license conditions of that dataset, copied below from its
-README, and not under the license of the afinidad source code. They ship with the app
-compressed, as `.json.gz`. afinidad uses them for no commercial purpose. Neither the
-University of Minnesota nor the GroupLens Research Group endorses afinidad.
+README, and not under the license of the synopsia source code. They ship with the app
+compressed, as `.json.gz`. synopsia uses them for no commercial purpose. Neither the
+University of Minnesota nor the GroupLens Research Group endorses synopsia.
 
 F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. ACM Transactions on Interactive Intelligent Systems (TiiS) 5, 4: 19:1–19:19. https://doi.org/10.1145/2827872
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-This file is for agents and people who develop afinidad. To use afinidad, read the
+This file is for agents and people who develop synopsia. To use synopsia, read the
 [README](README.md).
 
 ## Structure
@@ -11,7 +11,7 @@ This file is for agents and people who develop afinidad. To use afinidad, read t
 - `src/ports/`: interfaces the domain asks for (history, catalog, population, showtimes,
   seeded random).
 - `src/adapters/`: one folder per external source (exports, the catalog built from Wikidata,
-  TMDB posters, population, showtimes, errors). afinidad does not read Letterboxd: no scraping
+  TMDB posters, population, showtimes, errors). synopsia does not read Letterboxd: no scraping
   and no API.
 - `src/ui/`: Svelte components.
 - `src/routes/`: SvelteKit pages and endpoints. Pages only call `src/composition.ts`;

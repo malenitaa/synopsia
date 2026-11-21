@@ -4,7 +4,7 @@
 
 ## Context
 
-afinidad is a mobile-first web app. The compatibility calculation runs in the browser, so that
+synopsia is a mobile-first web app. The compatibility calculation runs in the browser, so that
 each person's history does not leave their phone, and a few stateless functions run on the
 server (TMDB, Letterboxd public profile). The model is validated offline against MovieLens.
 

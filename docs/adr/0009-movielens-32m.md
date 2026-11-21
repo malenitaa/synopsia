@@ -30,14 +30,14 @@ shared research results".
 
 ## Decision
 
-**afinidad uses `ml-32m` for validation and for the reference population. `ml-25m` is never
+**synopsia uses `ml-32m` for validation and for the reference population. `ml-25m` is never
 used.**
 
 - The raw dataset is never versioned in the repo: it lives in the git-ignored `data/` folder.
 - The aggregates that ship (priors, percentile tables, similarity tables) are
   "transformations". Their files are distributed under the MovieLens license conditions, not
   under MIT, and carry the citation.
-- afinidad stays non-commercial, with no ads and no revenue, while it uses them.
+- synopsia stays non-commercial, with no ads and no revenue, while it uses them.
 - Films are matched to the catalog through `links.csv`, which gives the IMDb id of each one.
 - `ml-latest-small` may be used for fast tests during development.
 
@@ -51,7 +51,7 @@ https://doi.org/10.1145/2827872
 | ------------------------------------------ | --------------------------------------------------------------------------- |
 | `ml-25m`                                   | Its license does not allow redistribution, so aggregates could not ship     |
 | `ml-latest`                                | It changes over time, so a published validation could not be reproduced     |
-| Only profiles of afinidad users who opt in | It starts empty: the tools that need a population would not work for months |
+| Only profiles of synopsia users who opt in | It starts empty: the tools that need a population would not work for months |
 | The data files in Toolboxd's public repo   | They are data about Letterboxd members taken from its API                   |
 
 ## Consequences
@@ -60,7 +60,7 @@ https://doi.org/10.1145/2827872
   model leans on the attributes of the catalog.
 - MovieLens has more studio films than the Letterboxd audience. "Only X% of profiles" against
   it can overstate how rare something is. The methodology page says so.
-- Charging for afinidad or showing ads would need permission from GroupLens first.
+- Charging for synopsia or showing ads would need permission from GroupLens first.
 - The license speaks of "research purposes". A free public tool with a published validation
   is arguably that, but the license does not say it. An email to GroupLens
   (grouplens-info@umn.edu) describing the use is pending.

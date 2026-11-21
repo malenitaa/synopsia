@@ -52,6 +52,15 @@ describe('AC-52 · language', () => {
     }
   });
 
+  it('given the two catalogs, when they name the site, then it is synopsia and never its first name', () => {
+    for (const [path, text] of [...flatten(en), ...flatten(es)]) {
+      expect(text.toLowerCase(), path).not.toContain('afinidad');
+    }
+    expect(en.footer.notAffiliated).toContain('synopsia');
+    expect(en.compare.pageTitle).toBe('Compare · synopsia');
+    expect(es.privacy.pageTitle).toBe('Privacidad · synopsia');
+  });
+
   it('given a count of one, when a message is built, then it says one film and not one films', () => {
     expect(en.group.person(2, 1)).toBe('Person 2: 1 film on their watchlist');
     expect(en.group.person(2, 3)).toBe('Person 2: 3 films on their watchlist');

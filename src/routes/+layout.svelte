@@ -11,13 +11,13 @@
   function choose(locale: Locale) {
     i18n.locale = locale;
     document.documentElement.lang = locale;
-    // Remembers the choice for a year. It is the only thing afinidad stores in the browser.
+    // Remembers the choice for a year. It is the only thing synopsia stores in the browser.
     document.cookie = `${LOCALE_COOKIE}=${locale}; path=/; max-age=31536000; samesite=lax`;
   }
 </script>
 
 <header>
-  <a href="/" translate="no">afinidad</a>
+  <a href="/" translate="no">synopsia</a>
   <nav aria-label={i18n.t.nav.label}>
     <a href="/import">{i18n.t.nav.import}</a>
     <a href="/dice">{i18n.t.nav.dice}</a>

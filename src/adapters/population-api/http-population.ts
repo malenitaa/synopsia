@@ -1,4 +1,4 @@
-// The reference population as the browser sees it: one request to afinidad's own server.
+// The reference population as the browser sees it: one request to synopsia's own server.
 import type { CatalogFilm } from '#domain/catalog.ts';
 import type { Result } from '#domain/history.ts';
 import type { Population } from '#ports/population.ts';

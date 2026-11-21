@@ -3,7 +3,7 @@ import type { Film, Result } from '#domain/history.ts';
 
 export type CatalogError = { kind: 'catalog-unavailable' };
 
-/** Where the films afinidad knows are looked up. */
+/** Where the films synopsia knows are looked up. */
 export interface Catalog {
   /** For each film asked, in the same order, the catalog films it could be. */
   candidates(films: readonly Film[]): Promise<Result<CatalogFilm[][], CatalogError>>;

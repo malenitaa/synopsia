@@ -50,7 +50,7 @@
   <button type="button" onclick={copy}>
     {copiedCode === code ? i18n.t.code.copied : i18n.t.code.copy}
   </button>
-  <a download="afinidad-profile-code.txt" href={`data:text/plain;charset=utf-8,${code}`}>
+  <a download="synopsia-profile-code.txt" href={`data:text/plain;charset=utf-8,${code}`}>
     {i18n.t.code.download}
   </a>
   <p>{i18n.t.code.tooLong}</p>

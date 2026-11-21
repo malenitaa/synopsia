@@ -1,4 +1,4 @@
-# ADR-0010 · afinidad does not recreate paid Letterboxd features
+# ADR-0010 · synopsia does not recreate paid Letterboxd features
 
 **Date:** 2026-11-16 · **Status:** accepted · **Author:** malenitaa
 
@@ -20,12 +20,12 @@ The paid features, read on 2026-11-16 from Letterboxd's page about its subscript
   average"; "your most watched Themes and Nanogenres"; "the highest-rated films for each year
   based on the members you follow".
 
-The taste profile of afinidad (preference by director, cast, decade, genre, country and
+The taste profile of synopsia (preference by director, cast, decade, genre, country and
 composer) resembles the stats pages if it is shown on its own.
 
 ## Decision
 
-**afinidad builds tools between people and for choosing what to watch. It does not build
+**synopsia builds tools between people and for choosing what to watch. It does not build
 personal statistics.**
 
 - No standalone "your stats" page and no "your year in film".
@@ -33,8 +33,8 @@ personal statistics.**
   with their interval, never as most-watched counts.
 - No "you versus the community average" lists. Recommendations are not presented that way.
 - No filter by streaming service and no availability notifications.
-- Every page says that afinidad is not affiliated with Letterboxd.
-- afinidad stays non-commercial.
+- Every page says that synopsia is not affiliated with Letterboxd.
+- synopsia stays non-commercial.
 
 The tools that stay are not on that page as paid features: the dice on the watchlist, the
 group pick from watchlists, the comparison between two people, similar films, the map and
@@ -49,8 +49,8 @@ finding similar people.
 
 ## Consequences
 
-- A person cannot open afinidad just to look at their own numbers.
-- Clause 6.9 is read as not applying: afinidad does not access the Service, each person brings
+- A person cannot open synopsia just to look at their own numbers.
+- Clause 6.9 is read as not applying: synopsia does not access the Service, each person brings
   their own export, which clause 6.8 allows, and it is not a business while it is
   non-commercial. That is a reading, not a ruling.
 - Telling Letterboxd about the project by email is optional and pending.

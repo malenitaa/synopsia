@@ -1,4 +1,4 @@
-// The catalog as the browser sees it: a lookup on afinidad's own server.
+// The catalog as the browser sees it: a lookup on synopsia's own server.
 import type { CatalogFilm } from '#domain/catalog.ts';
 import type { Catalog } from '#ports/catalog.ts';
 import { CANDIDATES_PATH, MAX_FILMS_PER_REQUEST, readResponse } from './protocol.ts';

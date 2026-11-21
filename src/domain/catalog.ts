@@ -1,4 +1,4 @@
-// The films afinidad knows, with the attributes the model learns from.
+// The films synopsia knows, with the attributes the model learns from.
 
 /** People, countries and genres are Wikidata ids, such as "Q42574". */
 export interface CatalogFilm {

@@ -1,6 +1,6 @@
 # Methodology
 
-How afinidad computes compatibility, with which data, and how it was checked. To use the web,
+How synopsia computes compatibility, with which data, and how it was checked. To use the web,
 see the [README](../README.md).
 
 > Status: the model is in the app: `/compare` shows the compatibility of two people, computed
@@ -205,7 +205,7 @@ dataset write the same file.
     at least 20. A Letterboxd member logs what they watch as a public diary and does not have
     to rate it. How differently the two rate has not been measured.
   - **What they give:** MovieLens has only ratings. It has no likes, rewatches or films logged
-    without a rating, so how afinidad reads those is not checked against anything.
+    without a rating, so how synopsia reads those is not checked against anything.
   - **The scale:** both use half stars from 0.5 to 5.
 
 ## Validation

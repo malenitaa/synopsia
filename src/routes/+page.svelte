@@ -1,5 +1,5 @@
 <svelte:head>
-  <title>afinidad</title>
+  <title>synopsia</title>
 </svelte:head>
 
-<h1 translate="no">afinidad</h1>
+<h1 translate="no">synopsia</h1>

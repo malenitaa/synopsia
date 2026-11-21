@@ -4,7 +4,7 @@
 
 ## Context
 
-afinidad reads from five external sources (Letterboxd export, IMDb export, Letterboxd public
+synopsia reads from five external sources (Letterboxd export, IMDb export, Letterboxd public
 profile, TMDB, showtimes) and from a reference population built offline. It will live for
 months and an agent writes the code. The logic that matters, the model, has to be testable
 without network.

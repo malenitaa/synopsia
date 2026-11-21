@@ -4,7 +4,7 @@
 
 ## Context
 
-afinidad will be public. It is a web service: nobody installs it, it is used from the site.
+synopsia will be public. It is a web service: nobody installs it, it is used from the site.
 Its value is in the running product and the reference population, not in keeping the code
 closed.
 

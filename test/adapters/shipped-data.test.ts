@@ -58,7 +58,7 @@ describe('the reference data in the repository', () => {
     expect(notice).toContain('The user may redistribute the data set, including transformations');
     expect(notice).toContain('may not use this information for any commercial');
     expect(notice).toContain('https://doi.org/10.1145/2827872');
-    expect(notice).toContain('not under the license of the afinidad source code');
+    expect(notice).toContain('not under the license of the synopsia source code');
     // The dataset itself and the validation report stay out.
     expect(existsSync('movielens/ratings.csv')).toBe(false);
   });
