@@ -11,8 +11,9 @@ This file is for agents and people who develop synopsia. To use synopsia, read t
 - `src/ports/`: interfaces the domain asks for (history, catalog, population, showtimes,
   seeded random).
 - `src/adapters/`: one folder per external source (exports, the catalog built from Wikidata,
-  TMDB posters, population, showtimes, errors). synopsia does not read Letterboxd: no scraping
-  and no API.
+  TMDB posters, population, the public Letterboxd profile read, showtimes, errors). synopsia
+  reads a public Letterboxd profile only when a person gives a username to compare with
+  (ADR-0016), server side; it does not use the Letterboxd API.
 - `src/ui/`: Svelte components.
 - `src/routes/`: SvelteKit pages and endpoints. Pages only call `src/composition.ts`;
   endpoints only call `src/composition.server.ts`.

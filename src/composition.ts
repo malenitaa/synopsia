@@ -9,6 +9,11 @@ import {
   filesFromZip,
   readLetterboxdExport,
 } from '#adapters/letterboxd-export/read-export.ts';
+import { httpLetterboxdPages } from '#adapters/letterboxd-public/http-pages.ts';
+import {
+  type LetterboxdError,
+  readLetterboxdProfile,
+} from '#adapters/letterboxd-public/read-profile.ts';
 import { httpCandidatePool, httpPopulation } from '#adapters/population-api/http-population.ts';
 import { buildCode, openCode } from '#adapters/profile-code/profile-code.ts';
 import { seededRandom, systemSeed } from '#adapters/random/seeded-random.ts';
@@ -185,4 +190,9 @@ export function similarTo(
   id: string,
 ): Promise<Result<SimilarBody, { kind: 'similar-unavailable' }>> {
   return httpSimilarFilms().load(id);
+}
+
+/** The history of a public Letterboxd profile, read page by page from our own server. */
+export function readLetterboxdUser(username: string): Promise<Result<History, LetterboxdError>> {
+  return readLetterboxdProfile(username, httpLetterboxdPages());
 }

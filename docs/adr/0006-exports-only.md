@@ -1,6 +1,6 @@
 # ADR-0006 · Exports only: synopsia does not read Letterboxd
 
-**Date:** 2026-11-15 · **Status:** accepted · **Author:** malenitaa
+**Date:** 2026-11-15 · **Status:** superseded by ADR-0016 · **Author:** malenitaa
 
 ## Context
 

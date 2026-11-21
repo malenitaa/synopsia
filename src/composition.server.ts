@@ -3,6 +3,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { answerCandidates, type CandidatesAnswer } from '#adapters/catalog-api/answer.ts';
 import { readJsonFile } from '#adapters/json-file.ts';
+import { fetchFilmsPage } from '#adapters/letterboxd-public/http-profile.ts';
+import type { ParsedFilmsPage } from '#adapters/letterboxd-public/parse-films.ts';
+import { USERNAME } from '#adapters/letterboxd-public/read-profile.ts';
 import type { ReferencePopulation } from '#adapters/movielens/population.ts';
 import {
   answerCandidatePool,
@@ -98,4 +101,27 @@ export async function answerSimilarFilms(id: string): Promise<SimilarAnswer> {
     (x) => index?.byId.get(x),
     (x) => (Object.hasOwn(labels, x) ? labels[x] : undefined),
   );
+}
+
+// Reading a public Letterboxd profile (ADR-0016): one page at a time. The person asks for a
+// username; the server fetches that one public /films page and returns its parsed films and
+// how many pages there are. The browser asks for each page and assembles the history. The
+// body on an error carries only the kind, never the username or any title.
+export type LetterboxdPageAnswer =
+  | { status: 200; body: ParsedFilmsPage }
+  | { status: 400 | 404 | 502; body: { error: string } };
+
+// Matches the page cap the reader keeps; a page past it is not a request of ours.
+const MAX_PAGE = 20;
+
+export async function answerLetterboxdFilmsPage(
+  username: string,
+  page: number,
+): Promise<LetterboxdPageAnswer> {
+  if (!USERNAME.test(username) || !Number.isInteger(page) || page < 1 || page > MAX_PAGE) {
+    return { status: 400, body: { error: 'invalid-request' } };
+  }
+  const result = await fetchFilmsPage(username, page);
+  if (result.ok) return { status: 200, body: result.value };
+  return { status: result.error === 'not-found' ? 404 : 502, body: { error: result.error } };
 }

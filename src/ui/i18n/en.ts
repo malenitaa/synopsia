@@ -143,6 +143,7 @@ export const en = {
       'The titles and years of your films, to find them in the film catalog. Nothing else goes with them: a request that carries a rating or a username is rejected.',
       'The catalog id of the film you pick in Similar films.',
       'The reference data is the same for every visitor: the request that gets it carries nothing about you.',
+      'A Letterboxd username you give to compare with: the server reads that public profile\x27s films and ratings from Letterboxd, and does not store them.',
     ],
     neverHeading: 'What is never stored',
     never: [
@@ -154,7 +155,7 @@ export const en = {
     hostHeading: 'The host',
     host: 'The site is hosted on Vercel. Like any web host, it processes technical data of each request, such as the IP address and the address of the page asked for, to deliver the page.',
     dataHeading: 'Where the reference data comes from',
-    data: 'Film data comes from Wikidata. The reference population comes from MovieLens ratings, which are anonymous and are not about you. synopsia does not read Letterboxd: only the export you bring.',
+    data: 'Film data comes from Wikidata. The reference population comes from MovieLens ratings, which are anonymous and are not about you. synopsia reads a public Letterboxd profile only when you give its username to compare with; the rest works from the export you bring.',
   },
   import: {
     pageTitle: 'Bring your export · synopsia',

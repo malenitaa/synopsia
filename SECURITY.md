@@ -36,6 +36,14 @@ The table fills in as the privacy tests pass.
 - **Store anything in your browser besides your language.** A `locale` cookie remembers the
   language you pick with the EN/ES switch. It holds `en` or `es` and nothing about you.
 
+## What it reads from Letterboxd
+
+When you give a username to compare with, the server fetches that profile's public `/films`
+pages (film names, years and star ratings), says who it is in the request, does nothing to get
+around a block, and stores none of it. See [ADR-0016](docs/adr/0016-read-public-letterboxd-profiles.md).
+For anyone whose profile is private, or who would rather not be read, exports and profile codes
+stay.
+
 ## Scope
 
 It counts as a vulnerability:
