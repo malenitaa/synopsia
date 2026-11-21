@@ -13,7 +13,8 @@ compatibility.
 - A link on `/import` opens the Letterboxd page that exports your data.
 - A browser tab icon: the s of the name.
 - A sticker by the title of each tool page: a die, a star or a clapperboard.
-- Roll the dice at `/dice`: a random film from your watchlist.
+- Roll the dice at `/dice`: a random film from your watchlist, shown as a card with its year, its
+  directors and its poster when the film is in the catalog.
 - Compare two exports at `/compare`: what each person watched, who rates higher, where they agree, where they clash, and one person's favorites that the other has not seen. Agreements and clashes read each rating against the mean of the person who gave it.
 - Build your profile code at `/code` and pass it to whoever you want: you choose whether it carries only your watchlist or your history with ratings, and you see what it carries before sharing it. At `/compare` you can paste the other person's code instead of having their export.
 - Pick as a group in `/group`: add the profile code of 2 to 6 people and see the films that are on

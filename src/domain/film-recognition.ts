@@ -99,3 +99,12 @@ export async function recognizeHistory(
   const answer = await catalog.candidates(asked);
   return answer.ok ? { ok: true, value: recognizeFilms(asked, answer.value) } : answer;
 }
+
+/** The catalog film a film of the history was recognized as, if it was. */
+export function catalogFilmOf(
+  recognition: FilmRecognition | null,
+  film: Film,
+): CatalogFilm | undefined {
+  const key = filmKey(film);
+  return recognition?.recognized.find((r) => filmKey(r.film) === key)?.catalog;
+}

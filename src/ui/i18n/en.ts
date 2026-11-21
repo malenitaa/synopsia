@@ -141,7 +141,7 @@ export const en = {
     toServerHeading: 'What reaches our server',
     toServer: [
       'The titles and years of your films, to find them in the film catalog. Nothing else goes with them: a request that carries a rating or a username is rejected.',
-      'The catalog id of the film you pick in Similar films.',
+      'The catalog id of the film you pick in Similar films, and of the film the dice picks, to show its directors and its poster. Our server asks TMDB for the poster; your browser never does.',
       'The reference data is the same for every visitor: the request that gets it carries nothing about you.',
       'A Letterboxd username you give to compare with: the server reads that public profile\x27s films and ratings from Letterboxd, and does not store them.',
     ],
@@ -190,6 +190,10 @@ export const en = {
     intro: (films: number) => `A random film out of the ${films} in your watchlist.`,
     roll: 'Roll the dice',
     rollAgain: 'Roll again',
+    tonight: 'Tonight',
+    directedBy: (names: string) => `Directed by ${names}`,
+    posterAlt: (title: string) => `Poster of ${title}`,
+    tmdb: 'Poster from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
     emptyWatchlist:
       'Your watchlist is empty. Add films to your watchlist on Letterboxd, download the export again and bring it back.',
   },

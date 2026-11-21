@@ -3,6 +3,8 @@
 // reading files, is plugged in composition.server.ts.
 
 import { httpCatalog } from '#adapters/catalog-api/http-catalog.ts';
+import { type FilmCardError, httpFilmCards } from '#adapters/film-api/http-film.ts';
+import { type FilmCard, posterPath } from '#adapters/film-api/protocol.ts';
 import { readImdbRatings } from '#adapters/imdb-export/read-ratings.ts';
 import {
   type ExportFiles,
@@ -195,4 +197,14 @@ export function similarTo(
 /** The history of a public Letterboxd profile, read page by page from our own server. */
 export function readLetterboxdUser(username: string): Promise<Result<History, LetterboxdError>> {
   return readLetterboxdProfile(username, httpLetterboxdPages());
+}
+
+/** The title, year and directors of one catalog film. Only its id goes to the server. */
+export function filmCard(id: string): Promise<Result<FilmCard, FilmCardError>> {
+  return httpFilmCards().load(id);
+}
+
+/** Where the poster of a catalog film is asked for, from our own server. */
+export function posterOf(id: string): string {
+  return posterPath(id);
 }

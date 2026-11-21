@@ -2,6 +2,7 @@
 // Endpoints in src/routes/ ask for what they need here.
 import { existsSync, readFileSync } from 'node:fs';
 import { answerCandidates, type CandidatesAnswer } from '#adapters/catalog-api/answer.ts';
+import { answerFilmCard, CATALOG_ID, type FilmCardAnswer } from '#adapters/film-api/answer.ts';
 import { readJsonFile } from '#adapters/json-file.ts';
 import { fetchFilmsPage } from '#adapters/letterboxd-public/http-profile.ts';
 import type { ParsedFilmsPage } from '#adapters/letterboxd-public/parse-films.ts';
@@ -18,6 +19,7 @@ import {
   type SimilarAnswer,
   type SimilarTable,
 } from '#adapters/similar-api/answer.ts';
+import { type Poster, tmdbPosters } from '#adapters/tmdb/poster.ts';
 import { loadCatalogIndex, readCatalog } from '#adapters/wikidata/catalog-file.ts';
 import type { CatalogIndex } from '#domain/film-recognition.ts';
 import { read } from '$app/server';
@@ -86,21 +88,35 @@ export async function answerCandidateFilms(part: number): Promise<CandidatePoolA
 }
 
 // Loaded on the first request and kept, like the catalog.
-let similar: Promise<[SimilarTable | null, Record<string, string> | null]> | undefined;
+let similar: Promise<SimilarTable | null> | undefined;
+let names: Promise<Record<string, string> | null> | undefined;
+const labelOf = async () => {
+  names ??= loadJson<Record<string, string>>(LABELS_FILE, shippedLabels);
+  const labels = (await names) ?? {};
+  return (x: string) => (Object.hasOwn(labels, x) ? labels[x] : undefined);
+};
 
 export async function answerSimilarFilms(id: string): Promise<SimilarAnswer> {
-  similar ??= Promise.all([
-    loadJson<SimilarTable>(SIMILAR_FILE, shippedSimilar),
-    loadJson<Record<string, string>>(LABELS_FILE, shippedLabels),
-  ]);
-  const [[table, names], index] = await Promise.all([similar, catalogIndex()]);
-  const labels = names ?? {};
-  return answerSimilar(
-    id,
-    table,
-    (x) => index?.byId.get(x),
-    (x) => (Object.hasOwn(labels, x) ? labels[x] : undefined),
-  );
+  similar ??= loadJson<SimilarTable>(SIMILAR_FILE, shippedSimilar);
+  const [table, label, index] = await Promise.all([similar, labelOf(), catalogIndex()]);
+  return answerSimilar(id, table, (x) => index?.byId.get(x), label);
+}
+
+export async function answerFilm(id: string): Promise<FilmCardAnswer> {
+  const [label, index] = await Promise.all([labelOf(), catalogIndex()]);
+  return answerFilmCard(id, (x) => index?.byId.get(x), label);
+}
+
+// Without TMDB_TOKEN there are no posters, and the rest of the site works the same.
+const posters = tmdbPosters(process.env.TMDB_TOKEN || undefined);
+
+/** The poster of a catalog film, or null when it has none or TMDB cannot give it. */
+export async function answerPoster(id: string): Promise<Poster | null> {
+  if (!CATALOG_ID.test(id)) return null;
+  const tmdbId = (await catalogIndex())?.byId.get(id)?.tmdbId;
+  if (!tmdbId) return null;
+  const poster = await posters.image(tmdbId);
+  return poster.ok ? poster.value : null;
 }
 
 // Reading a public Letterboxd profile (ADR-0016): one page at a time. The person asks for a

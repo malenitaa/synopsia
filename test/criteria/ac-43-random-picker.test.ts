@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { seededRandom } from '#adapters/random/seeded-random.ts';
 import { rollDice } from '#domain/dice.ts';
+import { catalogFilmOf, type FilmRecognition } from '#domain/film-recognition.ts';
 import type { Film } from '#domain/history.ts';
 import { en } from '#ui/i18n/en.ts';
 import { diceErrorMessage } from '#ui/messages.ts';
@@ -45,5 +46,33 @@ describe('AC-43 · Random Movie Picker', () => {
     expect(message).toContain('watchlist');
     expect(message).toContain('Letterboxd');
     expect(message).toContain('export');
+  });
+
+  it('given a rolled film found in the catalog, when it is shown, then its catalog film is known, and not for one that was not found', () => {
+    const lighthouse = {
+      id: 'Q900001',
+      title: 'Mañana será otro año',
+      otherTitles: [],
+      year: 2025,
+      imdbId: null,
+      tmdbId: '120',
+      directors: ['Q910001'],
+      cast: [],
+      countries: [],
+      composers: [],
+      genres: [],
+    };
+    const recognition: FilmRecognition = {
+      recognized: [{ film: { title: 'Mañana será otro año', year: 2025 }, catalog: lighthouse }],
+      ambiguous: [],
+      unrecognized: [{ title: 'Ruta 40, ida y vuelta', year: 2020 }],
+    };
+    expect(catalogFilmOf(recognition, { title: 'Mañana será otro año', year: 2025 })).toBe(
+      lighthouse,
+    );
+    expect(
+      catalogFilmOf(recognition, { title: 'Ruta 40, ida y vuelta', year: 2020 }),
+    ).toBeUndefined();
+    expect(catalogFilmOf(null, { title: 'Mañana será otro año', year: 2025 })).toBeUndefined();
   });
 });

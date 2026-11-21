@@ -385,6 +385,57 @@ summary {
   padding: 0;
 }
 
+/* The film the dice picked: a ticket of its own, the poster on the left when there is one. */
+.film-card {
+  margin-block: 24px 10px;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 18px;
+  border-radius: 10px;
+  box-shadow: 10px 12px 0 var(--shadow);
+  rotate: -1.5deg;
+}
+
+.film-card img {
+  flex: none;
+  width: clamp(110px, 30vw, 180px);
+  height: auto;
+  border-radius: 6px;
+  background: var(--rule);
+}
+
+.film-card .about {
+  min-width: 0;
+}
+
+.film-card .label {
+  font: 500 12px / 1.4 var(--text);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 6px;
+}
+
+.film-card h2 {
+  font-size: clamp(26px, 6vw, 40px);
+  margin: 0 0 8px;
+}
+
+.film-card .year {
+  font: 400 22px / 1 var(--display);
+  margin: 0 0 12px;
+}
+
+.film-card .directors {
+  margin: 0;
+}
+
+.credit {
+  font-size: 12px;
+}
+
 /* A die-cut sticker by the title of a tool page: a white edge, a hard shadow, a tilt. On a
    phone it sits above the title, to the right; with room, beside the column. */
 .page-sticker {
