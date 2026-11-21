@@ -141,7 +141,7 @@ export const en = {
     toServerHeading: 'What reaches our server',
     toServer: [
       'The titles and years of your films, to find them in the film catalog. Nothing else goes with them: a request that carries a rating or a username is rejected.',
-      'The catalog id of the film you pick in Similar films, and of the film the dice picks, to show its directors and its poster. Our server asks TMDB for the poster; your browser never does.',
+      'The catalog id of the film you pick in Similar films, and of the film the dice picks, to show its directors and its poster, and of the few films a comparison shows with their poster. Our server asks TMDB for the poster; your browser never does.',
       'The reference data is the same for every visitor: the request that gets it carries nothing about you.',
       'A Letterboxd username you give to compare with: the server reads that public profile\x27s films and ratings from Letterboxd, and does not store them.',
     ],

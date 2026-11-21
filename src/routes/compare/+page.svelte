@@ -1,7 +1,10 @@
 <script lang="ts">
-  // Minimal page for the comparison. The design comes with the visual direction.
+  // The comparison of two histories. A few of the films it names come with their poster, as
+  // stickers: the first and last where you agree and where you clash, the bridge film and the
+  // film pair.
   import type { TasteComparison } from '#domain/compare-taste.ts';
   import type { Band } from '#domain/film-pair.ts';
+  import { catalogFilmOf, type FilmRecognition } from '#domain/film-recognition.ts';
   import type { Film, History, ImportError, Result } from '#domain/history.ts';
   import type { CodeError, SharedProfile } from '#domain/shared-profile.ts';
   import CodePicker from '#ui/CodePicker.svelte';
@@ -9,8 +12,15 @@
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
   import type { Messages } from '#ui/i18n/en.ts';
   import { codeErrorMessage, importErrorMessage } from '#ui/messages.ts';
+  import PosterSticker from '#ui/PosterSticker.svelte';
+  import { PAIR_FILMS, postersAtTheEnds } from '#ui/posters.ts';
   import { bringMyHistory, session } from '#ui/session.svelte.ts';
-  import { compareHistories, filmPairFor, tasteCompatibility } from '../../composition.ts';
+  import {
+    compareHistories,
+    filmPairFor,
+    recognizeFilmsOf,
+    tasteCompatibility,
+  } from '../../composition.ts';
 
   const i18n = useI18n();
   let other = $state<History | null>(null);
@@ -61,6 +71,21 @@
     }
   }
 
+  // The other person's films in the catalog, only to find their posters. Yours are in the
+  // session already.
+  let theirRecognition = $state<FilmRecognition | null>(null);
+  $effect(() => {
+    const theirs = other;
+    theirRecognition = null;
+    if (!theirs) return;
+    recognizeFilmsOf(theirs).then((r) => {
+      if (other === theirs && r.ok) theirRecognition = r.value;
+    });
+  });
+  const catalogOf = (film: Film) =>
+    catalogFilmOf(session.recognition?.status === 'done' ? session.recognition.films : null, film) ??
+    catalogFilmOf(theirRecognition, film);
+
   // Once the taste profiles are in, the favorites come ordered by how much the other person
   // would probably like them; until then, or without them, by the ratings alone.
   const favorites = $derived(compatibility?.status === 'done' ? compatibility.result : comparison);
@@ -74,7 +99,16 @@
 
 {#snippet pairLine(band: Band)}
   {@const p = i18n.t.compare.pair.bands[band]}
-  <p><strong>{p.who}</strong> · <cite translate="no">{p.film} ({p.year})</cite> · {p.how}</p>
+  <p class="pair-line">
+    <PosterSticker id={PAIR_FILMS[band]} tilt={band === 'friends' || band === 'rivals' ? -7 : 7} />
+    <span><strong>{p.who}</strong> · <cite translate="no">{p.film} ({p.year})</cite> · {p.how}</span>
+  </p>
+{/snippet}
+
+{#snippet ends(films: Film[])}
+  {#each postersAtTheEnds(films, catalogOf) as poster, i (poster.id)}
+    <PosterSticker id={poster.id} tilt={i === 0 ? -8 : 7} place={i === 0 ? 'top' : 'bottom'} />
+  {/each}
 {/snippet}
 
 <h1>{i18n.t.compare.heading}</h1>
@@ -165,8 +199,9 @@
     <p>{i18n.t.compare.countsNote}</p>
   </section>
 
-  <section data-testid="agree">
+  <section class="framed" data-testid="agree">
     <h2>{i18n.t.compare.agreeHeading}</h2>
+    {@render ends(comparison.agree.map((p) => p.film))}
     {#if comparison.agree.length === 0}
       <p>{i18n.t.compare.noAgreements}</p>
     {:else}
@@ -187,8 +222,9 @@
     {/if}
   </section>
 
-  <section data-testid="clash">
+  <section class="framed" data-testid="clash">
     <h2>{i18n.t.compare.clashHeading}</h2>
+    {@render ends(comparison.clash.map((p) => p.film))}
     {#if comparison.clash.length === 0}
       <p>{i18n.t.compare.noClashes}</p>
     {:else}
@@ -215,7 +251,12 @@
     <section data-testid="bridge">
       <h2>{i18n.t.compare.bridge.heading}</h2>
       <p>{i18n.t.compare.bridge.intro}</p>
-      <p class="bridge-title" translate="no">{name(bridge.film)}</p>
+      <p class="bridge-title" translate="no">
+        {#if catalogOf(bridge.film)?.tmdbId}
+          <PosterSticker id={catalogOf(bridge.film)?.id ?? ''} tilt={-6} place="beside" />
+        {/if}
+        {name(bridge.film)}
+      </p>
       <p>
         {#if bridge.from === 'a'}
           {s ? i18n.t.compare.bridge.yours(s.estimate, s.interval.low, s.interval.high) : i18n.t.compare.bridge.yoursUnrated}

@@ -452,6 +452,92 @@ summary {
   margin: 0;
 }
 
+/* A film poster cut out like a sticker: a white edge, a hard shadow, a tilt. It comes in with
+   a small bounce when it scrolls into view. */
+.poster-sticker {
+  display: inline-block;
+  flex: none;
+  width: 48px;
+  rotate: var(--tilt);
+  z-index: 2;
+}
+
+.poster-sticker img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 4px solid #fff;
+  border-radius: 6px;
+  background: var(--rule);
+  box-shadow: 4px 5px 0 var(--shadow);
+}
+
+.pair-line {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.bridge-title .poster-sticker {
+  width: 72px;
+  vertical-align: middle;
+  margin-right: 14px;
+}
+
+/* A list framed by two posters. On a phone both sit by its heading, above the table, so they
+   never cover a rating. */
+section.framed {
+  position: relative;
+}
+
+section.framed .poster-sticker.top,
+section.framed .poster-sticker.bottom {
+  position: absolute;
+  width: 42px;
+  top: -24px;
+}
+
+section.framed .poster-sticker.top {
+  right: 54px;
+}
+
+section.framed .poster-sticker.bottom {
+  right: 4px;
+}
+
+/* With room beside the column, the two posters hang in the margins, one on each side. */
+@media (min-width: 1100px) {
+  section.framed .poster-sticker.top,
+  section.framed .poster-sticker.bottom {
+    width: 112px;
+  }
+
+  section.framed .poster-sticker.top {
+    right: auto;
+    left: -150px;
+    top: 70px;
+  }
+
+  section.framed .poster-sticker.bottom {
+    top: auto;
+    right: -150px;
+    bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .poster-sticker {
+    transition:
+      opacity 0.3s ease,
+      scale 0.5s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+
+  .poster-sticker:not(.seen) {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+
 /* A die-cut sticker by the title of a tool page: a white edge, a hard shadow, a tilt. On a
    phone it sits above the title, to the right; with room, beside the column. */
 .page-sticker {

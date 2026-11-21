@@ -48,4 +48,33 @@ test.describe('AC-54 · the compatibility is shown', () => {
     await expect(page.getByTestId('compatibility-value')).toHaveCount(0);
     await expect(page.getByTestId('counts')).toBeVisible();
   });
+
+  test('given two histories, when the films where they agree are shown, then the first and the last that have a poster come as stickers, asked of our own server', async ({
+    page,
+  }) => {
+    const hosts = new Set<string>();
+    page.on('request', (r) => hosts.add(new URL(r.url()).host));
+    // The end-to-end server has no TMDB key: the poster is answered here with a tiny image.
+    const png = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M8AAAMBAQAY3Y2wAAAAAElFTkSuQmCC',
+      'base64',
+    );
+    await page.route('**/api/films/*/poster', (route) =>
+      route.fulfill({ status: 200, contentType: 'image/png', body: png }),
+    );
+    await compareTheFixtureWithItself(page);
+
+    const stickers = page.getByTestId('agree').locator('.poster-sticker img');
+    await expect(stickers).toHaveCount(2);
+    for (const src of await stickers.evaluateAll((imgs) =>
+      imgs.map((i) => i.getAttribute('src')),
+    )) {
+      expect(src).toMatch(/^\/api\/films\/Q90000[1-4]\/poster$/);
+    }
+    // They are decoration: the film is named in the table next to them.
+    await expect(stickers.first()).toHaveAttribute('alt', '');
+    await stickers.last().scrollIntoViewIfNeeded();
+    await expect(stickers.last()).toBeVisible();
+    expect([...hosts]).toEqual([new URL(page.url()).host]);
+  });
 });
