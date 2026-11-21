@@ -1,11 +1,23 @@
 // Turns domain errors and facts into the sentence a person reads.
 import type { DiceError } from '#domain/dice.ts';
 import type { GroupError } from '#domain/group-watchlist.ts';
-import type { ImportError } from '#domain/history.ts';
+import type { History, ImportError } from '#domain/history.ts';
 import type { CodeContents, CodeError } from '#domain/shared-profile.ts';
 import type { Messages } from './i18n/en.ts';
 
-export function importErrorMessage(t: Messages, error: ImportError): string {
+export function importErrorMessage(
+  t: Messages,
+  error: ImportError,
+  source: History['source'] = 'letterboxd',
+): string {
+  if (source === 'imdb') {
+    if (error.kind === 'missing-columns') {
+      return t.import.errors.imdbMissingColumns(error.missing.join(', '));
+    }
+    if (error.kind === 'invalid-value') {
+      return t.import.errors.imdbInvalidValue(error.row, error.column);
+    }
+  }
   switch (error.kind) {
     case 'unreadable-zip':
       return t.import.errors.unreadableZip;

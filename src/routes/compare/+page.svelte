@@ -41,13 +41,13 @@
     });
   });
 
-  function onReadMine(r: Result<History, ImportError>) {
-    notice = r.ok ? null : (t) => importErrorMessage(t, r.error);
+  function onReadMine(r: Result<History, ImportError>, source: History['source']) {
+    notice = r.ok ? null : (t) => importErrorMessage(t, r.error, source);
     if (r.ok) bringMyHistory(r.value);
   }
 
-  function onReadTheirs(r: Result<History, ImportError>) {
-    notice = r.ok ? null : (t) => importErrorMessage(t, r.error);
+  function onReadTheirs(r: Result<History, ImportError>, source: History['source']) {
+    notice = r.ok ? null : (t) => importErrorMessage(t, r.error, source);
     if (r.ok) other = r.value;
   }
 

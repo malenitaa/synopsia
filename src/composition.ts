@@ -3,6 +3,7 @@
 // reading files, is plugged in composition.server.ts.
 
 import { httpCatalog } from '#adapters/catalog-api/http-catalog.ts';
+import { readImdbRatings } from '#adapters/imdb-export/read-ratings.ts';
 import {
   type ExportFiles,
   filesFromZip,
@@ -46,6 +47,10 @@ export function importLetterboxdZip(zip: Uint8Array): Import {
 
 export function importLetterboxdFolder(files: ExportFiles): Import {
   return readLetterboxdExport(files);
+}
+
+export function importImdbRatings(csv: Uint8Array): Import {
+  return readImdbRatings(csv);
 }
 
 let random: Random | undefined;

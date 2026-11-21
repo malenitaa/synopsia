@@ -9,7 +9,10 @@
   const i18n = useI18n();
   let result = $state<Result<History, ImportError> | null>(null);
 
-  function onRead(r: Result<History, ImportError>) {
+  let source = $state<History['source']>('letterboxd');
+
+  function onRead(r: Result<History, ImportError>, from: History['source']) {
+    source = from;
     result = r;
     if (r.ok) bringMyHistory(r.value);
   }
@@ -74,5 +77,5 @@
     </section>
   {/if}
 {:else if result}
-  <p role="alert">{importErrorMessage(i18n.t, result.error)}</p>
+  <p role="alert">{importErrorMessage(i18n.t, result.error, source)}</p>
 {/if}

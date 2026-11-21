@@ -5,6 +5,8 @@ export interface Film {
   title: string;
   /** Some unreleased films have no year. */
   year: number | null;
+  /** The id IMDb gives the film (`tt…`), when the export brings it. */
+  imdbId?: string;
 }
 
 /** Until the catalog is in place, two films are the same if title and year match. */

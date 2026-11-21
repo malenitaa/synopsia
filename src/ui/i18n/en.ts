@@ -3,6 +3,8 @@ import type { Kind } from '#domain/taste-profile.ts';
 // The catalog of every string a person reads.
 const HOW_TO_EXPORT =
   'Export it from letterboxd.com: in Settings, the Data tab, the Export your data button. Upload the zip it downloads, or the folder if your browser unzipped it.';
+const HOW_TO_EXPORT_IMDB =
+  'Export it from imdb.com: in Your ratings, the Export option, then download the file from the exports page. Upload that CSV as it is.';
 const HOW_TO_GET_A_CODE =
   'It has to be built again: ask the other person to generate it again from synopsia and send it whole.';
 
@@ -161,6 +163,7 @@ export const en = {
     exportLink: 'Open the export page on Letterboxd',
     zipLabel: 'The zip you downloaded',
     folderLabel: 'Or the folder, if your browser unzipped it',
+    imdbLabel: 'Or the ratings CSV that IMDb exports',
     watched: 'Watched',
     rated: 'Rated',
     liked: 'Liked',
@@ -173,6 +176,10 @@ export const en = {
         `${file} is missing the columns ${columns}. Letterboxd may have changed the format, or the file was edited. ${HOW_TO_EXPORT}`,
       invalidValue: (file: string, row: number, column: string) =>
         `In ${file}, row ${row}, the ${column} column has a value we did not expect. ${HOW_TO_EXPORT}`,
+      imdbMissingColumns: (columns: string) =>
+        `The file is missing the columns ${columns}, so it does not look like the ratings IMDb exports. ${HOW_TO_EXPORT_IMDB}`,
+      imdbInvalidValue: (row: number, column: string) =>
+        `In row ${row}, the ${column} column has a value we did not expect. ${HOW_TO_EXPORT_IMDB}`,
     },
   },
   dice: {
