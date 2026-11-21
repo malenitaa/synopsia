@@ -126,6 +126,39 @@ the person's own scale.
   candidate has the title of a watched film and a year at most one off.
 - **Newer films are not candidates:** MovieLens ends in October 2023.
 
+## What two people have in common
+
+`/compare` lists the directors and cast both people rated high, their favorites side by side,
+and a bridge film for each of them.
+
+- **In common** is a director or cast member with three or more films that each person rated
+  above their own mean. It is a count, not an estimate. A taste profile was tried first, and
+  it could not tell liking an actor from liking the films they are in: for a cast member, the
+  90% interval of what a person adds was about 6.7 deviations of their own scale wide. The
+  count does not claim either: it says how many films, and the page says so.
+- **Left out:** composers, countries and decades. A composer mostly follows a director (Hans
+  Zimmer comes with Christopher Nolan), and a country or a decade says little. Someone who
+  directs and acts in the same films comes once, as a director.
+- **Order:** up to three directors and three cast members, the most films rated high by both
+  first.
+- **How common:** the share of the 200,948 people of MovieLens 32M with a film in the catalog
+  who rated three or more films of that person above their own mean, with a 90% Wilson
+  interval. Someone fewer than 20 of them have is not in the table, and the page says "fewer
+  than" that share.
+- **Side by side:** for each person, the director and the actor or actress with the most films
+  they rated above their own mean, three or more. It is shown only inside a comparison, next
+  to the other person's.
+- **The bridge films:** for each person, among the favorites of the other that they have not
+  seen, the one their profile predicts they would like the most, shown with the range of stars
+  they would probably give it. Only a film predicted above what they usually like: otherwise
+  there is none for them.
+- **What reaches the server:** the table is asked for as a whole. The names of the people
+  shown are asked for by their Wikidata ids, which come from the films already looked up in
+  the catalog; no rating goes with them.
+- **Its bias:** MovieLens is not Letterboxd, its people rated mostly English-language films,
+  and it ends in October 2023. Someone recent or outside that cinema has few people in the
+  table, so they read as rarer than they are among Letterboxd members.
+
 ## Similar films
 
 `/similar` finds the films the people of MovieLens rate the same way as the one picked.

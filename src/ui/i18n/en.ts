@@ -16,6 +16,9 @@ const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
 const joined = (names: string[]) =>
   names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 const percent = (share: number) => `${Math.round(100 * share)}%`;
+// Shares of people can be small: below 1% they keep one decimal, and nothing reads as 0%.
+const fine = (share: number) =>
+  share >= 0.01 ? percent(share) : `${Math.max(0.1, Math.round(1000 * share) / 10).toFixed(1)}%`;
 const ratings = (n: number) => `${n} ${n === 1 ? 'rating' : 'ratings'}`;
 
 export const en = {
@@ -142,6 +145,7 @@ export const en = {
     toServer: [
       'The titles and years of your films, to find them in the film catalog. Nothing else goes with them: a request that carries a rating or a username is rejected.',
       'The catalog id of the film you pick in Similar films, and of the film the dice picks and the three options of a group, to show their directors, poster and synopsis, and of the few films a comparison shows with their poster. Our server asks TMDB for the poster; your browser never does.',
+      'When you compare, the Wikidata ids of the directors and cast shown, to get their names. They come from the films already looked up in the catalog, and no rating goes with them.',
       'The reference data is the same for every visitor: the request that gets it carries nothing about you.',
       'A Letterboxd username you give to compare with: the server reads that public profile\x27s films and ratings from Letterboxd, and does not store them.',
     ],
@@ -304,9 +308,41 @@ export const en = {
         },
       },
     },
+    matches: {
+      heading: 'What you have in common',
+      intro:
+        'The directors and the cast whose films you each rated above your own average, three times or more. It counts films: liking the films someone is in is not the same as liking them.',
+      directors: 'Directors',
+      cast: 'Cast',
+      films: (a: number, b: number) =>
+        `${a} of your films and ${b} of theirs, each rated above your own average.`,
+      share: (share: number, low: number, high: number) =>
+        fine(low) === fine(high)
+          ? `${fine(share)} of people have three or more of their films rated that high.`
+          : `${fine(share)} of people have three or more of their films rated that high: between ${fine(low)} and ${fine(high)}.`,
+      below: (share: number) =>
+        `Fewer than ${fine(share)} of people have three or more of their films rated that high.`,
+      none: 'No director or cast member yet with three or more films you each rated above your own average.',
+      unavailable:
+        'How common each one is cannot be shown right now: the table of reference people could not be reached.',
+      sideBySide: 'Side by side',
+      sideBySideIntro:
+        'For each of you, the director and the actor or actress with the most films rated above your own average.',
+      you: 'You',
+      them: 'Them',
+      director: 'Director',
+      actor: 'Actor or actress',
+      favoriteFilms: (films: number) => `${films} films`,
+      noFavorite: 'None with three or more yet',
+    },
     bridge: {
-      heading: 'The bridge film',
-      intro: 'A favorite of one of you that the other has not seen and would probably like.',
+      heading: 'Bridge films',
+      intro:
+        'For each of you, a favorite of the other that you have not seen and would probably like.',
+      forYou: 'For you',
+      forThem: 'For them',
+      noneForYou: 'None of their favorites is predicted above what you usually like.',
+      noneForThem: 'None of your favorites is predicted above what they usually like.',
       yours: (estimate: number, low: number, high: number) =>
         `One of your favorites. They would probably give it about ${stars(estimate)}★, between ${stars(low)}★ and ${stars(high)}★.`,
       theirs: (estimate: number, low: number, high: number) =>

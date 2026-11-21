@@ -1,0 +1,12 @@
+{
+  "source": "Synthetic, for the tests",
+  "citation": "None: these numbers are made up.",
+  "license": "Synthetic test data.",
+  "people": 1000,
+  "minFilms": 3,
+  "minPeople": 20,
+  "counts": {
+    "directors:Q910001": 40,
+    "cast:Q920001": 25
+  }
+}

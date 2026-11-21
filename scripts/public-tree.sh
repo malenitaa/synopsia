@@ -16,6 +16,9 @@ ALLOWED=(
   # Aggregates of MovieLens 32M the app ships with, under the MovieLens license conditions and
   # not under MIT: the notice in the folder says so. The dataset itself never goes in.
   movielens/NOTICE.md movielens/reference.json.gz movielens/similar.json.gz
+  # How many people rated three or more films of each director and cast member above their
+  # mean: also an aggregate of MovieLens 32M, under the same conditions.
+  movielens/rarity.json.gz
 )
 failed=0
 while IFS= read -r f; do

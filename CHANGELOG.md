@@ -9,9 +9,12 @@ compatibility.
 
 ### Added
 
-- The bridge film at `/compare`: a favorite of one of you that the other has not seen and whose
-  taste says they would like it, with the range of stars they would probably give it. When no
-  such film is predicted above what the other usually likes, none is shown.
+- What you have in common at `/compare`: the directors and cast with three or more films each of
+  you rated above your own average, with how many people of MovieLens have the same, and the
+  director and the actor or actress of each of you side by side.
+- Bridge films at `/compare`, one for each of you: a favorite of the other that you have not
+  seen and your taste says you would like, with the range of stars you would probably give it.
+  When no such film is predicted above what you usually like, it says so.
 - Next to your compatibility at `/compare`, a film pair that matches where you fall among pairs,
   from Oliver and Barbara Rose to Frodo and Sam. With a wide interval it names the two pairs it
   falls between, or says it is too soon.

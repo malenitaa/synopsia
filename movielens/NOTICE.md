@@ -8,6 +8,9 @@ They hold aggregates only, no person and no single rating:
   pair starts, and the compatibility at each percentile of a sample of pairs.
 - `similar.json`, written by `npm run similar`: for each of the most rated films, the
   films people rate the same way, how many people rated both and what share of them agreed.
+- `rarity.json`, written by `npm run rarity`: for each director and cast member, how
+  many people rated three or more of their films above their own mean, when 20 people or more
+  did.
 
 They are distributed under the license conditions of that dataset, copied below from its
 README, and not under the license of the synopsia source code. They ship with the app

@@ -29,14 +29,15 @@ export interface TasteComparison {
   favoritesOfA: WatchedFilm[];
   /** The same the other way round. */
   favoritesOfB: WatchedFilm[];
-  /** A favorite of one the other has not seen and would probably like; null when there is none. */
-  bridge: BridgeFilm | null;
+  /**
+   * A bridge film for each: for A, a favorite of B that A has not seen and would probably
+   * like; for B, the same the other way round. Null for whoever has none.
+   */
+  bridges: { forA: BridgeFilm | null; forB: BridgeFilm | null };
 }
 
 export interface BridgeFilm {
   film: WatchedFilm;
-  /** Whose favorite it is. */
-  from: 'a' | 'b';
   /** How much the other would like it, on their own scale, with its 90% interval. */
   prediction: Estimate;
   /** The same in the other's stars; null when they rated nothing to read it against. */
@@ -79,18 +80,20 @@ export function compareTaste(
     place: amongPairs(result, population.pairs),
     favoritesOfA: favoritesTheOtherHasNotSeen(a, b, favorites, wouldLike(profileB, recognized.a)),
     favoritesOfB: favoritesTheOtherHasNotSeen(b, a, favorites, wouldLike(profileA, recognized.b)),
-    bridge: bridgeFilm(
-      [
-        { from: 'a', of: a, other: b, films: recognized.a, otherProfile: profileB },
-        { from: 'b', of: b, other: a, films: recognized.b, otherProfile: profileA },
-      ],
-      population,
-    ),
+    bridges: {
+      forA: bridgeFilm(
+        { of: b, other: a, films: recognized.b, otherProfile: profileA },
+        population,
+      ),
+      forB: bridgeFilm(
+        { of: a, other: b, films: recognized.a, otherProfile: profileB },
+        population,
+      ),
+    },
   };
 }
 
 interface Side {
-  from: 'a' | 'b';
   of: History;
   other: History;
   films: ReadonlyMap<string, CatalogFilm>;
@@ -98,29 +101,24 @@ interface Side {
 }
 
 /**
- * Among the favorites of each that the other has not seen, the one the other's profile
- * predicts they would like the most. Only when that is more than they usually like a film:
- * otherwise there is no film to bridge them, and none is made up.
+ * Among the favorites of `of` that `other` has not seen, the one the other's profile predicts
+ * they would like the most. Only when that is more than they usually like a film: otherwise
+ * there is no film to bridge them, and none is made up.
  */
-function bridgeFilm(sides: Side[], population: Population): BridgeFilm | null {
-  let best: { side: Side; watched: WatchedFilm; film: CatalogFilm; estimate: number } | null = null;
-  for (const side of sides) {
-    for (const watched of favoritesTheOtherHasNotSeen(side.of, side.other, Infinity)) {
-      const film = side.films.get(filmKey(watched));
-      if (!film) continue;
-      const estimate = expected(side.otherProfile, film, population);
-      if (estimate > 0 && (!best || estimate > best.estimate)) {
-        best = { side, watched, film, estimate };
-      }
-    }
+function bridgeFilm(side: Side, population: Population): BridgeFilm | null {
+  let best: { watched: WatchedFilm; film: CatalogFilm; estimate: number } | null = null;
+  for (const watched of favoritesTheOtherHasNotSeen(side.of, side.other, Infinity)) {
+    const film = side.films.get(filmKey(watched));
+    if (!film) continue;
+    const estimate = expected(side.otherProfile, film, population);
+    if (estimate > 0 && (!best || estimate > best.estimate)) best = { watched, film, estimate };
   }
   if (!best) return null;
   // The interval is worked out only for the one film that is shown.
-  const prediction = predict(best.side.otherProfile, best.film, population);
-  const toStars = fromOwnScale(best.side.other);
+  const prediction = predict(side.otherProfile, best.film, population);
+  const toStars = fromOwnScale(side.other);
   return {
     film: best.watched,
-    from: best.side.from,
     prediction,
     stars: toStars && {
       estimate: toStars(prediction.estimate),

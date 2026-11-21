@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { answerCandidates, type CandidatesAnswer } from '#adapters/catalog-api/answer.ts';
 import { answerFilmCard, CATALOG_ID, type FilmCardAnswer } from '#adapters/film-api/answer.ts';
 import { readJsonFile } from '#adapters/json-file.ts';
+import { answerLabels, type LabelsAnswer } from '#adapters/labels-api/answer.ts';
 import { fetchFilmsPage } from '#adapters/letterboxd-public/http-profile.ts';
 import type { ParsedFilmsPage } from '#adapters/letterboxd-public/parse-films.ts';
 import { USERNAME } from '#adapters/letterboxd-public/read-profile.ts';
@@ -14,6 +15,7 @@ import {
   type CandidatePoolAnswer,
   type PopulationAnswer,
 } from '#adapters/population-api/answer.ts';
+import { answerRarity, type RarityAnswer, type RarityFile } from '#adapters/rarity-api/answer.ts';
 import {
   answerSimilar,
   type SimilarAnswer,
@@ -25,6 +27,7 @@ import type { CatalogIndex } from '#domain/film-recognition.ts';
 import { read } from '$app/server';
 import shippedCatalog from '../catalog/films.json.gz?url';
 import shippedLabels from '../catalog/labels.json.gz?url';
+import shippedRarity from '../movielens/rarity.json.gz?url';
 import shippedPopulation from '../movielens/reference.json.gz?url';
 import shippedSimilar from '../movielens/similar.json.gz?url';
 
@@ -36,6 +39,7 @@ const CATALOG_FILE = process.env.CATALOG_FILE;
 const POPULATION_FILE = process.env.POPULATION_FILE;
 const SIMILAR_FILE = process.env.SIMILAR_FILE;
 const LABELS_FILE = process.env.LABELS_FILE;
+const RARITY_FILE = process.env.RARITY_FILE;
 
 /**
  * A JSON file from disk when `file` is set, or else the one that ships with the app. Null
@@ -104,6 +108,17 @@ export async function answerSimilarFilms(id: string): Promise<SimilarAnswer> {
 
 // Without TMDB_TOKEN there are no posters nor synopses, and the rest of the site works the same.
 const posters = tmdbPosters(process.env.TMDB_TOKEN || undefined);
+
+let rarity: Promise<RarityFile | null> | undefined;
+
+export async function answerRarityTable(): Promise<RarityAnswer> {
+  rarity ??= loadJson<RarityFile>(RARITY_FILE, shippedRarity);
+  return answerRarity(await rarity);
+}
+
+export async function answerLabelsOf(body: unknown): Promise<LabelsAnswer> {
+  return answerLabels(body, await labelOf());
+}
 
 export async function answerFilm(id: string): Promise<FilmCardAnswer> {
   const [label, index] = await Promise.all([labelOf(), catalogIndex()]);

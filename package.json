@@ -26,6 +26,7 @@
     "catalog": "node scripts/build-catalog.ts",
     "population": "node scripts/build-population.ts",
     "similar": "node scripts/build-similar.ts",
+    "rarity": "node scripts/build-rarity.ts",
     "labels": "node scripts/build-labels.ts"
   },
   "devDependencies": {

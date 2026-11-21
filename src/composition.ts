@@ -6,6 +6,7 @@ import { httpCatalog } from '#adapters/catalog-api/http-catalog.ts';
 import { type FilmCardError, httpFilmCards } from '#adapters/film-api/http-film.ts';
 import { type FilmCard, posterPath } from '#adapters/film-api/protocol.ts';
 import { readImdbRatings } from '#adapters/imdb-export/read-ratings.ts';
+import { httpLabels } from '#adapters/labels-api/http-labels.ts';
 import {
   type ExportFiles,
   filesFromZip,
@@ -19,6 +20,7 @@ import {
 import { httpCandidatePool, httpPopulation } from '#adapters/population-api/http-population.ts';
 import { buildCode, openCode } from '#adapters/profile-code/profile-code.ts';
 import { seededRandom, systemSeed } from '#adapters/random/seeded-random.ts';
+import { httpRarity } from '#adapters/rarity-api/http-rarity.ts';
 import { httpSimilarFilms } from '#adapters/similar-api/http-similar.ts';
 import type { SimilarBody } from '#adapters/similar-api/protocol.ts';
 import type { PlaceAmongPairs } from '#domain/among-pairs.ts';
@@ -45,6 +47,13 @@ import {
   type ImportError,
   type Result,
 } from '#domain/history.ts';
+import {
+  type Favorite,
+  favoritesOf,
+  type InCommon,
+  inCommon,
+  likedPeople,
+} from '#domain/in-common.ts';
 import { type Recommendation, recommend } from '#domain/recommendations.ts';
 import type { CodeError, CodeLevel, SharedProfile } from '#domain/shared-profile.ts';
 import { searchFilms } from '#domain/similar-films.ts';
@@ -112,35 +121,84 @@ export function recognizeFilmsOf(history: History): Promise<Result<FilmRecogniti
 // so the next comparison tries again.
 let population: ReturnType<ReturnType<typeof httpPopulation>['load']> | undefined;
 
+// Like the population: the same for everyone, kept only when it arrived.
+let rarity: ReturnType<ReturnType<typeof httpRarity>['load']> | undefined;
+const IN_COMMON_PER_KIND = 3;
+
+/** A person a comparison names: a match or one of the favorites side by side. */
+type Named<T> = T & { name: string };
+
+/** The comparison of two tastes, with what they have in common and their favorites. */
+export type ComparedTaste = TasteComparison & {
+  inCommon: Named<InCommon>[];
+  favorites: Record<'a' | 'b', { director: Named<Favorite> | null; cast: Named<Favorite> | null }>;
+  /** Whether the table of how common each match is could be had. */
+  rarityKnown: boolean;
+};
+
 /**
  * The compatibility of two histories, computed in the browser. The server is asked for the
- * catalog films of each history, by title and year only, and for the reference population as
- * a whole; neither request carries a rating.
+ * catalog films of each history, by title and year only, for the reference population and the
+ * table of how common each match is as a whole, and for the names of the people shown by
+ * their Wikidata ids; no request carries a rating. Without the table the matches still come,
+ * without how common they are; a person with no name is left out.
  */
 export async function tasteCompatibility(
   a: History,
   b: History,
-): Promise<Result<TasteComparison, { kind: 'compatibility-unavailable' }>> {
+): Promise<Result<ComparedTaste, { kind: 'compatibility-unavailable' }>> {
   const unavailable = { ok: false, error: { kind: 'compatibility-unavailable' } } as const;
   population ??= httpPopulation().load();
-  const [loaded, ofA, ofB] = await Promise.all([
+  rarity ??= httpRarity().load();
+  const [loaded, ofA, ofB, table] = await Promise.all([
     population,
     recognizeFilmsOf(a),
     recognizeFilmsOf(b),
+    rarity,
   ]);
   if (!loaded.ok) population = undefined;
+  if (!table.ok) rarity = undefined;
   if (!loaded.ok || !ofA.ok || !ofB.ok) return unavailable;
   const byKey = (recognition: FilmRecognition) =>
     new Map<string, CatalogFilm>(recognition.recognized.map((r) => [filmKey(r.film), r.catalog]));
+  const recognized = { a: byKey(ofA.value), b: byKey(ofB.value) };
   const result = compareTaste(
     a,
     b,
-    { a: byKey(ofA.value), b: byKey(ofB.value) },
+    recognized,
     loaded.value.population,
     loaded.value.reference,
     FILMS_PER_LIST,
   );
-  return result ? { ok: true, value: result } : unavailable;
+  if (!result) return unavailable;
+
+  const likedA = likedPeople(a, recognized.a);
+  const likedB = likedPeople(b, recognized.b);
+  const shared = inCommon(likedA, likedB, table.ok ? table.value : null, IN_COMMON_PER_KIND);
+  const favorites = { a: favoritesOf(likedA), b: favoritesOf(likedB) };
+  const ids = [
+    ...shared,
+    ...[favorites.a, favorites.b].flatMap((f) => [f.director, f.cast]).filter((f) => f !== null),
+  ].map((x) => x.id);
+  const names = await httpLabels().names([...new Set(ids)]);
+  const named = <T extends { id: string }>(x: T | null): Named<T> | null => {
+    if (!x) return null;
+    const name = names.get(x.id);
+    return name === undefined ? null : { ...x, name };
+  };
+  const side = (f: ReturnType<typeof favoritesOf>) => ({
+    director: named(f.director),
+    cast: named(f.cast),
+  });
+  return {
+    ok: true,
+    value: {
+      ...result,
+      inCommon: shared.map(named).filter((x) => x !== null),
+      favorites: { a: side(favorites.a), b: side(favorites.b) },
+      rarityKnown: table.ok,
+    },
+  };
 }
 
 // Like the population, asked for once per visit and kept only when it arrived.

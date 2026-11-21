@@ -1,8 +1,7 @@
 <script lang="ts">
   // The comparison of two histories. A few of the films it names come with their poster, as
-  // stickers: the first and last where you agree and where you clash, the bridge film and the
-  // film pair.
-  import type { TasteComparison } from '#domain/compare-taste.ts';
+  // stickers: the first and last where you agree and where you clash, the bridge films and
+  // the film pair.
   import type { Band } from '#domain/film-pair.ts';
   import { catalogFilmOf, type FilmRecognition } from '#domain/film-recognition.ts';
   import type { Film, History, ImportError, Result } from '#domain/history.ts';
@@ -16,6 +15,7 @@
   import { PAIR_FILMS, postersAtTheEnds, postersAtTheTop } from '#ui/posters.ts';
   import { bringMyHistory, session } from '#ui/session.svelte.ts';
   import {
+    type ComparedTaste,
     compareHistories,
     filmPairFor,
     recognizeFilmsOf,
@@ -33,7 +33,7 @@
 
   // The compatibility needs the catalog and the population, so it arrives after the rest.
   let compatibility = $state<
-    { status: 'working' } | { status: 'done'; result: TasteComparison } | { status: 'unavailable' } | null
+    { status: 'working' } | { status: 'done'; result: ComparedTaste } | { status: 'unavailable' } | null
   >(null);
   let asked = 0;
   $effect(() => {
@@ -96,6 +96,46 @@
 <svelte:head>
   <title>{i18n.t.compare.pageTitle}</title>
 </svelte:head>
+
+{#snippet inCommonOf(list: ComparedTaste['inCommon'], heading: string)}
+  {@const m = i18n.t.compare.matches}
+  {#if list.length > 0}
+    <h3>{heading}</h3>
+    <ol>
+      {#each list as x (x.id)}
+        <li>
+          <strong translate="no">{x.name}</strong>
+          <br />{m.films(x.films.a, x.films.b)}
+          {#if x.share}
+            <br />{'below' in x.share
+              ? m.below(x.share.below)
+              : m.share(x.share.estimate, x.share.interval.low, x.share.interval.high)}
+          {/if}
+        </li>
+      {/each}
+    </ol>
+  {/if}
+{/snippet}
+
+{#snippet favoritesColumn(
+  heading: string,
+  f: { director: { name: string; films: number } | null; cast: { name: string; films: number } | null },
+)}
+  {@const m = i18n.t.compare.matches}
+  <div>
+    <h3>{heading}</h3>
+    {#each [[m.director, f.director], [m.actor, f.cast]] as const as [label, who] (label)}
+      <p>
+        <span class="side-label">{label}</span><br />
+        {#if who}
+          <strong translate="no">{who.name}</strong><br />{m.favoriteFilms(who.films)}
+        {:else}
+          {m.noFavorite}
+        {/if}
+      </p>
+    {/each}
+  </div>
+{/snippet}
 
 {#snippet pairLine(band: Band)}
   {@const p = i18n.t.compare.pair.bands[band]}
@@ -271,26 +311,71 @@
     {/if}
   </section>
 
-  {#if compatibility?.status === 'done' && compatibility.result.bridge}
-    {@const bridge = compatibility.result.bridge}
-    {@const s = bridge.stars}
-    <section data-testid="bridge">
-      <h2>{i18n.t.compare.bridge.heading}</h2>
-      <p>{i18n.t.compare.bridge.intro}</p>
-      <p class="bridge-title" translate="no">
-        {#if catalogOf(bridge.film)?.tmdbId}
-          <PosterSticker id={catalogOf(bridge.film)?.id ?? ''} tilt={-6} place="beside" />
+  {#if compatibility?.status === 'done'}
+    {@const result = compatibility.result}
+    {@const m = i18n.t.compare.matches}
+    <section data-testid="matches">
+      <h2>{m.heading}</h2>
+      {#if result.inCommon.length === 0}
+        <p>{m.none}</p>
+      {:else}
+        <p>{m.intro}</p>
+        {#if !result.rarityKnown}
+          <p role="status">{m.unavailable}</p>
         {/if}
-        {name(bridge.film)}
-      </p>
-      <p>
-        {#if bridge.from === 'a'}
-          {s ? i18n.t.compare.bridge.yours(s.estimate, s.interval.low, s.interval.high) : i18n.t.compare.bridge.yoursUnrated}
-        {:else}
-          {s ? i18n.t.compare.bridge.theirs(s.estimate, s.interval.low, s.interval.high) : i18n.t.compare.bridge.theirsUnrated}
-        {/if}
-      </p>
+        {@render inCommonOf(result.inCommon.filter((x) => x.kind === 'directors'), m.directors)}
+        {@render inCommonOf(result.inCommon.filter((x) => x.kind === 'cast'), m.cast)}
+      {/if}
     </section>
+
+    <section data-testid="side-by-side">
+      <h2>{m.sideBySide}</h2>
+      <p>{m.sideBySideIntro}</p>
+      <div class="side-by-side">
+        {@render favoritesColumn(m.you, result.favorites.a)}
+        {@render favoritesColumn(m.them, result.favorites.b)}
+      </div>
+    </section>
+  {/if}
+
+  {#if compatibility?.status === 'done'}
+    {@const { forA, forB } = compatibility.result.bridges}
+    {#if forA || forB}
+      <section data-testid="bridge">
+        <h2>{i18n.t.compare.bridge.heading}</h2>
+        <p>{i18n.t.compare.bridge.intro}</p>
+        <h3>{i18n.t.compare.bridge.forYou}</h3>
+        {#if forA}
+          {@const s = forA.stars}
+          <p class="bridge-title" translate="no" data-testid="bridge-for-you">
+            {#if catalogOf(forA.film)?.tmdbId}
+              <PosterSticker id={catalogOf(forA.film)?.id ?? ''} tilt={-6} place="beside" />
+            {/if}
+            {name(forA.film)}
+          </p>
+          <p>
+            {s ? i18n.t.compare.bridge.theirs(s.estimate, s.interval.low, s.interval.high) : i18n.t.compare.bridge.theirsUnrated}
+          </p>
+        {:else}
+          <p>{i18n.t.compare.bridge.noneForYou}</p>
+        {/if}
+        <h3>{i18n.t.compare.bridge.forThem}</h3>
+        {#if forB}
+          {@const s = forB.stars}
+          <p class="bridge-title" translate="no" data-testid="bridge-for-them">
+            {#if catalogOf(forB.film)?.tmdbId}
+              <PosterSticker id={catalogOf(forB.film)?.id ?? ''} tilt={-6} place="beside" />
+            {/if}
+            {name(forB.film)}
+          </p>
+          <p>
+            {s ? i18n.t.compare.bridge.yours(s.estimate, s.interval.low, s.interval.high) : i18n.t.compare.bridge.yoursUnrated}
+          </p>
+        {:else}
+          <p>{i18n.t.compare.bridge.noneForThem}</p>
+        {/if}
+      </section>
+    {/if}
   {/if}
 
   <section data-testid="my-favorites">

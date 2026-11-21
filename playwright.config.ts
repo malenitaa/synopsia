@@ -18,6 +18,7 @@ export default defineConfig({
       POPULATION_FILE: 'test/fixtures/population/reference.json',
       SIMILAR_FILE: 'test/fixtures/population/similar.json',
       LABELS_FILE: 'test/fixtures/catalog/labels.json',
+      RARITY_FILE: 'test/fixtures/population/rarity.json',
     },
     reuseExistingServer: !process.env.CI,
   },

@@ -26,16 +26,18 @@ This file is for agents and people who develop synopsia. To use synopsia, read t
   so it is committed; `npm run catalog` rewrites it.
 - `catalog/labels.json.gz`: the names of people, genres and countries, also from Wikidata;
   `npm run labels` rewrites it.
-- `movielens/`: the reference population and the table of similar films the app ships with,
-  compressed, with the notice of their license. They are aggregates of MovieLens 32M, under
-  its license conditions and not under MIT. `npm run population` and `npm run similar`
-  rewrite them. Nothing else goes in that folder.
+- `movielens/`: the reference population, the table of similar films and the table of how
+  many people rated three or more films of each director and cast member above their mean,
+  the app ships with, compressed, with the notice of their license. They are aggregates of MovieLens 32M,
+  under its license conditions and not under MIT. `npm run population`, `npm run similar` and
+  `npm run rarity` rewrite them. Nothing else goes in that folder.
 - `scripts/`: what runs outside the app. `build-catalog.ts` builds the film catalog from
   Wikidata into `data/catalog/`, which git ignores, and into `catalog/films.json.gz`.
   `build-population.ts` builds the reference population from MovieLens 32M into
   `data/population/`, with the notice of its license. `build-similar.ts` builds the table of
-  similar films from MovieLens 32M, and `build-labels.ts` asks Wikidata for the names shown
-  next to them.
+  similar films from MovieLens 32M, `build-rarity.ts` the table of how many people rated three or more
+  films of each director and cast member above their mean, and `build-labels.ts`
+  asks Wikidata for the names shown next to them.
 - `docs/`: methodology and decisions (`docs/adr/`).
 
 ## Build and test
@@ -49,6 +51,7 @@ npm run catalog     # builds the catalog from Wikidata: about 130 queries, sever
 npm run population  # builds data/population/ from data/movielens/ml-32m/ and the catalog;
                     # fitting the taste profile takes about 45 minutes
 npm run similar     # builds data/population/similar.json: about 3 minutes, 3.6 GB of memory
+npm run rarity      # builds data/population/rarity.json: about a minute
 npm run labels      # builds data/catalog/labels.json from Wikidata: about 115 queries
 ```
 

@@ -45,9 +45,8 @@ describe('AC-23 · bridge film', () => {
       ['Moving', 5, 'Q-drama'],
       ['Dull', 1, 'Q-horror'],
     ]);
-    const bridge = compare(mine, lovesDrama('Their'))?.bridge;
+    const bridge = compare(mine, lovesDrama('Their'))?.bridges.forB;
     expect(bridge?.film.title).toBe('Moving');
-    expect(bridge?.from).toBe('a');
     const p = bridge?.prediction;
     expect(p?.estimate).toBeGreaterThan(0);
     expect(p?.interval.low).toBeLessThan(p?.estimate ?? 0);
@@ -57,20 +56,20 @@ describe('AC-23 · bridge film', () => {
     expect(bridge?.stars?.interval.high).toBeLessThanOrEqual(5);
   });
 
-  it('given a favorite of the other person that the model predicts you will love, when the result is shown, then the bridge film comes from their side', () => {
+  it('given favorites of each that the other is predicted to love, when the result is shown, then each person gets a bridge film of their own', () => {
     const mine = lovesDrama('My');
     const theirs = person([
       ['Their slasher', 5, 'Q-horror'],
       ['Their epic', 5, 'Q-drama'],
       ['Their bore', 1, 'Q-horror'],
     ]);
-    // Their drama favorites are seen by neither of my films, and I love dramas.
-    const bridge = compare(mine, theirs)?.bridge;
-    expect(bridge?.from).toBe('b');
-    expect(bridge?.film.title).toBe('Their epic');
+    // I love dramas and have not seen theirs; they love dramas too and have not seen mine.
+    const bridges = compare(mine, theirs)?.bridges;
+    expect(bridges?.forA?.film.title).toBe('Their epic');
+    expect(bridges?.forB?.film.title).toMatch(/^My drama /);
   });
 
-  it('given favorites the other is predicted to dislike, when the result is shown, then there is no bridge film', () => {
+  it('given favorites the other is predicted to dislike, when the result is shown, then there is no bridge film for either', () => {
     const mine = person([
       ['Scary', 5, 'Q-horror'],
       ['Scarier', 5, 'Q-horror'],
@@ -92,7 +91,7 @@ describe('AC-23 · bridge film', () => {
     // Mine are horror, which they rate at the bottom; theirs are dramas, which I rate at the bottom.
     const result = compare(mine, theirs);
     expect(result).not.toBeNull();
-    expect(result?.bridge).toBeNull();
+    expect(result?.bridges).toEqual({ forA: null, forB: null });
   });
 
   it('given a bridge film, when it is shown, then it says whose favorite it is and the range in stars', () => {

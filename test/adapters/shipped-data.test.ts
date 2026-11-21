@@ -3,6 +3,8 @@ import { gzipSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { readJsonFile } from '#adapters/json-file.ts';
 import { asPopulation, type ReferencePopulation } from '#adapters/movielens/population.ts';
+import type { RarityFile } from '#adapters/rarity-api/answer.ts';
+import { readRarityResponse } from '#adapters/rarity-api/protocol.ts';
 import type { SimilarTable } from '#adapters/similar-api/answer.ts';
 
 describe('a JSON file that ships with the app', () => {
@@ -42,6 +44,14 @@ describe('the reference data in the repository', () => {
     expect(Object.keys(similar.films).sort()).toEqual([...(reference.popular ?? [])].sort());
   });
 
+  it('has how many people rated three or more films of each director and cast member high, with its citation', () => {
+    const rarity = shipped<RarityFile>('movielens/rarity.json.gz');
+    expect(rarity.citation).toContain('https://doi.org/10.1145/2827872');
+    expect(readRarityResponse(rarity)).not.toBeNull();
+    expect(rarity.people).toBeGreaterThan(100_000);
+    expect(Object.values(rarity.counts).every((n) => n >= rarity.minPeople)).toBe(true);
+  });
+
   it('has the names of people, genres and countries', () => {
     const labels = shipped<Record<string, string>>('catalog/labels.json.gz');
     expect(Object.keys(labels).length).toBeGreaterThan(10_000);
@@ -51,6 +61,7 @@ describe('the reference data in the repository', () => {
   it('keeps what comes from MovieLens in a folder of its own, next to the conditions of its license', () => {
     expect(readdirSync('movielens').sort()).toEqual([
       'NOTICE.md',
+      'rarity.json.gz',
       'reference.json.gz',
       'similar.json.gz',
     ]);
