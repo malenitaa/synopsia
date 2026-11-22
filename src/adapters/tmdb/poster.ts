@@ -7,8 +7,9 @@ const API = 'https://api.themoviedb.org/3/movie/';
 const PEOPLE = 'https://api.themoviedb.org/3/person/';
 // Wide enough for a card on a phone with a dense screen, small enough to pass on quickly.
 const IMAGES = 'https://image.tmdb.org/t/p/w342';
-// A face on a card needs less than a poster.
-const FACES = 'https://image.tmdb.org/t/p/w185';
+// Tall enough for the big card of a director on a dense screen; the same file serves the small
+// round ones and is cached.
+const FACES = 'https://image.tmdb.org/t/p/h632';
 const TMDB_ID = /^\d+$/;
 const POSTER_PATH = /^\/[\w-]+\.(jpg|jpeg|png|webp)$/;
 // Long enough for any synopsis TMDB writes; anything longer is not what we asked for.

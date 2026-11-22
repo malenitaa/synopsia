@@ -16,7 +16,7 @@ function fakeTmdb(calls: { url: string; auth: string | null }[]) {
     if (url === 'https://api.themoviedb.org/3/person/525') {
       return Response.json({ profile_path: '/nolan.jpg' });
     }
-    if (url === 'https://image.tmdb.org/t/p/w185/nolan.jpg') {
+    if (url === 'https://image.tmdb.org/t/p/h632/nolan.jpg') {
       return new Response(IMAGE, { headers: { 'content-type': 'image/jpeg' } });
     }
     if (url === 'https://image.tmdb.org/t/p/w342/abc.jpg') {

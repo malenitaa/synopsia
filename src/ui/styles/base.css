@@ -686,14 +686,15 @@ main > .wide {
   font: 400 40px / 1 var(--display);
 }
 
+/* A portrait cut square: from the top of the head to the chin, without stretching it. */
 .person-photo.card {
   width: 100%;
-  height: 280px;
+  aspect-ratio: 1;
 }
 
-/* A face sits in the upper part of a portrait: the crop keeps it. */
+/* A face sits in the upper third of a portrait: the crop keeps it whole. */
 .person-photo img {
-  object-position: center 20%;
+  object-position: center 25%;
 }
 
 .person-photo.round {
@@ -781,7 +782,7 @@ main > .wide {
 
   .people.cards .person-photo.card {
     width: 108px;
-    height: auto;
+    aspect-ratio: auto;
     min-height: 132px;
   }
 
