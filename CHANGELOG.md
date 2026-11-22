@@ -52,6 +52,14 @@ compatibility.
   people are less compatible. It is computed in your browser; how it works is in
   `docs/methodology.md`.
 
+### Changed
+
+- One file field per person at `/import` and `/compare`, instead of one for each format: it
+  takes the Letterboxd zip, the IMDb ratings CSV and, for the other person, the file of a profile
+  code, and tells them apart by their content. You can also drop them on it. The unzipped folder
+  can be dropped too, or chosen with a link under the field. Loose CSVs of the export are not
+  read as the whole export: the field names the missing files and asks for the zip or the folder.
+
 ### Fixed
 
 - Films that Letterboxd names by their common title are recognized: The Empire Strikes Back,

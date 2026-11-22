@@ -9,7 +9,7 @@ test.describe('AC-02 · IMDb export', () => {
     page.on('request', (request) => bodies.push(request.postData() ?? ''));
     // The file input is in the page before it is interactive: wait until the page has loaded.
     await page.goto('/import', { waitUntil: 'networkidle' });
-    await page.locator('input[accept^=".csv"]').setInputFiles({
+    await page.locator('input[accept^=".zip"]').setInputFiles({
       name: 'ratings.csv',
       mimeType: 'text/csv',
       buffer: readFileSync('test/fixtures/imdb/ratings.csv'),

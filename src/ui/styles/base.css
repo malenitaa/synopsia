@@ -248,6 +248,43 @@ input[type="file"]::file-selector-button {
   cursor: pointer;
 }
 
+/* The one field for the export: the dashed box takes a drop too. */
+.export-drop.over input[type="file"] {
+  border-style: solid;
+  background: var(--highlight);
+}
+
+.export-drop .hint {
+  margin-block: 0;
+  font-size: 13px;
+}
+
+/* The unzipped folder is the way in for few people: a link, not a second box. */
+.export-drop .folder-link {
+  margin-block: 8px 16px;
+  text-transform: none;
+  letter-spacing: 0;
+  text-decoration: underline;
+  text-decoration-color: var(--highlight);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.export-drop .folder-link input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+}
+
+.export-drop .folder-link:focus-within {
+  outline: 3px solid var(--fg);
+  outline-offset: 3px;
+}
+
 textarea {
   min-height: 7em;
   overflow-wrap: anywhere;

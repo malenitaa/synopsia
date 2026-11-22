@@ -2,16 +2,13 @@
 // Pages in src/routes/ ask for what they need here. What only the server may do, such as
 // reading files, is plugged in composition.server.ts.
 
+import { type BroughtFile, recognizeFiles } from '#adapters/brought-files/recognize.ts';
 import { httpCatalog } from '#adapters/catalog-api/http-catalog.ts';
 import { type FilmCardError, httpFilmCards } from '#adapters/film-api/http-film.ts';
 import { type FilmCard, photoPath, posterPath } from '#adapters/film-api/protocol.ts';
 import { readImdbRatings } from '#adapters/imdb-export/read-ratings.ts';
 import { httpLabels } from '#adapters/labels-api/http-labels.ts';
-import {
-  type ExportFiles,
-  filesFromZip,
-  readLetterboxdExport,
-} from '#adapters/letterboxd-export/read-export.ts';
+import { filesFromZip, readLetterboxdExport } from '#adapters/letterboxd-export/read-export.ts';
 import { httpLetterboxdPages } from '#adapters/letterboxd-public/http-pages.ts';
 import {
   type LetterboxdError,
@@ -62,17 +59,37 @@ import type { Random } from '#ports/random.ts';
 
 type Import = Result<History, ImportError>;
 
-export function importLetterboxdZip(zip: Uint8Array): Import {
-  const files = filesFromZip(zip);
-  return files.ok ? readLetterboxdExport(files.value) : files;
-}
+export type { BroughtFile };
 
-export function importLetterboxdFolder(files: ExportFiles): Import {
-  return readLetterboxdExport(files);
-}
+/** What came out of the file field: a history read from an export, or a profile code opened. */
+export type Brought =
+  | { kind: 'history'; source: History['source']; result: Import }
+  | { kind: 'code'; result: Result<SharedProfile, CodeError> };
 
-export function importImdbRatings(csv: Uint8Array): Import {
-  return readImdbRatings(csv);
+/**
+ * Reads whatever was brought to the file field, told apart by its content. A code is taken
+ * only where `codes` says so: on the other person's side, not on yours.
+ */
+export function readBroughtFiles(
+  files: readonly BroughtFile[],
+  { codes }: { codes: boolean },
+): Brought {
+  const r = recognizeFiles(files, { codes });
+  switch (r.kind) {
+    case 'letterboxd-zip': {
+      const unzipped = filesFromZip(r.bytes);
+      const result = unzipped.ok ? readLetterboxdExport(unzipped.value) : unzipped;
+      return { kind: 'history', source: 'letterboxd', result };
+    }
+    case 'letterboxd-files':
+      return { kind: 'history', source: 'letterboxd', result: readLetterboxdExport(r.files) };
+    case 'imdb':
+      return { kind: 'history', source: 'imdb', result: readImdbRatings(r.bytes) };
+    case 'code':
+      return { kind: 'code', result: openCode(r.text) };
+    case 'error':
+      return { kind: 'history', source: 'letterboxd', result: { ok: false, error: r.error } };
+  }
 }
 
 let random: Random | undefined;

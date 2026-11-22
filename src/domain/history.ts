@@ -37,6 +37,12 @@ export type ImportError =
   | { kind: 'unreadable-zip' }
   | { kind: 'not-an-export' }
   | { kind: 'missing-columns'; file: string; missing: string[] }
-  | { kind: 'invalid-value'; file: string; column: string; row: number };
+  | { kind: 'invalid-value'; file: string; column: string; row: number }
+  /** Loose files of the export that leave out others the history needs. */
+  | { kind: 'missing-files'; files: string[] }
+  /** A file that is none of what the field takes. */
+  | { kind: 'unknown-file' }
+  /** More than one export, or an export and a code, at once. */
+  | { kind: 'several-exports' };
 
 export type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };

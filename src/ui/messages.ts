@@ -9,6 +9,7 @@ export function importErrorMessage(
   t: Messages,
   error: ImportError,
   source: History['source'] = 'letterboxd',
+  { codes }: { codes: boolean } = { codes: false },
 ): string {
   if (source === 'imdb') {
     if (error.kind === 'missing-columns') {
@@ -27,6 +28,12 @@ export function importErrorMessage(
       return t.import.errors.missingColumns(error.file, error.missing.join(', '));
     case 'invalid-value':
       return t.import.errors.invalidValue(error.file, error.row, error.column);
+    case 'missing-files':
+      return t.import.errors.missingFiles(error.files.join(', '));
+    case 'unknown-file':
+      return codes ? t.import.errors.unknownFileOrCode : t.import.errors.unknownFile;
+    case 'several-exports':
+      return t.import.errors.severalExports;
   }
 }
 
