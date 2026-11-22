@@ -57,9 +57,11 @@ describe('AC-47 · Find Similar Films', () => {
   });
 
   it('given a reason, when it is shown, then it is said in words', () => {
-    expect(en.similar.ratedBoth(3865, 0.88)).toBe(
-      '3,865 people rated both, and 88% of them liked or disliked both.',
-    );
+    expect(en.similar.ratedBoth(3865)).toBe('3,865 rated both');
+    expect(en.similar.agreed(0.88)).toBe('88% liked or disliked both');
+    // On a poster the reason is a short tag; the sentence goes with it.
+    expect(en.similar.tag('directors', 'Akira Kurosawa')).toBe('Akira Kurosawa');
+    expect(en.similar.tag('decades', '1960')).toBe('1960s');
     expect(en.similar.shared('directors', 'Akira Kurosawa')).toBe('Directed by Akira Kurosawa');
     expect(en.similar.shared('decades', '1960')).toBe('Both from the 1960s');
   });

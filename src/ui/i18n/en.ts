@@ -209,9 +209,12 @@ export const en = {
     search: 'Film title',
     noMatch: 'No film among them has that title.',
     similarTo: 'Similar to',
+    openForWhy: 'Open a film to see why it is here.',
     none: 'No film is similar enough to this one.',
-    ratedBoth: (people: number, agreed: number) =>
-      `${thousands(people)} people rated both, and ${percent(agreed)} of them liked or disliked both.`,
+    agreement: (agreed: number) => percent(agreed),
+    ratedBoth: (people: number) => `${thousands(people)} rated both`,
+    agreed: (agreed: number) => `${percent(agreed)} liked or disliked both`,
+    tag: (kind: Kind, name: string) => (kind === 'decades' ? `${name}s` : name),
     shared: (kind: Kind, ...names: string[]) => {
       const list = joined(names);
       if (kind === 'directors') return `Directed by ${list}`;

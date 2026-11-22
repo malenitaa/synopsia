@@ -14,16 +14,23 @@ test.describe('AC-47 · Find Similar Films', () => {
 
     const similar = page.getByTestId('similar');
     await expect(similar.getByRole('heading')).toContainText('The Lighthouse of the South (2019)');
-    const films = similar.locator(':scope > ol > li > strong');
+    // A wall of posters, each with its title; why each one is there opens below it.
+    const films = similar.locator('ol > li summary .similar-title');
     await expect(films).toHaveText([
       'Coffee with Rain (2015)',
       'Fog, Again (2021)',
       'Los otros de enfrente (1999)',
     ]);
-    await expect(similar).toContainText('Country: Argentina');
-    await expect(similar).toContainText(
-      '512 people rated both, and 74% of them liked or disliked both.',
-    );
+    const first = similar.locator('ol > li details').first();
+    await expect(first).toHaveAttribute('open');
+    await expect(first.getByText('Argentina', { exact: true })).toBeVisible();
+    await expect(first).toContainText('512 rated both');
+    await expect(first).toContainText('74% liked or disliked both');
+    // The others stay closed until they are opened.
+    const second = similar.locator('ol > li details').nth(1);
+    await expect(second).not.toHaveAttribute('open');
+    await second.locator('summary').click();
+    await expect(second).toHaveAttribute('open');
     // Only the id of the film went to the server, and nothing was posted.
     expect(asked).toContain('GET /api/films/Q900001/similar');
     expect(asked.filter((a) => a.startsWith('POST'))).toEqual([]);
