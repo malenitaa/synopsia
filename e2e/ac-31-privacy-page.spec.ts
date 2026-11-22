@@ -7,7 +7,7 @@ test.describe('AC-31 · privacy page', () => {
     await page.goto('/', { waitUntil: 'networkidle' });
     // The site is called by its name in the header and in the title of the tab.
     await expect(page.getByRole('banner').getByRole('link').first()).toHaveText('synopsia');
-    await expect(page).toHaveTitle('synopsia');
+    await expect(page).toHaveTitle('synopsia · Film taste tools for your Letterboxd export');
     await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Privacy');
     for (const heading of [

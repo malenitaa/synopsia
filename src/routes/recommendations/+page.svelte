@@ -2,6 +2,7 @@
   // Minimal recommendations page. The design comes with the visual direction.
   import type { Recommendation } from '#domain/recommendations.ts';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
+  import Seo from '#ui/Seo.svelte';
   import { session } from '#ui/session.svelte.ts';
   import { recommendationsFor } from '../../composition.ts';
 
@@ -29,9 +30,7 @@
   });
 </script>
 
-<svelte:head>
-  <title>{i18n.t.recommendations.pageTitle}</title>
-</svelte:head>
+<Seo title={i18n.t.recommendations.pageTitle} description={i18n.t.recommendations.metaDescription} />
 
 <h1>{i18n.t.recommendations.heading}</h1>
 

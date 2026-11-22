@@ -3,6 +3,7 @@
   // the site is, how to start and what each tool does.
   import '#ui/styles/home.css';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
+  import Seo from '#ui/Seo.svelte';
 
   const i18n = useI18n();
   // Each tool keeps its colour, whether its ticket peeks from the stack or is on top.
@@ -81,9 +82,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>synopsia</title>
-</svelte:head>
+<Seo title={i18n.t.home.pageTitle} description={i18n.t.home.metaDescription} />
 
 <article class="home" data-testid="home">
   <div class="hero">

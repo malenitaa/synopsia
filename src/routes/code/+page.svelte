@@ -2,6 +2,7 @@
   // Minimal page to build the profile code. The design comes with the visual direction.
   import { type CodeLevel, codeContents } from '#domain/shared-profile.ts';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
+  import Seo from '#ui/Seo.svelte';
   import { codeContentsDescription } from '#ui/messages.ts';
   import { session } from '#ui/session.svelte.ts';
   import { buildProfileCode } from '../../composition.ts';
@@ -20,9 +21,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>{i18n.t.code.pageTitle}</title>
-</svelte:head>
+<Seo title={i18n.t.code.pageTitle} description={i18n.t.code.metaDescription} />
 
 <h1>{i18n.t.code.heading}</h1>
 

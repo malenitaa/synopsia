@@ -3,6 +3,7 @@
   import type { Film, History, ImportError, Result } from '#domain/history.ts';
   import ExportPicker from '#ui/ExportPicker.svelte';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
+  import Seo from '#ui/Seo.svelte';
   import { importErrorMessage } from '#ui/messages.ts';
   import { bringMyHistory, session } from '#ui/session.svelte.ts';
 
@@ -20,9 +21,7 @@
   const name = (f: Film) => (f.year === null ? f.title : `${f.title} (${f.year})`);
 </script>
 
-<svelte:head>
-  <title>{i18n.t.import.pageTitle}</title>
-</svelte:head>
+<Seo title={i18n.t.import.pageTitle} description={i18n.t.import.metaDescription} />
 
 <h1>{i18n.t.import.heading}</h1>
 <p>{i18n.t.import.intro}</p>

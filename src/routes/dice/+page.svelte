@@ -6,6 +6,7 @@
   import { catalogFilmOf } from '#domain/film-recognition.ts';
   import type { Film, Result } from '#domain/history.ts';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
+  import Seo from '#ui/Seo.svelte';
   import { diceErrorMessage } from '#ui/messages.ts';
   import { session } from '#ui/session.svelte.ts';
   import FilmTicket from '#ui/FilmTicket.svelte';
@@ -35,9 +36,7 @@
   }
 </script>
 
-<svelte:head>
-  <title>{i18n.t.dice.pageTitle}</title>
-</svelte:head>
+<Seo title={i18n.t.dice.pageTitle} description={i18n.t.dice.metaDescription} />
 
 <h1>{i18n.t.dice.heading}</h1>
 

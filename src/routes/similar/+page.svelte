@@ -4,6 +4,7 @@
   import type { CatalogFilm } from '#domain/catalog.ts';
   import type { Kind } from '#domain/taste-profile.ts';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
+  import Seo from '#ui/Seo.svelte';
   import { findFilms, popularFilms, similarTo } from '../../composition.ts';
 
   const i18n = useI18n();
@@ -47,9 +48,7 @@
   const name = (f: CatalogFilm) => (f.year === null ? f.title : `${f.title} (${f.year})`);
 </script>
 
-<svelte:head>
-  <title>{i18n.t.similar.pageTitle}</title>
-</svelte:head>
+<Seo title={i18n.t.similar.pageTitle} description={i18n.t.similar.metaDescription} />
 
 <h1>{i18n.t.similar.heading}</h1>
 
