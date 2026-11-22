@@ -48,8 +48,10 @@ shadows, yellow for what matters most, a slab face for titles and a typewriter f
 - **The typeface packages change:** two leave and two come.
 - **A slab is wide.** Titles are smaller than before and break a long word before it pushes
   the page sideways.
-- **What is under each stub is written in the page,** an example labelled as one or a fact
-  about the tool. It is not computed by the model.
+- **What is under each stub is written in the page,** an example or a fact about the tool. It
+  is not computed by the model. The examples are labelled "Result" and "Prediction" without
+  saying they are examples: the author preferred a cleaner ticket, knowing a first visitor may
+  read them as their own.
 - **The lines of four tickets are new copy,** not yet reviewed by the author one by one.
 - **A ticket behind is picked by its top edge.** With a keyboard every ticket is a button.
 

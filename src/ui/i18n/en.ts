@@ -44,7 +44,8 @@ export const en = {
       hint: 'Pick a ticket from the stack. Press the stub of the front one, or drag it off, to tear it.',
     },
     // One ticket per tool. What is under the stub is an example or a fact about the tool,
-    // never anyone's result.
+    // never anyone's result, though the label no longer says so: the author chose a cleaner
+    // ticket.
     tickets: {
       dice: {
         line1: 'Can’t decide?',
@@ -62,7 +63,7 @@ export const en = {
         admit: 'Admit two',
         bring: 'Your export and their code',
         get: 'Where you agree and clash',
-        revealLabel: 'Example result',
+        revealLabel: 'Result',
         revealBig: '58%',
         revealSmall: 'between 43% and 72%',
       },
@@ -92,7 +93,7 @@ export const en = {
         admit: 'Admit one',
         bring: 'Your ratings',
         get: 'Predictions with a range',
-        revealLabel: 'Example prediction',
+        revealLabel: 'Prediction',
         revealBig: '4.2★',
         revealSmall: 'between 3.1★ and 5★',
       },
