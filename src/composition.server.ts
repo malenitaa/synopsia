@@ -5,9 +5,9 @@ import { answerCandidates, type CandidatesAnswer } from '#adapters/catalog-api/a
 import { answerFilmCard, CATALOG_ID, type FilmCardAnswer } from '#adapters/film-api/answer.ts';
 import { readJsonFile } from '#adapters/json-file.ts';
 import { answerLabels, type LabelsAnswer } from '#adapters/labels-api/answer.ts';
+import { answerFilmsPage, type FilmsPageAnswer } from '#adapters/letterboxd-public/answer.ts';
 import { fetchFilmsPage } from '#adapters/letterboxd-public/http-profile.ts';
-import type { ParsedFilmsPage } from '#adapters/letterboxd-public/parse-films.ts';
-import { USERNAME } from '#adapters/letterboxd-public/read-profile.ts';
+import { rateLimit } from '#adapters/letterboxd-public/rate-limit.ts';
 import type { ReferencePopulation } from '#adapters/movielens/population.ts';
 import {
   answerCandidatePool,
@@ -156,21 +156,11 @@ export async function answerPoster(id: string): Promise<Poster | null> {
 // username; the server fetches that one public /films page and returns its parsed films and
 // how many pages there are. The browser asks for each page and assembles the history. The
 // body on an error carries only the kind, never the username or any title.
-export type LetterboxdPageAnswer =
-  | { status: 200; body: ParsedFilmsPage }
-  | { status: 400 | 404 | 502; body: { error: string } };
+//
+// One caller reads at most 100 pages in ten minutes: five profiles of the 20 pages a read is
+// capped at, which no comparison needs more of.
+const takePage = rateLimit(100, 10 * 60 * 1000);
 
-// Matches the page cap the reader keeps; a page past it is not a request of ours.
-const MAX_PAGE = 20;
-
-export async function answerLetterboxdFilmsPage(
-  username: string,
-  page: number,
-): Promise<LetterboxdPageAnswer> {
-  if (!USERNAME.test(username) || !Number.isInteger(page) || page < 1 || page > MAX_PAGE) {
-    return { status: 400, body: { error: 'invalid-request' } };
-  }
-  const result = await fetchFilmsPage(username, page);
-  if (result.ok) return { status: 200, body: result.value };
-  return { status: result.error === 'not-found' ? 404 : 502, body: { error: result.error } };
+export function answerLetterboxdFilmsPage(body: unknown, caller: string): Promise<FilmsPageAnswer> {
+  return answerFilmsPage(body, () => takePage(caller), fetchFilmsPage);
 }

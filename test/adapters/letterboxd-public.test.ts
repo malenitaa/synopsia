@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { answerFilmsPage } from '#adapters/letterboxd-public/answer.ts';
 import { httpLetterboxdPages } from '#adapters/letterboxd-public/http-pages.ts';
 import { fetchFilmsPage } from '#adapters/letterboxd-public/http-profile.ts';
 import { type ParsedFilmsPage, parseFilmsPage } from '#adapters/letterboxd-public/parse-films.ts';
-import { filmsPagePath, readPageResponse } from '#adapters/letterboxd-public/protocol.ts';
+import { FILMS_PAGE_PATH, readPageResponse } from '#adapters/letterboxd-public/protocol.ts';
+import { rateLimit } from '#adapters/letterboxd-public/rate-limit.ts';
 import { readLetterboxdProfile } from '#adapters/letterboxd-public/read-profile.ts';
 
 // Synthetic markup, the shape a Letterboxd /films page has: one <li> per film, with the slug,
@@ -173,19 +175,98 @@ describe('the page over HTTP, as the browser sees it', () => {
     expect(readPageResponse(null)).toBeNull();
   });
 
-  it('asks our own endpoint with the username and page, and maps a 404 and a bad answer', async () => {
-    const asked: string[] = [];
-    const ok: typeof fetch = async (url) => {
-      asked.push(String(url));
+  it('asks our own endpoint with the username and page in the body, and maps a 404 and a bad answer', async () => {
+    const asked: { url: string; method: string | undefined; body: unknown }[] = [];
+    const ok: typeof fetch = async (url, init) => {
+      asked.push({ url: String(url), method: init?.method, body: JSON.parse(String(init?.body)) });
       return Response.json(body);
     };
     const r = await httpLetterboxdPages(ok)('some_one', 2);
     expect(r.ok && r.value.lastPage).toBe(3);
-    expect(asked[0]).toBe(filmsPagePath('some_one', 2));
+    // The username stays out of the address, so it stays out of the host's request logs.
+    expect(asked[0]).toEqual({
+      url: FILMS_PAGE_PATH,
+      method: 'POST',
+      body: { username: 'some_one', page: 2 },
+    });
+    expect(asked[0]?.url).not.toContain('some_one');
 
     const missing: typeof fetch = async () => new Response('', { status: 404 });
     expect(await httpLetterboxdPages(missing)('x', 1)).toEqual({ ok: false, error: 'not-found' });
     const garbage: typeof fetch = async () => Response.json({ films: 'no' });
     expect((await httpLetterboxdPages(garbage)('x', 1)).ok).toBe(false);
+  });
+});
+
+describe('answering a request for one page, server side', () => {
+  const page: ParsedFilmsPage = { films: [{ title: 'A', year: 2000, rating: 5 }], lastPage: 1 };
+  const always = () => true;
+
+  it('reads the page asked for and says when there is no such user', async () => {
+    const asked: [string, number][] = [];
+    const fetchPage = async (user: string, n: number) => {
+      asked.push([user, n]);
+      return { ok: true as const, value: page };
+    };
+    expect(await answerFilmsPage({ username: 'some_one', page: 2 }, always, fetchPage)).toEqual({
+      status: 200,
+      body: page,
+    });
+    expect(asked).toEqual([['some_one', 2]]);
+    const missing = async () => ({ ok: false as const, error: 'not-found' as const });
+    expect((await answerFilmsPage({ username: 'x', page: 1 }, always, missing)).status).toBe(404);
+    const down = async () => ({ ok: false as const, error: 'unreachable' as const });
+    expect((await answerFilmsPage({ username: 'x', page: 1 }, always, down)).status).toBe(502);
+  });
+
+  it('refuses a request that is not one username and one page, without asking Letterboxd', async () => {
+    let asked = 0;
+    const fetchPage = async () => {
+      asked += 1;
+      return { ok: true as const, value: page };
+    };
+    for (const body of [
+      null,
+      'some_one',
+      [],
+      { username: 'some_one' },
+      { username: 'some one', page: 1 },
+      { username: '../settings', page: 1 },
+      { username: 'some_one', page: '1' },
+      { username: 'some_one', page: 1.5 },
+      { username: 'some_one', page: 0 },
+      { username: 'some_one', page: 21 },
+      { username: 'some_one', page: 1, extra: true },
+    ]) {
+      expect((await answerFilmsPage(body, always, fetchPage)).status, JSON.stringify(body)).toBe(
+        400,
+      );
+    }
+    expect(asked).toBe(0);
+  });
+
+  it('answers 429 without asking Letterboxd when the caller has asked for too many pages', async () => {
+    let asked = 0;
+    const fetchPage = async () => {
+      asked += 1;
+      return { ok: true as const, value: page };
+    };
+    const answer = await answerFilmsPage({ username: 'x', page: 1 }, () => false, fetchPage);
+    expect(answer).toEqual({ status: 429, body: { error: 'too-many-requests' } });
+    expect(asked).toBe(0);
+  });
+});
+
+describe('the limit on pages read per caller', () => {
+  it('lets each caller read a set number of pages in a window, and then lets them read again', () => {
+    let now = 0;
+    const take = rateLimit(3, 1000, () => now);
+    expect([take('a'), take('a'), take('a'), take('a')]).toEqual([true, true, true, false]);
+    // Another caller has a limit of their own.
+    expect(take('b')).toBe(true);
+    now = 999;
+    expect(take('a')).toBe(false);
+    now = 1000;
+    expect(take('a')).toBe(true);
   });
 });
