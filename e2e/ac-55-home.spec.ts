@@ -17,6 +17,10 @@ test.describe('AC-55 · the home page says what the site is', () => {
     const home = page.getByTestId('home');
     // The name is in the header; the page opens with the line of the ticket on top of the stack.
     await expect(page.getByRole('banner').getByRole('link').first()).toHaveText('synopsia');
+    // The tools are the tickets here, so the header keeps only the way in.
+    const header = page.getByRole('banner').getByRole('navigation');
+    await expect(header.getByRole('link', { name: 'Bring my export' })).toBeVisible();
+    await expect(header.getByRole('link')).toHaveCount(1);
     const heading = home.getByRole('heading', { level: 1 });
     await expect(heading).toHaveText(/Two tastes\.\s*One ticket\./);
 
@@ -72,6 +76,36 @@ test.describe('AC-55 · the home page says what the site is', () => {
       await expect(item.getByRole('link', { name })).toHaveAttribute('href', href);
       expect(((await item.textContent()) ?? '').length).toBeGreaterThan(name.length + 20);
     }
+  });
+
+  test.describe('on a touch screen', () => {
+    test.use({ hasTouch: true, viewport: { width: 375, height: 700 } });
+
+    test('given a phone, when the stub is tapped, then it tears and stays by its ticket', async ({
+      page,
+    }) => {
+      await page.goto('/', { waitUntil: 'networkidle' });
+      const stack = page.getByTestId('tickets');
+      const front = stack.getByTestId('front');
+      const stub = stack.getByRole('button', { name: 'Tear to see' });
+      // A finger on the stub scrolls the page as anywhere else; a tap tears it.
+      await expect(stub).not.toHaveCSS('touch-action', 'none');
+      await stub.tap();
+      await expect(front).toHaveClass(/torn/);
+      await expect(stub).not.toHaveCSS('transform', 'none');
+      // It lies just under its ticket, within the width of the stack, and leaves the way in
+      // it hid uncovered.
+      await page.waitForTimeout(900);
+      const ticket = await front.boundingBox();
+      const fallen = await stub.boundingBox();
+      if (!ticket || !fallen) throw new Error('no box');
+      expect(fallen.x).toBeGreaterThanOrEqual(ticket.x - 24);
+      expect(fallen.x + fallen.width).toBeLessThanOrEqual(ticket.x + ticket.width + 24);
+      expect(fallen.y + fallen.height).toBeLessThan(ticket.y + 1.7 * ticket.height);
+      await stack.getByRole('link', { name: 'Open' }).click({ trial: true });
+      await stub.tap();
+      await expect(front).not.toHaveClass(/torn/);
+    });
   });
 
   test('given a 375 px phone, when the home page loads, then there is no horizontal scroll', async ({

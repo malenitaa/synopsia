@@ -27,12 +27,15 @@
   <a class="wordmark" href="/" translate="no">synopsia</a>
   <nav aria-label={i18n.t.nav.label}>
     <a href="/import">{i18n.t.nav.import}</a>
-    <a href="/dice">{i18n.t.nav.dice}</a>
-    <a href="/compare">{i18n.t.nav.compare}</a>
-    <a href="/code">{i18n.t.nav.code}</a>
-    <a href="/group">{i18n.t.nav.group}</a>
-    <a href="/recommendations">{i18n.t.nav.recommendations}</a>
-    <a href="/similar">{i18n.t.nav.similar}</a>
+    <!-- On the home page the tools are its tickets, so they are not listed twice. -->
+    {#if page.route.id !== '/'}
+      <a href="/dice">{i18n.t.nav.dice}</a>
+      <a href="/compare">{i18n.t.nav.compare}</a>
+      <a href="/code">{i18n.t.nav.code}</a>
+      <a href="/group">{i18n.t.nav.group}</a>
+      <a href="/recommendations">{i18n.t.nav.recommendations}</a>
+      <a href="/similar">{i18n.t.nav.similar}</a>
+    {/if}
   </nav>
 </header>
 

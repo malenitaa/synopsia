@@ -17,8 +17,9 @@
   type Tool = (typeof TOOLS)[number][0];
 
   let front = $state<Tool>('compare');
-  // Where the torn stub lies, in pixels from its place on the ticket. Null while it is on.
-  let fallen = $state<{ x: number; y: number } | null>(null);
+  // Where the torn stub lies, in pixels from its place on the ticket, and how it is turned if
+  // not by how far it went. Null while it is on.
+  let fallen = $state<{ x: number; y: number; turn?: number } | null>(null);
   let dragging = $state(false);
   const torn = $derived(fallen !== null && !dragging);
 
@@ -38,11 +39,19 @@
       return;
     }
     const width = stackWidth(event.currentTarget);
-    fallen = fallen ? null : { x: 0.15 * width, y: 0.43 * width };
+    // On a narrow screen there is no room beside the ticket: the stub lies on its side under
+    // it, so it uncovers what it hid and takes little of the page below.
+    const stub = event.currentTarget;
+    fallen = fallen
+      ? null
+      : width < 480
+        ? { x: -0.36 * width, y: stub.offsetHeight + stub.offsetWidth + 0.03 * width, turn: -86 }
+        : { x: 0.15 * width, y: 0.43 * width };
   }
 
   function grabStub(event: PointerEvent & { currentTarget: HTMLElement }) {
-    if (event.button !== 0) return;
+    // Only a mouse pulls the stub off; a finger taps it, and a drag scrolls the page.
+    if (event.button !== 0 || event.pointerType !== 'mouse') return;
     event.currentTarget.setPointerCapture(event.pointerId);
     grab = { x: event.clientX, y: event.clientY, from: fallen ?? { x: 0, y: 0 }, moved: false };
   }
@@ -127,7 +136,7 @@
             type="button"
             aria-pressed={torn}
             style:transform={fallen
-              ? `translate(${fallen.x}px, ${fallen.y}px) rotate(${Math.min(24, Math.hypot(fallen.x, fallen.y) / 6)}deg)`
+              ? `translate(${fallen.x}px, ${fallen.y}px) rotate(${fallen.turn ?? Math.min(24, Math.hypot(fallen.x, fallen.y) / 6)}deg)`
               : null}
             onclick={press}
             onpointerdown={grabStub}

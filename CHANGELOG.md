@@ -54,6 +54,11 @@ compatibility.
 
 ### Fixed
 
+- The home page on a phone: the stub of the front ticket tears with a tap and lies just under its
+  ticket, without covering what it uncovers, and a finger on it scrolls the page. A tap no longer
+  leaves a highlighted box on the tickets, and the header of the home page shows only the way
+  in, since the tools are the tickets.
+- On a phone, a short page ends above the browser bars instead of under them.
 - Films that Letterboxd names by their common title are recognized: The Empire Strikes Back,
   Se7en, Twelve Monkeys or Kill Bill: Vol. 1 were missed, so their ratings were left out and a
   film already watched could be recommended. The catalog also has the films Wikidata types only

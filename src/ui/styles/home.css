@@ -229,11 +229,21 @@
   font-size: 3.5cqw;
 }
 
-/* The stub is pressed or pulled off, and the page sets where it lies. A finger that drags it
-   must not scroll the page instead. */
+/* The stub is pressed, or pulled off with a mouse, and the page sets where it lies. A finger
+   only taps it, so a drag on it scrolls the page as anywhere else. */
 .home .stub {
-  touch-action: none;
+  touch-action: manipulation;
   cursor: grab;
+}
+
+/* A tap on a ticket shows itself by what it does, not by the grey or blue box the phone
+   draws over it; the keyboard still gets its outline. */
+.home .stack button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.home .stack button:focus:not(:focus-visible) {
+  outline: none;
 }
 
 .home .stub.dragging {
