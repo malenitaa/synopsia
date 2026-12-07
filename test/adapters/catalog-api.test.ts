@@ -98,6 +98,24 @@ describe('catalog over HTTP', () => {
     expect(seen).toEqual([{ films: [{ title: 'Known', year: 2000 }] }]);
   });
 
+  it('sends the IMDb id of a film that has one, and drops one that is not an id', async () => {
+    const seen: unknown[] = [];
+    const asked = [
+      { title: 'Known', year: 2000, imdbId: 'tt9000001', rating: 8 },
+      { title: 'Known', year: 2000, imdbId: 'not an id' },
+    ];
+    const r = await httpCatalog(server(INDEX, seen)).candidates(asked);
+    expect(seen).toEqual([
+      {
+        films: [
+          { title: 'Known', year: 2000, imdbId: 'tt9000001' },
+          { title: 'Known', year: 2000 },
+        ],
+      },
+    ]);
+    expect(r).toEqual({ ok: true, value: [[KNOWN], [KNOWN]] });
+  });
+
   it('splits a long list in several requests and keeps the order', async () => {
     const seen: { films: Film[] }[] = [];
     const asked = Array.from({ length: MAX_FILMS_PER_REQUEST + 3 }, (_, i) =>

@@ -1,8 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { readImdbRatings } from '#adapters/imdb-export/read-ratings.ts';
+import { recognizeHistory } from '#domain/film-recognition.ts';
 import { en } from '#ui/i18n/en.ts';
 import { importErrorMessage } from '#ui/messages.ts';
+import { catalogFilm, fakeCatalog } from '../fakes/catalog.ts';
 
 // Same header, separator and line endings as a real "Your Ratings" export; made-up films.
 const FIXTURE = readFileSync('test/fixtures/imdb/ratings.csv');
@@ -48,6 +50,41 @@ describe('AC-02 · IMDb export', () => {
         watchlist: [],
       },
     });
+  });
+
+  it('given a film whose IMDb title differs from the catalog one, when the export is looked up, then it is recognized by its tt id', async () => {
+    const history = readImdbRatings(FIXTURE);
+    if (!history.ok) throw new Error('the fixture could not be read');
+    // The catalog knows the first film under another title and year, and has a second film
+    // with the title and year of the export that is not the one rated.
+    const rated = catalogFilm('Q1', 'South Light', 2020, { imdbId: 'tt9000001' });
+    const namesake = catalogFilm('Q2', 'The Lighthouse of the South', 2019, {
+      imdbId: 'tt9000099',
+    });
+    const r = await recognizeHistory(history.value, fakeCatalog([rated, namesake]));
+    expect(r.ok && r.value.recognized.map((x) => [x.film.title, x.catalog.id])).toEqual([
+      ['The Lighthouse of the South', 'Q1'],
+    ]);
+    expect(r.ok && r.value.ambiguous).toEqual([]);
+  });
+
+  it('given a tt id the catalog does not know, when the film is looked up, then title and year still find it', async () => {
+    const history = readImdbRatings(FIXTURE);
+    if (!history.ok) throw new Error('the fixture could not be read');
+    const byTitle = catalogFilm('Q3', 'Fog, Again', 2021);
+    const r = await recognizeHistory(history.value, fakeCatalog([byTitle]));
+    expect(r.ok && r.value.recognized.map((x) => x.catalog.id)).toEqual(['Q3']);
+  });
+
+  it('given two catalog films with the same tt id, when the film is looked up, then it is set aside as ambiguous and not guessed', async () => {
+    const history = readImdbRatings(FIXTURE);
+    if (!history.ok) throw new Error('the fixture could not be read');
+    const twins = [
+      catalogFilm('Q4', 'One Cut', 1987, { imdbId: 'tt9000003' }),
+      catalogFilm('Q5', 'Another Cut', 1987, { imdbId: 'tt9000003' }),
+    ];
+    const r = await recognizeHistory(history.value, fakeCatalog(twins));
+    expect(r.ok && r.value.ambiguous.map((f) => f.imdbId)).toEqual(['tt9000003']);
   });
 
   it('leaves out series and episodes, and keeps a film once', () => {

@@ -27,3 +27,4 @@ One line per decision record, newest last. The status is the one each record sta
 | [0021](0021-showtimes-from-sitedigo.md)                | The Buenos Aires showtimes come from the file Sitedigo publishes                     | accepted, pending Sitedigo's reply                               |
 | [0022](0022-the-profile-code-as-a-link.md)             | The profile code also travels as a link                                              | accepted                                                         |
 | [0023](0023-our-own-showtimes.md)                      | Our own showtimes: synopsia reads the cinema chains itself                           | accepted                                                         |
+| [0024](0024-the-catalog-lookup-carries-the-imdb-id.md) | The catalog lookup also carries the id IMDb gives a film                             | accepted                                                         |

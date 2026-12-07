@@ -1,6 +1,7 @@
 // What travels between the browser and the server to look films up in the catalog.
-// A request carries titles and years and nothing else: anything extra makes it invalid,
-// so a rating or a username can never ride along.
+// A request carries titles and years, and the id IMDb gives a film when the export brought
+// it, and nothing else: anything extra makes it invalid, so a rating or a username can never
+// ride along.
 import type { CatalogFilm } from '#domain/catalog.ts';
 import type { Film } from '#domain/history.ts';
 
@@ -12,6 +13,9 @@ const isObject = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x);
 const hasOnly = (x: Record<string, unknown>, keys: readonly string[]) =>
   Object.keys(x).length === keys.length && keys.every((k) => k in x);
+/** The id IMDb gives a title, never the one it gives a person (`ur…`). */
+export const isImdbId = (x: unknown): x is string =>
+  typeof x === 'string' && /^tt\d{1,12}$/.test(x);
 export const isYear = (x: unknown): x is number =>
   typeof x === 'number' && Number.isInteger(x) && x >= 1000 && x <= 9999;
 const isStrings = (x: unknown): x is string[] =>
@@ -23,11 +27,14 @@ export function readRequest(body: unknown): Film[] | null {
   if (!Array.isArray(films) || films.length > MAX_FILMS_PER_REQUEST) return null;
   const out: Film[] = [];
   for (const film of films) {
-    if (!isObject(film) || !hasOnly(film, ['title', 'year'])) return null;
-    const { title, year } = film;
+    if (!isObject(film)) return null;
+    const withId = 'imdbId' in film;
+    if (!hasOnly(film, withId ? ['title', 'year', 'imdbId'] : ['title', 'year'])) return null;
+    const { title, year, imdbId } = film;
     if (typeof title !== 'string' || title.length > MAX_TITLE) return null;
     if (year !== null && !isYear(year)) return null;
-    out.push({ title, year });
+    if (withId && !isImdbId(imdbId)) return null;
+    out.push(isImdbId(imdbId) ? { title, year, imdbId } : { title, year });
   }
   return out;
 }

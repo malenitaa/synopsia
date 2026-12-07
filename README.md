@@ -47,7 +47,8 @@ is in [docs/methodology.md](docs/methodology.md).
   public profile for you, stores nothing and logs nothing. It is against Letterboxd's terms,
   and [ADR-0018](docs/adr/0018-read-public-letterboxd-profiles.md) says why it does it anyway.
 - **The synopsia server:** it receives the title and year of your films to look them up in the
-  film catalog. It never receives your ratings, and it does not store or log what it is asked.
+  film catalog, and from an IMDb export the id IMDb gives each film. It never receives your
+  ratings, and it does not store or log what it is asked.
   The posters and photos a comparison shows are asked for by the id of the film or person in
   the address, so the host's request logs can show which ones a comparison displayed.
 - **The showtimes:** the server reads them from the file [Sitedigo](https://sitedigo.com/)
