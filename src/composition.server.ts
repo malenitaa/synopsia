@@ -16,11 +16,14 @@ import {
   type PopulationAnswer,
 } from '#adapters/population-api/answer.ts';
 import { answerRarity, type RarityAnswer, type RarityFile } from '#adapters/rarity-api/answer.ts';
+import { answerShowtimes, type ShowtimesAnswer } from '#adapters/showtimes-api/answer.ts';
 import {
   answerSimilar,
   type SimilarAnswer,
   type SimilarTable,
 } from '#adapters/similar-api/answer.ts';
+import { billboardFrom, dayInBuenosAires } from '#adapters/sitedigo/billboard.ts';
+import { fetchSitedigo } from '#adapters/sitedigo/read.ts';
 import { type Poster, tmdbPosters } from '#adapters/tmdb/poster.ts';
 import { loadCatalogIndex, readCatalog } from '#adapters/wikidata/catalog-file.ts';
 import type { CatalogIndex } from '#domain/film-recognition.ts';
@@ -42,6 +45,9 @@ const SIMILAR_FILE = process.env.SIMILAR_FILE;
 const LABELS_FILE = process.env.LABELS_FILE;
 const PEOPLE_FILE = process.env.PEOPLE_FILE;
 const RARITY_FILE = process.env.RARITY_FILE;
+// A Sitedigo file on disk instead of reading Sitedigo, such as the synthetic one of the
+// end-to-end tests.
+const SHOWTIMES_FILE = process.env.SHOWTIMES_FILE;
 
 /**
  * A JSON file from disk when `file` is set, or else the one that ships with the app. Null
@@ -163,4 +169,31 @@ const takePage = rateLimit(100, 10 * 60 * 1000);
 
 export function answerLetterboxdFilmsPage(body: unknown, caller: string): Promise<FilmsPageAnswer> {
   return answerFilmsPage(body, () => takePage(caller), fetchFilmsPage);
+}
+
+// The Buenos Aires showtimes (ADR-0021), read from Sitedigo and kept for half an hour: the
+// file changes a few times a day, and one read serves every visitor in that time. A failed read
+// is not kept, so the next visitor tries again; there is no retry within a request.
+const SHOWTIMES_FOR = 30 * 60 * 1000;
+let showtimes: { at: number; source: Promise<unknown | null> } | undefined;
+
+function showtimesSource(now: number): Promise<unknown | null> {
+  if (SHOWTIMES_FILE) return loadJson<unknown>(SHOWTIMES_FILE, '');
+  if (!showtimes || now - showtimes.at > SHOWTIMES_FOR) {
+    const source = fetchSitedigo();
+    showtimes = { at: now, source };
+    source.then((s) => {
+      if (s === null && showtimes?.source === source) showtimes = undefined;
+    });
+  }
+  return showtimes.source;
+}
+
+export async function answerShowtimesOfTheWeek(now = new Date()): Promise<ShowtimesAnswer> {
+  const [source, index] = await Promise.all([showtimesSource(now.getTime()), catalogIndex()]);
+  // A file on disk is a snapshot: its own date is its today, so the tests do not age.
+  const updated = (source as { updated?: unknown } | null)?.updated;
+  const today =
+    SHOWTIMES_FILE && typeof updated === 'string' ? updated.slice(0, 10) : dayInBuenosAires(now);
+  return answerShowtimes(billboardFrom(source, index, today));
 }

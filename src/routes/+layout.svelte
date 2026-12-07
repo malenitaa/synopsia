@@ -35,6 +35,7 @@
       <a href="/group">{i18n.t.nav.group}</a>
       <a href="/recommendations">{i18n.t.nav.recommendations}</a>
       <a href="/similar">{i18n.t.nav.similar}</a>
+      <a href="/showtimes">{i18n.t.nav.showtimes}</a>
     {/if}
   </nav>
 </header>
