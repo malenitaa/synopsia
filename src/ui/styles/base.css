@@ -1036,6 +1036,10 @@ section.framed .poster-sticker.bottom {
   .site-header nav a:not(:first-child) {
     font-size: 11px;
   }
+
+  .site-header nav.on-home a:not(:first-child) {
+    display: none;
+  }
 }
 
 /* ── Similar films: a wall of posters. Every tile has the same size whatever its title or
