@@ -1,4 +1,4 @@
-// Builds a history from someone's public Letterboxd /films pages (ADR-0016). The pages are
+// Builds a history from someone's public Letterboxd /films pages (ADR-0018). The pages are
 // read one at a time, so no single request has to pull a whole profile; each page is fetched
 // on its own, which stays within a host's time limit and is gentle on Letterboxd.
 import type { History, Result, Scale } from '#domain/history.ts';
@@ -47,13 +47,21 @@ export async function readLetterboxdProfile(
     if (!next.ok) return { ok: false, error: { kind: 'profile-unreadable' } };
     films.push(...next.value.films);
   }
+  // A profile can shift while it is read, so a film may come on two pages: it counts once.
+  const seen = new Set<string>();
+  const once = films.filter((film) => {
+    const key = `${film.title}\u0000${film.year}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 
   return {
     ok: true,
     value: {
       source: 'letterboxd',
       scale: LETTERBOXD,
-      watched: films.map((film) => ({ ...film, liked: false, rewatches: 0 })),
+      watched: once.map((film) => ({ ...film, liked: false, rewatches: 0 })),
       watchlist: [],
     },
   };

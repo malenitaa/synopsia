@@ -2,7 +2,14 @@
 // Format: "synopsia" + version + "." + base64url of a compact JSON compressed with deflate.
 // The site was first called "afinidad": a code with that prefix is the same code and still opens.
 import { deflateSync, Inflate } from 'fflate';
-import type { Film, History, Result, Scale, WatchedFilm } from '#domain/history.ts';
+import {
+  type Film,
+  filmKey,
+  type History,
+  type Result,
+  type Scale,
+  type WatchedFilm,
+} from '#domain/history.ts';
 import {
   type CodeError,
   type CodeLevel,
@@ -11,7 +18,15 @@ import {
 } from '#domain/shared-profile.ts';
 
 const VERSION = 1;
-const PREFIX = /^(?:synopsia|afinidad)(\d+)\.(.*)$/s;
+// Found anywhere in what was pasted, so a code a chat wrapped in quotes, backticks or a final
+// period still opens.
+const CODE = /(?:synopsia|afinidad)(\d+)\.([A-Za-z0-9_-]*)/;
+
+// The only two scales a history comes in, one per source.
+const SCALES = {
+  letterboxd: [0.5, 5, 0.5],
+  imdb: [1, 10, 1],
+} as const;
 
 // A code comes from another person: it gets limits before it is trusted.
 const MAX_CHARACTERS = 2_000_000;
@@ -21,7 +36,7 @@ const MAX_TITLE = 300;
 const MAX_REWATCHES = 1000;
 
 export function buildCode(history: History, level: CodeLevel): string {
-  const h = trimToLevel(history, level);
+  const h = carriable(trimToLevel(history, level));
   const { min, max, step } = h.scale;
   const compact = {
     v: VERSION,
@@ -34,6 +49,17 @@ export function buildCode(history: History, level: CodeLevel): string {
     }),
   };
   return pack(JSON.stringify(compact));
+}
+
+// What the person opening the code accepts, the code has to carry: a title past the limit is
+// cut and a year before 1000, which no film has, travels as no year.
+function carriable(h: History): History {
+  const fit = <T extends Film>(f: T): T => ({
+    ...f,
+    title: f.title.slice(0, MAX_TITLE),
+    year: f.year !== null && f.year >= 1000 && f.year <= 9999 ? f.year : null,
+  });
+  return { ...h, watched: h.watched.map(fit), watchlist: h.watchlist.map(fit) };
 }
 
 /** Compresses and encodes a text with the prefix of the current version. */
@@ -50,7 +76,7 @@ export function pack(text: string): string {
 export function openCode(text: string): Result<SharedProfile, CodeError> {
   const unreadable = { ok: false, error: { kind: 'unreadable-code' } } as const;
   if (text.length > MAX_CHARACTERS) return unreadable;
-  const parts = PREFIX.exec(text.replace(/\s+/g, ''));
+  const parts = CODE.exec(text.replace(/\s+/g, ''));
   if (!parts) return unreadable;
   const version = Number(parts[1]);
   if (version !== VERSION) return { ok: false, error: { kind: 'unknown-version', version } };
@@ -110,7 +136,9 @@ function validate(data: unknown): SharedProfile | null {
   const e = data.e;
   if (!Array.isArray(e) || e.length !== 3 || !e.every(isNumber)) return null;
   const [min, max, step] = e as [number, number, number];
-  if (min >= max || step <= 0) return null;
+  // A scale other than its source's would let a code carry ratings no one can give.
+  const expected = SCALES[data.o];
+  if (min !== expected[0] || max !== expected[1] || step !== expected[2]) return null;
   const scale: Scale = { min, max, step };
 
   const watchlist = list(data.w, (row) => (row.length === 2 ? film(row) : null));
@@ -126,12 +154,17 @@ function validate(data: unknown): SharedProfile | null {
   return { level, history: { source: data.o, scale, watched, watchlist } };
 }
 
-function list<T>(x: unknown, read: (row: unknown[]) => T | null): T[] | null {
+function list<T extends Film>(x: unknown, read: (row: unknown[]) => T | null): T[] | null {
   if (!Array.isArray(x) || x.length > MAX_FILMS) return null;
   const out: T[] = [];
+  // A film listed twice counts once: the first one stays.
+  const seen = new Set<string>();
   for (const row of x) {
     const item = Array.isArray(row) ? read(row) : null;
     if (item === null) return null;
+    const key = filmKey(item);
+    if (seen.has(key)) continue;
+    seen.add(key);
     out.push(item);
   }
   return out;

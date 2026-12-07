@@ -22,6 +22,10 @@ export async function fetchFilmsPage(
     });
     if (response.status === 404) return { ok: false, error: 'not-found' };
     if (!response.ok) return { ok: false, error: 'unreachable' };
+    // A redirect may move within Letterboxd; an answer from any other host is not a profile.
+    if (response.redirected && new URL(response.url).hostname !== 'letterboxd.com') {
+      return { ok: false, error: 'unreachable' };
+    }
     return { ok: true, value: parseFilmsPage(await response.text()) };
   } catch {
     return { ok: false, error: 'unreachable' };

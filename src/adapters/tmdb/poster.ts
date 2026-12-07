@@ -23,6 +23,12 @@ const none = { ok: false, error: { kind: 'no-poster' } } as const;
 type Details = { path: string | null; synopsis: string | null };
 const nothing: Details = { path: null, synopsis: null };
 
+// A TMDB that does not answer must not hold an endpoint open until the host cuts it.
+const TIMEOUT = 8_000;
+const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
+// A w342 poster or a face is tens of kilobytes; anything near this is not one.
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
 /** Without a key there are no posters nor synopses, and nothing is asked of TMDB. */
 export function tmdbPosters(token: string | undefined, send: typeof fetch = fetch) {
   // What TMDB answered for each film: where its poster is and its synopsis. Kept while the
@@ -34,6 +40,7 @@ export function tmdbPosters(token: string | undefined, send: typeof fetch = fetc
     if (known) return known;
     const response = await send(API + tmdbId, {
       headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
+      signal: AbortSignal.timeout(TIMEOUT),
     });
     if (!response.ok) return nothing;
     const body: unknown = await response.json();
@@ -61,6 +68,7 @@ export function tmdbPosters(token: string | undefined, send: typeof fetch = fetc
     if (faces.has(tmdbPersonId)) return faces.get(tmdbPersonId) ?? null;
     const response = await send(PEOPLE + tmdbPersonId, {
       headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
+      signal: AbortSignal.timeout(TIMEOUT),
     });
     if (!response.ok) return null;
     const body: unknown = await response.json();
@@ -74,10 +82,14 @@ export function tmdbPosters(token: string | undefined, send: typeof fetch = fetc
   }
 
   async function imageAt(url: string): Promise<Result<Poster, PosterError>> {
-    const response = await send(url);
-    const type = response.headers.get('content-type') ?? '';
-    if (!response.ok || !type.startsWith('image/')) return none;
-    return { ok: true, value: { bytes: new Uint8Array(await response.arrayBuffer()), type } };
+    const response = await send(url, { signal: AbortSignal.timeout(TIMEOUT) });
+    const type = (response.headers.get('content-type') ?? '').split(';')[0]?.trim() ?? '';
+    // Only raster images are passed on: an SVG served from our origin could carry script.
+    if (!response.ok || !IMAGE_TYPES.has(type)) return none;
+    if (Number(response.headers.get('content-length') ?? 0) > MAX_IMAGE_BYTES) return none;
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    if (bytes.length > MAX_IMAGE_BYTES) return none;
+    return { ok: true, value: { bytes, type } };
   }
 
   return {

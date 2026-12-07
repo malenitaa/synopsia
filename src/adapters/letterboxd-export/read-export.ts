@@ -37,9 +37,21 @@ class ReadError extends Error {
   }
 }
 
+// The export is a handful of CSVs well under a few megabytes. Only CSVs are inflated, and one
+// that would inflate past this is refused, so a small zip built to fill memory cannot.
+const MAX_ENTRY_BYTES = 50 * 1024 * 1024;
+
 export function filesFromZip(zip: Uint8Array): Result<ExportFiles, ImportError> {
   try {
-    const entries = unzipSync(zip);
+    let tooLarge = false;
+    const entries = unzipSync(zip, {
+      filter: (entry) => {
+        if (!entry.name.endsWith('.csv')) return false;
+        if (entry.originalSize > MAX_ENTRY_BYTES) tooLarge = true;
+        return !tooLarge;
+      },
+    });
+    if (tooLarge) return { ok: false, error: { kind: 'unreadable-zip' } };
     const files: ExportFiles = new Map();
     for (const [path, content] of Object.entries(entries)) {
       if (!path.endsWith('/')) files.set(path, content);
@@ -81,7 +93,9 @@ function read(files: ExportFiles): History {
   const watched = new Map<string, WatchedFilm>();
   const byTitleAndYear = new Map<string, WatchedFilm>();
   const entry = (file: ExportFile, row: Row, i: number): WatchedFilm => {
-    const id = row['Letterboxd URI'] ?? '';
+    // Without a URI, two different films would share the empty key: the title and year stand in.
+    const uri = row['Letterboxd URI'] ?? '';
+    const id = uri !== '' ? uri : `no-uri|${filmKey(film(file, row, i))}`;
     const existing = watched.get(id);
     if (existing) return existing;
     const created: WatchedFilm = {

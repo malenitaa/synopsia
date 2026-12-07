@@ -9,6 +9,8 @@ export const GET: RequestHandler = async ({ params }) => {
   return new Response(poster.bytes, {
     headers: {
       'content-type': poster.type,
+      // Opened on its own, the image can run nothing.
+      'content-security-policy': "default-src 'none'; sandbox",
       // A film keeps its poster: the browser and the host's cache keep it for a month.
       'cache-control': 'public, max-age=86400, s-maxage=2592000',
     },
