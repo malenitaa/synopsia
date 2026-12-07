@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-test.describe('AC-58 · search engines', () => {
+test.describe('AC-59 · search engines', () => {
   test('given a crawler that does not run scripts, when it asks for the home page, then the head says what the site is', async ({
     request,
   }) => {

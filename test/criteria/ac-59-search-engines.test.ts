@@ -27,7 +27,7 @@ const SECTION: Record<string, { pageTitle: string; metaDescription: string }> = 
   '/similar': en.similar,
 };
 
-describe('AC-58 · search engines', () => {
+describe('AC-59 · search engines', () => {
   it('given the pages of the site, when the sitemap is read, then it lists each of them and nothing else', () => {
     const sitemap = readFileSync('static/sitemap.xml', 'utf8');
     const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();

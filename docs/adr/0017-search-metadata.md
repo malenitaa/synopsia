@@ -41,4 +41,4 @@ schema.org data with Spanish terms. No page is in Spanish.**
 
 ## How it is verified
 
-`test/criteria/ac-58-search-engines.test.ts` and `e2e/ac-58-search-engines.spec.ts`.
+`test/criteria/ac-59-search-engines.test.ts` and `e2e/ac-59-search-engines.spec.ts`.
