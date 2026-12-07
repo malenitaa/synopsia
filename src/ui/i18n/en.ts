@@ -111,8 +111,18 @@ export const en = {
         revealBig: '≈',
         revealSmall: 'With the reason, in words',
       },
+      showtimes: {
+        line1: 'Going out?',
+        line2: 'See what is on.',
+        admit: 'Admit one',
+        bring: 'Nothing, or your export',
+        get: 'Buenos Aires showtimes',
+        revealLabel: 'This week',
+        revealBig: '7',
+        revealSmall: 'days of screenings, by cinema and time',
+      },
     },
-    band: ['Film club', 'Six film tools on your own export', 'No account, no upload'],
+    band: ['Film club', 'Seven film tools on your own export', 'No account, no upload'],
     tagline: 'Film tools that run on your own export.',
     intro:
       'Compare your taste with someone, get recommendations and pick what to watch. Your export is read in your browser and is never uploaded.',
@@ -132,9 +142,25 @@ export const en = {
       recommendations:
         'films you have not watched that your taste predicts you would like, each with a range in stars.',
       similar: 'films like one you love, with what they have in common.',
+      showtimes:
+        'what is on in Buenos Aires cinemas this week; with your export, in the order your taste predicts.',
     },
   },
   footer: { notAffiliated: 'synopsia is not affiliated with Letterboxd.', privacy: 'Privacy' },
+  error: {
+    kicker: (status: number) => `Void · ${status}`,
+    notFound: {
+      pageTitle: 'No such page · synopsia',
+      heading: 'No such page',
+      body: 'Nothing is showing at this address. The link may have been cut on its way, or the page may have moved.',
+    },
+    failed: {
+      pageTitle: 'Something failed · synopsia',
+      heading: 'Something failed',
+      body: 'The page could not be shown. It is on our side, not yours: try again in a moment.',
+    },
+    home: 'Back to the tickets',
+  },
   privacy: {
     pageTitle: 'Privacy · synopsia',
     metaDescription:
@@ -155,7 +181,7 @@ export const en = {
       'When you compare, the Wikidata ids of the directors and cast shown, to get their names. They come from the films already looked up in the catalog, and no rating goes with them.',
       'The reference data is the same for every visitor: the request that gets it carries nothing about you.',
       'The showtimes are the same for every visitor too: our server reads them from Sitedigo, and the request that gets them carries nothing about you. Their order for your taste is worked out in your browser.',
-      'A Letterboxd username you give to compare with: the server reads that public profile\x27s films and ratings from Letterboxd, and does not store them, not even in a cache. To stop anyone from using it to read Letterboxd at scale, it counts how many pages each address asks for, and forgets the count after ten minutes.',
+      'A Letterboxd username you give to compare with: the server reads that public profile\x27s films, ratings and likes from Letterboxd, and does not store them, not even in a cache. To stop anyone from using it to read Letterboxd at scale, it counts how many pages each address asks for, and forgets the count after ten minutes.',
     ],
     neverHeading: 'What is never stored',
     never: [

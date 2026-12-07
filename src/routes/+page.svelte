@@ -14,6 +14,7 @@
     ['group', '/group', '#ff9ec4'],
     ['recommendations', '/recommendations', '#c3d2ff'],
     ['similar', '/similar', '#ff4a2b'],
+    ['showtimes', '/showtimes', '#ffb057'],
   ] as const;
   type Tool = (typeof TOOLS)[number][0];
 
