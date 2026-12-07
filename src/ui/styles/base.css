@@ -177,6 +177,44 @@ li {
   padding: 3px 0;
 }
 
+/* ── A page that does not exist or failed: a void ticket on the ground, with the way back
+   looking like the button it is. ── */
+
+.void-ticket {
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 22px 24px 28px;
+  margin-top: 28px;
+  box-shadow: 10px 12px 0 var(--shadow);
+  rotate: -1deg;
+}
+
+.void-ticket .kicker {
+  margin-top: 0;
+}
+
+.void-ticket h1 {
+  margin: 0 0 16px;
+}
+
+.void-ticket .way-back {
+  display: inline-block;
+  margin-top: 8px;
+  font: 500 13px / 1 var(--text);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: var(--highlight);
+  border-radius: 6px;
+  padding: 16px 22px;
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+
+.void-ticket .way-back:hover {
+  background: var(--accent);
+}
+
 /* ── Things to press and to fill ── */
 
 button {

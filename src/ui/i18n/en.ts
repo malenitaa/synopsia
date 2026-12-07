@@ -135,6 +135,20 @@ export const en = {
     },
   },
   footer: { notAffiliated: 'synopsia is not affiliated with Letterboxd.', privacy: 'Privacy' },
+  error: {
+    kicker: (status: number) => `Void · ${status}`,
+    notFound: {
+      pageTitle: 'No such page · synopsia',
+      heading: 'No such page',
+      body: 'Nothing is showing at this address. The link may have been cut on its way, or the page may have moved.',
+    },
+    failed: {
+      pageTitle: 'Something failed · synopsia',
+      heading: 'Something failed',
+      body: 'The page could not be shown. It is on our side, not yours: try again in a moment.',
+    },
+    home: 'Back to the tickets',
+  },
   privacy: {
     pageTitle: 'Privacy · synopsia',
     metaDescription:
