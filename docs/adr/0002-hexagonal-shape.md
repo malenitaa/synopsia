@@ -35,7 +35,7 @@ e2e/             Playwright flows
 | Alternative                   | Why not                                                                                              |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------- |
 | Folders by concept, no layers | With five external sources, the agent ends up calling TMDB from the model and the tests need network |
-| One service per source        | Six services for a small team                        |
+| One service per source        | Six services for a small team                                                                        |
 
 ## Consequences
 
