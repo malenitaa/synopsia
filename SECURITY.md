@@ -74,6 +74,14 @@ TMDB id. It publishes one file, which the server reads like Sitedigo's and check
 link to a cinema's page is kept only if it is https. See
 [ADR-0023](docs/adr/0023-our-own-showtimes.md).
 
+## What checks that the site is up
+
+Every ten minutes a scheduled workflow of this repository, on a GitHub runner, asks the site
+for `/health` and for the home page: two plain GET requests with a user agent that says what
+it is, and nothing about anyone. It keeps no answer and prints only a path and a status. When
+either fails the run fails, and GitHub notifies the owner of the repository; no other service
+watches the site. See `scripts/uptime.sh` and `.github/workflows/uptime.yml`.
+
 ## Scope
 
 It counts as a vulnerability:

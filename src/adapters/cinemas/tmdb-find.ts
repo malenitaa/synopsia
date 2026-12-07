@@ -33,7 +33,7 @@ export async function tmdbIdFor(
       const { id, release_date } = (r ?? {}) as { id?: unknown; release_date?: unknown };
       const released = typeof release_date === 'string' ? Number(release_date.slice(0, 4)) : 0;
       if (!Number.isInteger(id)) continue;
-      if (!released || Math.abs(released - year) <= 1) return String(id);
+      if (released > 0 && Math.abs(released - year) <= 1) return String(id);
     }
     return null;
   } catch {

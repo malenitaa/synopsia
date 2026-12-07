@@ -208,6 +208,18 @@ describe('finding a Spanish title in TMDB', () => {
     expect(await tmdbIdFor('Mar de fondo', 2026, 'token', send)).toBe('12');
   });
 
+  it('skips a result with no release date, which could be any film of that title', async () => {
+    const send = answer([
+      { id: 10, release_date: '' },
+      { id: 11 },
+      { id: 12, release_date: '2026-03-01' },
+    ]);
+    expect(await tmdbIdFor('Mar de fondo', 2026, 'token', send)).toBe('12');
+    expect(
+      await tmdbIdFor('Mar de fondo', 2026, 'token', answer([{ id: 10, release_date: '' }])),
+    ).toBeNull();
+  });
+
   it('does not guess without a year, and asks in Argentine Spanish with the token in a header', async () => {
     let asked = '';
     let auth: string | null = null;

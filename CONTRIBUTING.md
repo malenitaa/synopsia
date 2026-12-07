@@ -52,6 +52,7 @@ Everything is in `.github/workflows/`. Actions are pinned by commit and Dependab
 | -------- | -------- | --------------------------- | --------------------------------------------------------------------------------------- |
 | `ci`     | `checks` | push to main and every PR   | Biome, svelte-check, public tree, `npm audit` of production dependencies, Vitest, build |
 | `ci`     | `e2e`    | same, after `checks` passes | Playwright                                                                              |
+| `uptime` | `check`  | every ten minutes           | The site answers `/health` and the home page; a failed run notifies the owner           |
 
 ## Release (maintainers)
 

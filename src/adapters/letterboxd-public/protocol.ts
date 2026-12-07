@@ -23,7 +23,8 @@ export function readPageResponse(body: unknown): ParsedFilmsPage | null {
   for (const film of body.films) {
     if (!isObject(film) || typeof film.title !== 'string') return null;
     if (!isYearOrNull(film.year) || !isRatingOrNull(film.rating)) return null;
-    films.push({ title: film.title, year: film.year, rating: film.rating });
+    if (typeof film.liked !== 'boolean') return null;
+    films.push({ title: film.title, year: film.year, rating: film.rating, liked: film.liked });
   }
   return { films, lastPage: body.lastPage };
 }

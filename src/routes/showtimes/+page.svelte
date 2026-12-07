@@ -125,7 +125,7 @@
 {:else}
   {@const billboard = bill.billboard}
   <p class="credit">
-    {i18n.t.showtimes.creditBefore}{#each billboard.credits as c, i (c.url)}{i18n.t.showtimes.creditSeparator(
+    {i18n.t.showtimes.creditBefore}{#each billboard.credits as c, i}{i18n.t.showtimes.creditSeparator(
         i,
         billboard.credits.length,
       )}<a href={c.url} rel="noopener">{c.name}</a
