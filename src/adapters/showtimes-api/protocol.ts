@@ -1,7 +1,13 @@
 // What travels between the browser and the server for the showtimes. The browser sends
 // nothing; the answer is data from outside and is checked field by field.
 import { readCatalogFilm } from '#adapters/catalog-api/protocol.ts';
-import type { Billboard, FilmOnTheBill, Screening } from '#domain/showtimes.ts';
+import {
+  type Billboard,
+  type FilmOnTheBill,
+  type Place,
+  type Screening,
+  ZONES,
+} from '#domain/showtimes.ts';
 
 export const SHOWTIMES_PATH = '/api/showtimes';
 
@@ -53,7 +59,16 @@ export function readShowtimesResponse(body: unknown): Billboard | null {
   if (credits.some((c) => c === null)) return null;
   const films = body.films.map(readFilm);
   if (films.some((f) => f === null)) return null;
+  if (!isObject(body.cinemas)) return null;
+  const cinemas: Record<string, Place> = {};
+  for (const [name, place] of Object.entries(body.cinemas)) {
+    if (!isObject(place) || !isText(place.city)) return null;
+    const zone = place.zone === null ? null : ZONES.find((z) => z === place.zone);
+    if (zone === undefined) return null;
+    cinemas[name] = { city: place.city, zone };
+  }
   return {
+    cinemas,
     updated: body.updated,
     credits: credits as Billboard['credits'],
     films: films as FilmOnTheBill[],

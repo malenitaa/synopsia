@@ -9,6 +9,10 @@ compatibility.
 
 ### Added
 
+- The showtimes one city at a time, picked at the top of `/showtimes`, and inside Buenos Aires one
+  zone: the city itself or the north, west or south around it. The place only filters, the order
+  of your taste stays, and the choice is not stored nor sent. Each film now reads in one row
+  until you open its screenings.
 - Our own Buenos Aires showtimes: a scheduled job reads Atlas and Cinemark Hoyts a few times a
   day and publishes one file the showtimes page can read instead of Sitedigo's, with each cinema
   linked to its page for the film. Films are recognized by their Spanish title, now kept from

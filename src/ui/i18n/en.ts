@@ -291,6 +291,16 @@ export const en = {
       'Films you already watched, or that we could not find in our film catalog, so there is no prediction for them.',
     screenings: (n: number, cinemas: number) =>
       `${n} ${n === 1 ? 'screening' : 'screenings'} in ${cinemas} ${cinemas === 1 ? 'cinema' : 'cinemas'}`,
+    city: 'City',
+    zone: 'Zone',
+    wholeCity: 'All of it',
+    zones: {
+      city: 'The city itself',
+      north: 'North of it',
+      west: 'West of it',
+      south: 'South of it',
+    },
+    nothingHere: 'Nothing on in this zone these days. Pick another zone, or all of the city.',
     day: (day: string) =>
       new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
         weekday: 'short',

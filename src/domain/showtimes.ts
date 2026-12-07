@@ -25,12 +25,30 @@ export interface FilmOnTheBill {
   screenings: Screening[];
 }
 
+/** The parts of a city a person can narrow the showtimes to. */
+export const ZONES = ['city', 'north', 'west', 'south'] as const;
+export type Zone = (typeof ZONES)[number];
+
+/** Where a cinema is. Without a known zone it shows only when the whole city is picked. */
+export interface Place {
+  city: string;
+  zone: Zone | null;
+}
+
+/** The place a person picks on the page: a city, and maybe one of its zones. */
+export interface PlacePick {
+  city: string;
+  zone: Zone | null;
+}
+
 export interface Billboard {
   /** When the source last read the cinemas, as it says it. */
   updated: string;
   /** Who gathered the showtimes, to credit with a link. */
   credits: { name: string; url: string }[];
   films: FilmOnTheBill[];
+  /** Where each cinema with a screening is. */
+  cinemas: Record<string, Place>;
   /** The cinemas the source could not read this time: their films are missing. */
   missing: string[];
 }
@@ -67,4 +85,36 @@ export function orderTheBill(
   });
   const shown = new Set(ranked.map((r) => r.film));
   return { ranked, rest: billboard.films.filter((f) => !shown.has(f)) };
+}
+
+/** The cities of the cinemas, by name. */
+export function citiesOf(cinemas: Readonly<Record<string, Place>>): string[] {
+  return [...new Set(Object.values(cinemas).map((p) => p.city))].sort((a, b) =>
+    a.localeCompare(b, 'en'),
+  );
+}
+
+/** The zones of a city that have a cinema, in the order of `ZONES`. */
+export function zonesOf(cinemas: Readonly<Record<string, Place>>, city: string): Zone[] {
+  const found = new Set(
+    Object.values(cinemas).flatMap((p) => (p.city === city && p.zone ? [p.zone] : [])),
+  );
+  return ZONES.filter((z) => found.has(z));
+}
+
+/**
+ * The film with only its screenings in the place picked, or null when none is left. The place
+ * only filters: the order of the films stays the one of the taste.
+ */
+export function filmIn(
+  film: FilmOnTheBill,
+  cinemas: Readonly<Record<string, Place>>,
+  pick: PlacePick,
+): FilmOnTheBill | null {
+  const screenings = film.screenings.filter((s) => {
+    const place = cinemas[s.cinema];
+    return place?.city === pick.city && (pick.zone === null || place.zone === pick.zone);
+  });
+  if (screenings.length === 0) return null;
+  return screenings.length === film.screenings.length ? film : { ...film, screenings };
 }
