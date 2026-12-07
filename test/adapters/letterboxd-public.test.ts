@@ -8,11 +8,12 @@ import { rateLimit } from '#adapters/letterboxd-public/rate-limit.ts';
 import { readLetterboxdProfile } from '#adapters/letterboxd-public/read-profile.ts';
 
 // Synthetic markup, the shape a Letterboxd /films page has: one <li> per film, with the slug,
-// the name as "Title (Year)", and the rating as a "rated-N" class, N from 1 to 10 (half stars).
-const film = (slug: string, name: string, rated: number | null) =>
+// the name as "Title (Year)", the rating as a "rated-N" class, N from 1 to 10 (half stars), and
+// a like as a span with the "icon-liked" class next to the rating.
+const film = (slug: string, name: string, rated: number | null, liked = false) =>
   `<li class="poster-container">
     <div class="film-poster" data-item-slug="${slug}" data-item-name="${name}"></div>
-    <p class="poster-viewingdata">${rated === null ? '' : `<span class="rating -green rated-${rated}">stars</span>`}</p>
+    <p class="poster-viewingdata">${rated === null ? '' : `<span class="rating -green rated-${rated}">stars</span>`}${liked ? ' <span class="like liked-micro has-icon icon-liked icon-16"><span class="icon"></span></span>' : ''}</p>
   </li>`;
 
 const html = (user: string, films: string[], lastPage = 1) =>
@@ -37,9 +38,44 @@ describe('parsing one Letterboxd /films page', () => {
     );
     expect(parsed.lastPage).toBe(3);
     expect(parsed.films).toEqual([
-      { title: 'A Film', year: 2020, rating: 4 },
-      { title: 'No Rating', year: 1999, rating: null },
-      { title: 'Yearless', year: null, rating: 5 },
+      { title: 'A Film', year: 2020, rating: 4, liked: false },
+      { title: 'No Rating', year: 1999, rating: null, liked: false },
+      { title: 'Yearless', year: null, rating: 5, liked: false },
+    ]);
+  });
+
+  it('takes the like of each film, rated or not, and never the like of the next one', () => {
+    const parsed = parseFilmsPage(
+      html('someone', [
+        film('a', 'Loved (2020)', 10, true),
+        film('b', 'Only Rated (2019)', 8),
+        film('c', 'Liked Without Stars (2018)', null, true),
+        film('d', 'Neither (2017)', null),
+      ]),
+    );
+    expect(parsed.films.map((f) => [f.title, f.rating, f.liked])).toEqual([
+      ['Loved', 5, true],
+      ['Only Rated', 4, false],
+      ['Liked Without Stars', null, true],
+      ['Neither', null, false],
+    ]);
+  });
+
+  it('given a profile with liked films, when it is read whole, then the history keeps the likes', async () => {
+    const pages = [
+      parseFilmsPage(
+        html('someone', [film('a', 'Loved (2020)', 10, true), film('b', 'Seen (2019)', 6)], 2),
+      ),
+      parseFilmsPage(html('someone', [film('c', 'Liked Too (2018)', null, true)], 2)),
+    ];
+    const read = await readLetterboxdProfile('someone', async (_user, n) => {
+      const found = pages[n - 1];
+      return found ? { ok: true, value: found } : { ok: false, error: 'not-found' };
+    });
+    expect(read.ok && read.value.watched.map((w) => [w.title, w.liked])).toEqual([
+      ['Loved', true],
+      ['Seen', false],
+      ['Liked Too', true],
     ]);
   });
 
@@ -48,6 +84,7 @@ describe('parsing one Letterboxd /films page', () => {
       title: 'Fire & Ice',
       year: 1983,
       rating: 3.5,
+      liked: false,
     });
   });
 
@@ -61,7 +98,12 @@ const page = (films: ParsedFilmsPage['films'], lastPage = 1): ParsedFilmsPage =>
   films,
   lastPage,
 });
-const movie = (title: string, rating: number | null) => ({ title, year: 2000, rating });
+const movie = (title: string, rating: number | null) => ({
+  title,
+  year: 2000,
+  rating,
+  liked: false,
+});
 
 describe('reading a whole Letterboxd profile, a page at a time', () => {
   const twoPages: Record<string, ParsedFilmsPage[]> = {
@@ -138,7 +180,7 @@ describe('fetching one page from Letterboxd, server side', () => {
       return new Response(html('s', [film('x', 'X (2001)', 8)]));
     };
     const r = await fetchFilmsPage('someone', 2, recording);
-    expect(r.ok && r.value.films).toEqual([{ title: 'X', year: 2001, rating: 4 }]);
+    expect(r.ok && r.value.films).toEqual([{ title: 'X', year: 2001, rating: 4, liked: false }]);
     expect(asked[0]?.url).toBe('https://letterboxd.com/someone/films/page/2/');
     expect(asked[0]?.ua).toContain('synopsia');
     // Page 1 has the plain films url.
@@ -163,14 +205,21 @@ describe('fetching one page from Letterboxd, server side', () => {
 });
 
 describe('the page over HTTP, as the browser sees it', () => {
-  const body = { films: [{ title: 'A', year: 2000, rating: 5 }], lastPage: 3 };
+  const body = { films: [{ title: 'A', year: 2000, rating: 5, liked: false }], lastPage: 3 };
 
   it('reads a page back and rejects an answer that is not one', () => {
     expect(readPageResponse(body)).toEqual(body);
     expect(
-      readPageResponse({ films: [{ title: 'A', year: 2000, rating: 6 }], lastPage: 1 }),
+      readPageResponse({
+        films: [{ title: 'A', year: 2000, rating: 6, liked: false }],
+        lastPage: 1,
+      }),
     ).toBeNull();
     expect(readPageResponse({ films: [{ year: 2000, rating: 5 }], lastPage: 1 })).toBeNull();
+    // A film that does not say whether it was liked is not a film of ours.
+    expect(
+      readPageResponse({ films: [{ title: 'A', year: 2000, rating: 5 }], lastPage: 1 }),
+    ).toBeNull();
     expect(readPageResponse({ films: [], lastPage: 0 })).toBeNull();
     expect(readPageResponse(null)).toBeNull();
   });
@@ -199,7 +248,10 @@ describe('the page over HTTP, as the browser sees it', () => {
 });
 
 describe('answering a request for one page, server side', () => {
-  const page: ParsedFilmsPage = { films: [{ title: 'A', year: 2000, rating: 5 }], lastPage: 1 };
+  const page: ParsedFilmsPage = {
+    films: [{ title: 'A', year: 2000, rating: 5, liked: false }],
+    lastPage: 1,
+  };
   const always = () => true;
 
   it('reads the page asked for and says when there is no such user', async () => {

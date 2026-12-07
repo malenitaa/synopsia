@@ -12,8 +12,8 @@ const fixtureZip = () => ({
 // Letterboxd. Films that are in the synthetic test catalog, so the comparison has something.
 const theirPage = {
   films: [
-    { title: 'Suspiro', year: 2018, rating: 5 },
-    { title: 'Coffee with Rain', year: 2015, rating: 4 },
+    { title: 'Suspiro', year: 2018, rating: 5, liked: true },
+    { title: 'Coffee with Rain', year: 2015, rating: 4, liked: false },
   ],
   lastPage: 1,
 };
