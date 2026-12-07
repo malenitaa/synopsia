@@ -148,10 +148,10 @@ describe('the billboard from that file', () => {
     ],
   };
 
-  it('keeps the seven days from today, shows a recognized film by its catalog title, and links only to https pages', () => {
+  it('keeps the seven days from today, gives the time in Buenos Aires, shows a recognized film by its catalog title, and links only to https pages', () => {
     const billboard = ownBillboardFrom(file, index, '2026-12-07');
     expect(billboard).toEqual({
-      updated: '2026-12-07T15:00:00.000Z',
+      updated: '2026-12-07T12:00',
       credits: [{ name: 'Atlas', url: 'https://www.atlascines.com/' }],
       missing: ['Cinemark Hoyts'],
       films: [

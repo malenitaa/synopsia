@@ -125,6 +125,29 @@ export async function ownFileFrom(
 
 const LONGEST_TITLE = 300;
 
+/**
+ * The job writes when it ran in UTC; the page shows it as Buenos Aires time, YYYY-MM-DDTHH:MM,
+ * the way Sitedigo writes its own. Anything else is passed on as it is.
+ */
+function inBuenosAires(updated: string): string {
+  const at = new Date(updated);
+  if (!/(Z|[+-]\d{2}:\d{2})$/.test(updated) || Number.isNaN(at.getTime())) return updated;
+  const part = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Argentina/Buenos_Aires',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(at)
+      .map((p) => [p.type, p.value]),
+  );
+  return `${part.year}-${part.month}-${part.day}T${part.hour}:${part.minute}`;
+}
+
 /** The billboard from `today` for `DAYS` days; null when the source is not our file. */
 export function ownBillboardFrom(
   source: unknown,
@@ -182,5 +205,5 @@ export function ownBillboardFrom(
     const shown = nameOf(m);
     return shown ? [shown] : [];
   });
-  return { updated: s.updated, credits, missing, films };
+  return { updated: inBuenosAires(s.updated), credits, missing, films };
 }
