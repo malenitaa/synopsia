@@ -27,10 +27,12 @@ Letterboxd username instead.
 - **Show what they have in common:** directors and cast they both like, how common that match
   is, the film one has watched and the other will love, and where they clash.
 - **Recommendations** (`/recommendations`) and **similar films** (`/similar`).
+- **Buenos Aires showtimes** (`/showtimes`): the films on in the city's cinemas this week,
+  with where and when, in the order your taste predicts you would like them.
 
 ## Still to come
 
-- **Buenos Aires showtimes:** for 3 to 6 people, the film where it is most likely that nobody
+- **Buenos Aires showtimes for a group:** for 3 to 6 people, the film where it is most likely that nobody
   leaves regretting it.
 - **A map** of ten thousand films with your history on top.
 - **People with your taste,** only among those who chose to appear.
@@ -48,6 +50,10 @@ is in [docs/methodology.md](docs/methodology.md).
   film catalog. It never receives your ratings, and it does not store or log what it is asked.
   The posters and photos a comparison shows are asked for by the id of the film or person in
   the address, so the host's request logs can show which ones a comparison displayed.
+- **The showtimes:** the server reads them from the file [Sitedigo](https://sitedigo.com/)
+  publishes, at most every half hour, and sends nothing about you to it. The order by your taste
+  is worked out in your browser. See
+  [ADR-0021](docs/adr/0021-showtimes-from-sitedigo.md).
 - **The share link:** it carries the result, not your history.
 - **Your profile code:** it carries what you choose, only your watchlist or your history with
   ratings. It does not go through the server. Whoever receives it sees what it carries.

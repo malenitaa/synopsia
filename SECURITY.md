@@ -54,6 +54,14 @@ memory, and forgets the count after ten minutes. See [ADR-0018](docs/adr/0018-re
 For anyone whose profile is private, or who would rather not be read, exports and profile codes
 stay.
 
+## What it reads from Sitedigo
+
+For `/showtimes`, the server reads the Buenos Aires listings file that Sitedigo publishes, at
+most every half hour, says who it is in its user agent, does not retry and does nothing to get
+around a block. It sends nothing about the person who opens the page, and it keeps the file in
+memory only to answer the next requests. The file is data: each row is checked before it is
+shown, and a file over 16 MB is not read. See [ADR-0021](docs/adr/0021-showtimes-from-sitedigo.md).
+
 ## Scope
 
 It counts as a vulnerability:
@@ -62,7 +70,7 @@ It counts as a vulnerability:
 - **A person's data that stays stored** on the server, in logs or in cache.
 - **A shared link that lets someone rebuild the history.**
 - **Access to another person's saved profile,** once profiles can be saved (not yet).
-- **Injection from a file or a page that was read** (an export CSV, a profile code, a TMDB response)
+- **Injection from a file or a page that was read** (an export CSV, a profile code, a TMDB response, the showtimes file)
   that runs code in the page.
 
 Out of scope, because it is visible by design: the result someone chooses to share and what a
