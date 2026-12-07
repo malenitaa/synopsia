@@ -9,6 +9,9 @@ compatibility.
 
 ### Added
 
+- Films from an IMDb export are found in the catalog by the id IMDb gives them, so a film whose
+  IMDb title or year differs from the catalog's is no longer left out. The lookup now carries
+  that id next to the title and the year, and still nothing about you.
 - A director's card in what you have in common turns, by tap or keyboard, to name the films each
   of you rated above your own average.
 - The showtimes are on the home page: a ticket of their own in the stack and a line among the
