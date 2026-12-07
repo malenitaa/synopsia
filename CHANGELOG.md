@@ -9,6 +9,8 @@ compatibility.
 
 ### Added
 
+- An address with no page shows a page of our own, with the way back to the tickets, instead
+  of bare text.
 - Your profile code as a link, at `/code`: whoever opens it lands on the comparison with your
   code already in. The code rides after the `#` of the link, so it never reaches the server
   (`docs/adr/0022`).
