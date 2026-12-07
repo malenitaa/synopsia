@@ -1,4 +1,6 @@
 // Turns domain errors and facts into the sentence a person reads.
+
+import type { LetterboxdError } from '#adapters/letterboxd-public/read-profile.ts';
 import type { DiceError } from '#domain/dice.ts';
 import type { GroupError } from '#domain/group-watchlist.ts';
 import type { History, ImportError } from '#domain/history.ts';
@@ -34,6 +36,19 @@ export function importErrorMessage(
       return codes ? t.import.errors.unknownFileOrCode : t.import.errors.unknownFile;
     case 'several-exports':
       return t.import.errors.severalExports;
+  }
+}
+
+export function letterboxdErrorMessage(t: Messages, error: LetterboxdError): string {
+  switch (error.kind) {
+    case 'invalid-username':
+      return t.compare.letterboxd.invalidUsername;
+    case 'no-such-profile':
+      return t.compare.letterboxd.noSuchProfile;
+    case 'profile-unreadable':
+      return t.compare.letterboxd.unreadable;
+    case 'no-films':
+      return t.compare.letterboxd.noFilms;
   }
 }
 

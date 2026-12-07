@@ -9,6 +9,9 @@ compatibility.
 
 ### Added
 
+- Compare with someone by their Letterboxd username at `/compare`, so they do not have to send
+  an export: synopsia reads their public profile for you. It reads only public film lists and
+  ratings, says who it is, and stores nothing; it is against Letterboxd's terms (`docs/adr/0016`).
 - Search engines and shared links read what each page is: a title and description per page,
   a canonical address, Open Graph tags, `robots.txt`, `sitemap.xml`, and structured data on the
   home page with Spanish terms, so a search in Spanish can find the site.

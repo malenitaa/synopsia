@@ -11,7 +11,7 @@
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
   import Seo from '#ui/Seo.svelte';
   import type { Messages } from '#ui/i18n/en.ts';
-  import { codeErrorMessage, importErrorMessage } from '#ui/messages.ts';
+  import { codeErrorMessage, importErrorMessage, letterboxdErrorMessage } from '#ui/messages.ts';
   import PersonPhoto from '#ui/PersonPhoto.svelte';
   import PosterSticker from '#ui/PosterSticker.svelte';
   import { PAIR_FILMS, postersAtTheEnds, postersAtTheTop } from '#ui/posters.ts';
@@ -22,6 +22,7 @@
     filmPairFor,
     recognizeFilmsOf,
     tasteCompatibility,
+    readLetterboxdUser,
   } from '../../composition.ts';
 
   const i18n = useI18n();
@@ -91,6 +92,32 @@
   // Once the taste profiles are in, the favorites come ordered by how much the other person
   // would probably like them; until then, or without them, by the ratings alone.
   const favorites = $derived(compatibility?.status === 'done' ? compatibility.result : comparison);
+
+  let readingMine = $state(false);
+  async function readMyUsername(event: SubmitEvent) {
+    event.preventDefault();
+    const username = new FormData(event.currentTarget as HTMLFormElement).get('username');
+    if (typeof username !== 'string' || username.trim() === '') return;
+    readingMine = true;
+    notice = null;
+    const read = await readLetterboxdUser(username.trim());
+    readingMine = false;
+    if (read.ok) bringMyHistory(read.value);
+    else notice = (t) => letterboxdErrorMessage(t, read.error);
+  }
+
+  let reading = $state(false);
+  async function readTheirUsername(event: SubmitEvent) {
+    event.preventDefault();
+    const username = new FormData(event.currentTarget as HTMLFormElement).get('username');
+    if (typeof username !== 'string' || username.trim() === '') return;
+    reading = true;
+    notice = null;
+    const read = await readLetterboxdUser(username.trim());
+    reading = false;
+    if (read.ok) other = read.value;
+    else notice = (t) => letterboxdErrorMessage(t, read.error);
+  }
 
   const name = (f: Film) => (f.year === null ? f.title : `${f.title} (${f.year})`);
 </script>
@@ -208,6 +235,17 @@
     <p data-testid="mine-ready">{i18n.t.compare.yoursReady(session.history.watched.length)}</p>
   {:else}
     <ExportPicker onRead={onReadMine} />
+    <p>{i18n.t.compare.orYourUsername}</p>
+    <form onsubmit={readMyUsername}>
+      <label>
+        {i18n.t.compare.yourUsernameLabel}
+        <input name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      </label>
+      <button type="submit">{i18n.t.compare.readYourUsername}</button>
+    </form>
+    {#if readingMine}
+      <p role="status">{i18n.t.compare.readingYourUsername}</p>
+    {/if}
   {/if}
 </section>
 
@@ -218,6 +256,17 @@
   {:else}
     <ExportPicker onRead={onReadTheirs} onOpen={onOpenTheirCode} />
     <CodePicker onOpen={onOpenTheirCode} file={false} />
+    <p>{i18n.t.compare.orTheirUsername}</p>
+    <form onsubmit={readTheirUsername}>
+      <label>
+        {i18n.t.compare.usernameLabel}
+        <input name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" />
+      </label>
+      <button type="submit">{i18n.t.compare.readUsername}</button>
+    </form>
+    {#if reading}
+      <p role="status">{i18n.t.compare.readingUsername}</p>
+    {/if}
   {/if}
 </section>
 
