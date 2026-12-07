@@ -1,11 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildCatalog, type SetAnswers } from '#adapters/wikidata/catalog.ts';
+import { buildCatalog, type SetAnswers, spanishTitlesFrom } from '#adapters/wikidata/catalog.ts';
 import {
   attributeQuery,
   type FilmSet,
   filmSets,
   filmsQuery,
+  spanishTitlesQuery,
   titlesQuery,
 } from '#adapters/wikidata/queries.ts';
 import { ATTRIBUTES } from '#domain/catalog.ts';
@@ -138,6 +139,36 @@ describe('Wikidata catalog', () => {
   });
 });
 
+describe('Spanish titles', () => {
+  const films = [
+    { id: 'Q1', title: 'Undertow', otherTitles: ['Mar de fondo'] },
+    { id: 'Q2', title: 'White Noise Again', otherTitles: [] },
+  ].map((f) => ({
+    ...f,
+    year: 2026,
+    imdbId: null,
+    tmdbId: null,
+    directors: [],
+    cast: [],
+    countries: [],
+    composers: [],
+    genres: [],
+  }));
+  const csv = [
+    'f,v',
+    'http://www.wikidata.org/entity/Q1,Mar de fondo',
+    'http://www.wikidata.org/entity/Q2,Ruido blanco',
+    'http://www.wikidata.org/entity/Q2,Ruido blanco otra vez',
+    'http://www.wikidata.org/entity/Q3,Una película que no está',
+  ].join('\r\n');
+
+  it('keep apart only the titles a film does not already have, of films in the catalog', () => {
+    expect(spanishTitlesFrom([csv, csv], films)).toEqual({
+      Q2: ['Ruido blanco', 'Ruido blanco otra vez'],
+    });
+  });
+});
+
 describe('Wikidata queries', () => {
   const set: FilmSet = { class: 'Q11424', minSitelinks: 10, maxSitelinks: 11 };
 
@@ -160,6 +191,12 @@ describe('Wikidata queries', () => {
     // "The Empire Strikes Back" and "Se7en" are aliases on Wikidata, not labels or titles.
     expect(titlesQuery(set)).toContain('skos:altLabel ?v');
     expect(titlesQuery(set)).toContain("LANG(?v) IN ('en', 'mul')");
+  });
+
+  it('ask for the Spanish label and aliases apart, since the Buenos Aires cinemas give only that title', () => {
+    expect(spanishTitlesQuery(set)).toContain('rdfs:label ?v');
+    expect(spanishTitlesQuery(set)).toContain('skos:altLabel ?v');
+    expect(spanishTitlesQuery(set)).toContain("LANG(?v) IN ('es', 'es-419')");
   });
 
   it('cover every film with 5 or more sitelinks, with no gap and no overlap', () => {
