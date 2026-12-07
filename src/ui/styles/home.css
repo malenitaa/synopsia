@@ -88,7 +88,7 @@
 .home .front {
   position: relative;
   z-index: 10;
-  margin-top: calc(5 * 5.4cqw);
+  margin-top: calc(6 * 5.4cqw);
   display: flex;
   color: var(--ink);
   filter: drop-shadow(1.8cqw 2.1cqw 0 var(--shadow));

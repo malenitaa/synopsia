@@ -9,6 +9,8 @@ compatibility.
 
 ### Added
 
+- The showtimes are on the home page: a ticket of their own in the stack and a line among the
+  tools. On a wide screen the header of the home page lists every tool, like the other pages.
 - An address with no page shows a page of our own, with the way back to the tickets, instead
   of bare text.
 - Your profile code as a link, at `/code`: whoever opens it lands on the comparison with your
