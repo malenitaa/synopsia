@@ -8,7 +8,28 @@ import { defineConfig } from 'vitest/config';
 const adapter = process.env.VERCEL ? vercel() : node();
 
 export default defineConfig({
-  plugins: [sveltekit({ adapter })],
+  plugins: [
+    sveltekit({
+      adapter,
+      // Everything the site loads comes from its own origin: posters and photos go through our
+      // server, and nothing is embedded from elsewhere. Styles allow inline because Svelte
+      // writes style attributes; scripts do not, and SvelteKit's own get a nonce.
+      csp: {
+        mode: 'auto',
+        directives: {
+          'default-src': ['self'],
+          'script-src': ['self'],
+          'style-src': ['self', 'unsafe-inline'],
+          'img-src': ['self', 'data:'],
+          'connect-src': ['self'],
+          'object-src': ['none'],
+          'base-uri': ['self'],
+          'form-action': ['self'],
+          'frame-ancestors': ['none'],
+        },
+      },
+    }),
+  ],
   test: {
     include: ['test/**/*.test.ts'],
     environment: 'node',

@@ -1,0 +1,25 @@
+// How many pages one caller may read from Letterboxd through us in a window, so the endpoint
+// cannot be used to read Letterboxd at scale. It lives in the memory of one server instance,
+// so it slows a scraper down rather than stopping one; a limit at the edge of the host is the
+// one that holds across instances.
+
+// Past this many callers, the ones whose window is over are forgotten.
+const PRUNE_AT = 10_000;
+
+/** A function that says, for a caller, whether they may read one more page now. */
+export function rateLimit(max: number, windowMs: number, now: () => number = Date.now) {
+  const seen = new Map<string, { count: number; until: number }>();
+  return (caller: string): boolean => {
+    const t = now();
+    if (seen.size > PRUNE_AT) {
+      for (const [key, entry] of seen) if (entry.until <= t) seen.delete(key);
+    }
+    const entry = seen.get(caller);
+    if (!entry || entry.until <= t) {
+      seen.set(caller, { count: 1, until: t + windowMs });
+      return true;
+    }
+    entry.count += 1;
+    return entry.count <= max;
+  };
+}

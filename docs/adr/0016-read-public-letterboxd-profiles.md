@@ -29,11 +29,20 @@ page keeps any one request small, within a host's time limit, and gentle on Lett
 - The read says who it is and why in its `User-Agent`, and does nothing to get around a block:
   no proxies, no fake browser, no retries to dodge a refusal. If Letterboxd refuses, the read
   fails and the person is told.
-- A read pulls at most 20 pages (about 1,400 films), one at a time, and each page is cached an
-  hour, so one comparison cannot pull an unbounded profile or read the same page twice.
+- A read pulls at most 20 pages (about 1,400 films), one at a time, so one comparison cannot
+  pull an unbounded profile.
+- The browser asks for each page with a POST that carries the username in its body, so the
+  username stays out of the address and of the host's request logs. The answer is not kept in
+  a shared cache: a CDN that kept it would store the person's films, and would tell anyone who
+  asks whether that profile was looked up in the last hour.
+- One caller reads at most 100 pages in ten minutes, counted by address in the server's memory,
+  so the endpoint cannot be used to read Letterboxd at scale through synopsia. The count lives
+  in one server instance; a rate limit at the edge of the host is the one that holds across
+  instances.
 - A username that is not a Letterboxd username is refused before any request, so nothing else
   can ride in the URL.
-- The server still stores and logs nothing: not the username, not the films.
+- The server still stores and logs nothing: not the username, not the films. The only thing it
+  keeps is the page count of each address, for ten minutes.
 
 ## What this changes from ADR-0006
 

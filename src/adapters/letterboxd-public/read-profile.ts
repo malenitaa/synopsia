@@ -15,7 +15,7 @@ export type LetterboxdError = {
 export const USERNAME = /^[a-z0-9_]{1,30}$/i;
 // How many pages one read may pull, so a huge profile cannot go on forever. 20 pages of 72 is
 // about 1,400 films.
-const MAX_PAGES = 20;
+export const MAX_PAGES = 20;
 
 /** Gets one parsed /films page of a user, or says it is missing or cannot be reached. */
 export type GetPage = (
