@@ -8,7 +8,7 @@ Aires showtimes.**
 > watchlist, compares two people with an interval, recommends films, finds similar films and
 > builds a profile code. Showtimes and people with your taste are still to come:
 > [CHANGELOG.md](CHANGELOG.md) lists what exists. The roadmap is in
-> [Issues](https://github.com/malenitaa/afinidad/issues). synopsia is not affiliated with
+> [Issues](https://github.com/malenitaa/synopsia/issues). synopsia is not affiliated with
 > Letterboxd.
 
 ## What it does
@@ -67,7 +67,7 @@ npm run dev         # http://localhost:5173
 
 ## Roadmap, contributing, security
 
-- **Roadmap:** [Issues](https://github.com/malenitaa/afinidad/issues).
+- **Roadmap:** [Issues](https://github.com/malenitaa/synopsia/issues).
 - **Contributing:** [CONTRIBUTING.md](CONTRIBUTING.md).
 - **Security:** [SECURITY.md](SECURITY.md), to report in private.
 - **Changes:** [CHANGELOG.md](CHANGELOG.md).

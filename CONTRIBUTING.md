@@ -8,7 +8,7 @@ the approach. Issues labelled `ready` can be started right away.
 You need Node 24 and npm 11.
 
 ```sh
-git clone https://github.com/malenitaa/afinidad.git && cd afinidad
+git clone https://github.com/malenitaa/synopsia.git && cd synopsia
 npm ci
 npm test
 ```

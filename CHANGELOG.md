@@ -93,4 +93,4 @@ compatibility.
 - The username form cannot put a username in the address, every answer asks for HTTPS, and the
   page limit counts an IPv6 caller by its /64.
 
-[Unreleased]: https://github.com/malenitaa/afinidad/commits/main
+[Unreleased]: https://github.com/malenitaa/synopsia/commits/main

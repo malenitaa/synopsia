@@ -56,7 +56,7 @@ INF no leaks found
 The history holds no secret: `TMDB_TOKEN=` appears only empty in `.env.example`, and the
 local Vercel settings, the internal notes, `data/`, `build/` and `.env` are ignored.
 
-What the audit of [PR #126](https://github.com/malenitaa/afinidad/pull/126) fixed holds (it
+What the audit of [PR #126](https://github.com/malenitaa/synopsia/pull/126) fixed holds (it
 moved the Letterboxd read from a cached GET with the username in the address to a limited
 POST): the old `GET /api/letterboxd/[username]` route is gone
 from `main`, a page request is exactly `{ username, page }` with a page from 1 to 20, the

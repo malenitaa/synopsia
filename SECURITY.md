@@ -5,7 +5,7 @@ How to report a security or privacy problem in synopsia, and what this policy co
 ## Report a problem
 
 Use GitHub's private form:
-`https://github.com/malenitaa/afinidad/security/advisories/new`. Do not open a public issue.
+`https://github.com/malenitaa/synopsia/security/advisories/new`. Do not open a public issue.
 
 Include what happens, how to reproduce it and what data is exposed. We reply within a week.
 When the fix ships, the advisory is published with credit to the person who reported it.
