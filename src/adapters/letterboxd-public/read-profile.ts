@@ -61,7 +61,7 @@ export async function readLetterboxdProfile(
     value: {
       source: 'letterboxd',
       scale: LETTERBOXD,
-      watched: once.map((film) => ({ ...film, liked: false, rewatches: 0 })),
+      watched: once.map((film) => ({ ...film, rewatches: 0 })),
       watchlist: [],
     },
   };
