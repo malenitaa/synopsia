@@ -13,6 +13,11 @@ compatibility.
   day and publishes one file the showtimes page can read instead of Sitedigo's, with each cinema
   linked to its page for the film. Films are recognized by their Spanish title, now kept from
   Wikidata, or by their TMDB id (`docs/adr/0023`).
+- Films from an IMDb export are found in the catalog by the id IMDb gives them, so a film whose
+  IMDb title or year differs from the catalog's is no longer left out. The lookup now carries
+  that id next to the title and the year, and still nothing about you.
+- A director's card in what you have in common turns, by tap or keyboard, to name the films each
+  of you rated above your own average.
 - The showtimes are on the home page: a ticket of their own in the stack and a line among the
   tools. On a wide screen the header of the home page lists every tool, like the other pages.
 - An address with no page shows a page of our own, with the way back to the tickets, instead
@@ -83,6 +88,8 @@ compatibility.
 
 ### Fixed
 
+- The director cards no longer show a light line along their edge, and a portrait framed tight
+  on the face is no longer cut at the mouth.
 - A profile read by its Letterboxd username keeps the likes: the hearts on the profile's films
   were left out, so the history was not the one an export gives.
 - The home page on a phone: the stub of the front ticket tears with a tap and lies just under its

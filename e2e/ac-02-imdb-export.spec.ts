@@ -17,7 +17,16 @@ test.describe('AC-02 · IMDb export', () => {
 
     await expect(page.getByTestId('summary')).toHaveText(/Watched\s*3\s*Rated\s*3/);
     await expect(page.getByTestId('recognition')).toBeVisible();
-    // Only titles and years go to the catalog lookup: no rating and no IMDb id.
-    expect(bodies.join('\n')).not.toMatch(/tt9000001|Your Rating|"rating"/);
+    // The catalog lookup carries the title, the year and the id IMDb gives each film, so a
+    // film is found even under another title. No rating, date or other column goes with them.
+    const lookup = bodies.find((body) => body.includes('"films"')) ?? '{}';
+    expect(JSON.parse(lookup)).toEqual({
+      films: [
+        { title: 'The Lighthouse of the South', year: 2019, imdbId: 'tt9000001' },
+        { title: 'Fog, Again', year: 2021, imdbId: 'tt9000002' },
+        { title: 'A Film With "Quotes"', year: 1987, imdbId: 'tt9000003' },
+      ],
+    });
+    expect(bodies.join('\n')).not.toMatch(/Your Rating|"rating"|2025-03-14|imdb\.com|Director/);
   });
 });

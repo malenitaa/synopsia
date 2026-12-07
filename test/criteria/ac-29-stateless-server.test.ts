@@ -77,4 +77,20 @@ describe('AC-29 · stateless server', () => {
     }
     expect(answerCandidates(INDEX, { films: [{ title: 'Known', year: 2000 }] }).status).toBe(200);
   });
+
+  it('given a film from an IMDb export, when it is looked up, then the request carries its title, its year and the id of the film, and nothing about the person', () => {
+    const film = { title: 'Known', year: 2000, imdbId: 'tt9000001' };
+    expect(answerCandidates(INDEX, { films: [film] }).status).toBe(200);
+    const notAFilmId = [
+      { ...film, imdbId: 'ur9000001' },
+      { ...film, imdbId: 'tt' },
+      { ...film, imdbId: `tt${'9'.repeat(40)}` },
+      { ...film, imdbId: 9000001 },
+      { ...film, imdbId: null },
+      { ...film, rating: 8 },
+    ];
+    for (const bad of notAFilmId) {
+      expect(answerCandidates(INDEX, { films: [bad] }).status, JSON.stringify(bad)).toBe(400);
+    }
+  });
 });
