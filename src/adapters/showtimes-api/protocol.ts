@@ -8,10 +8,23 @@ export const SHOWTIMES_PATH = '/api/showtimes';
 const isObject = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x);
 const isText = (x: unknown): x is string => typeof x === 'string' && x !== '';
+// A link is rendered as an address on the page: only https ones are kept.
+const isHttps = (x: unknown): x is string => {
+  try {
+    return typeof x === 'string' && new URL(x).protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
 
 function readScreening(x: unknown): Screening | null {
   if (!isObject(x) || !isText(x.cinema) || !isText(x.day) || !isText(x.time)) return null;
-  return { cinema: x.cinema, day: x.day, time: x.time };
+  const screening: Screening = { cinema: x.cinema, day: x.day, time: x.time };
+  if (x.link !== undefined) {
+    if (!isHttps(x.link)) return null;
+    screening.link = x.link;
+  }
+  return screening;
 }
 
 function readFilm(x: unknown): FilmOnTheBill | null {
@@ -33,7 +46,17 @@ function readFilm(x: unknown): FilmOnTheBill | null {
 export function readShowtimesResponse(body: unknown): Billboard | null {
   if (!isObject(body) || !isText(body.updated) || !Array.isArray(body.films)) return null;
   if (!Array.isArray(body.missing) || !body.missing.every(isText)) return null;
+  if (!Array.isArray(body.credits)) return null;
+  const credits = body.credits.map((c) =>
+    isObject(c) && isText(c.name) && isHttps(c.url) ? { name: c.name, url: c.url } : null,
+  );
+  if (credits.some((c) => c === null)) return null;
   const films = body.films.map(readFilm);
   if (films.some((f) => f === null)) return null;
-  return { updated: body.updated, films: films as FilmOnTheBill[], missing: body.missing };
+  return {
+    updated: body.updated,
+    credits: credits as Billboard['credits'],
+    films: films as FilmOnTheBill[],
+    missing: body.missing,
+  };
 }

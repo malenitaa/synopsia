@@ -38,6 +38,7 @@ const on = (catalog: CatalogFilm | null, title = catalog?.title ?? 'Unknown'): F
 
 const BILL: Billboard = {
   updated: '2026-12-07T10:00:00',
+  credits: [],
   missing: [],
   films: [
     on(horror(100)),

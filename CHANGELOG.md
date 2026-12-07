@@ -9,6 +9,10 @@ compatibility.
 
 ### Added
 
+- Our own Buenos Aires showtimes: a scheduled job reads Atlas and Cinemark Hoyts a few times a
+  day and publishes one file the showtimes page can read instead of Sitedigo's, with each cinema
+  linked to its page for the film. Films are recognized by their Spanish title, now kept from
+  Wikidata, or by their TMDB id (`docs/adr/0023`).
 - Your profile code as a link, at `/code`: whoever opens it lands on the comparison with your
   code already in. The code rides after the `#` of the link, so it never reaches the server
   (`docs/adr/0022`).

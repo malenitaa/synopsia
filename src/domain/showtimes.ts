@@ -11,6 +11,8 @@ export interface Screening {
   day: string;
   /** The time in Buenos Aires, as HH:MM. */
   time: string;
+  /** The cinema's own page for the film, when the source gives one. */
+  link?: string;
 }
 
 export interface FilmOnTheBill {
@@ -26,6 +28,8 @@ export interface FilmOnTheBill {
 export interface Billboard {
   /** When the source last read the cinemas, as it says it. */
   updated: string;
+  /** Who gathered the showtimes, to credit with a link. */
+  credits: { name: string; url: string }[];
   films: FilmOnTheBill[];
   /** The cinemas the source could not read this time: their films are missing. */
   missing: string[];

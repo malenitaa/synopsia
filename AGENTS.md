@@ -28,6 +28,9 @@ This file is for agents and people who develop synopsia. To use synopsia, read t
   `npm run labels` rewrites it.
 - `catalog/people.json.gz`: the TMDB id of the directors and cast who have a name, also from
   Wikidata, to show their photo; `npm run people` rewrites it.
+- `catalog/spanish-titles.json.gz`: the Spanish titles of the catalog's films, also from
+  Wikidata, apart from the catalog so they do not make an export's titles ambiguous; only the
+  showtimes job reads them. `npm run catalog` rewrites it.
 - `movielens/`: the reference population, the table of similar films and the table of how
   many people rated three or more films of each director and cast member above their mean,
   the app ships with, compressed, with the notice of their license. They are aggregates of MovieLens 32M,
@@ -39,7 +42,8 @@ This file is for agents and people who develop synopsia. To use synopsia, read t
   `data/population/`, with the notice of its license. `build-similar.ts` builds the table of
   similar films from MovieLens 32M, `build-rarity.ts` the table of how many people rated three or more
   films of each director and cast member above their mean, and `build-labels.ts`
-  asks Wikidata for the names shown next to them.
+  asks Wikidata for the names shown next to them. `build-showtimes.ts` reads the cinema chains
+  into `data/showtimes/`; the `showtimes` workflow runs it and publishes the file.
 - `docs/`: methodology and decisions (`docs/adr/`).
 
 ## Build and test
@@ -49,13 +53,14 @@ npm test            # Vitest: unit and integration
 npm run lint        # Biome + svelte-check + public tree
 npm run test:e2e    # Playwright
 npm run build       # production build in build/
-npm run catalog     # builds the catalog from Wikidata: about 130 queries, several minutes
+npm run catalog     # builds the catalog from Wikidata: about 150 queries, several minutes
 npm run population  # builds data/population/ from data/movielens/ml-32m/ and the catalog;
                     # fitting the taste profile takes about 45 minutes
 npm run similar     # builds data/population/similar.json: about 3 minutes, 3.6 GB of memory
 npm run rarity      # builds data/population/rarity.json: about a minute
 npm run labels      # builds data/catalog/labels.json from Wikidata: about 115 queries
 npm run people      # builds data/catalog/people.json from Wikidata: about 170 queries
+npm run showtimes   # reads the cinema chains into data/showtimes/: about 20 requests
 ```
 
 ## Conventions
@@ -66,7 +71,8 @@ npm run people      # builds data/catalog/people.json from Wikidata: about 170 q
   in a component: they live in the catalog `src/ui/i18n/en.ts`. The site is in English only.
 - Film titles are data: render them with `translate="no"`.
 - The model never uses TMDB data: film attributes come from the Wikidata catalog. TMDB is
-  only for showing posters, synopses and photos of people.
+  only for showing posters, synopses and photos of people, and, in the showtimes job, for the
+  id of a film the catalog does not find by its Spanish title (ADR-0023).
 - No personal statistics: a person's taste is shown only inside a comparison between people,
   never as a page of their own most-watched counts or a year in review.
 - MovieLens: only `ml-32m`, and the dataset is never versioned. The aggregates derived from it

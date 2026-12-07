@@ -28,7 +28,8 @@
     "similar": "node scripts/build-similar.ts",
     "rarity": "node scripts/build-rarity.ts",
     "labels": "node scripts/build-labels.ts",
-    "people": "node scripts/build-people.ts"
+    "people": "node scripts/build-people.ts",
+    "showtimes": "node scripts/build-showtimes.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

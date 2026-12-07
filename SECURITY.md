@@ -64,6 +64,16 @@ around a block. It sends nothing about the person who opens the page, and it kee
 memory only to answer the next requests. The file is data: each row is checked before it is
 shown, and a file over 16 MB is not read. See [ADR-0021](docs/adr/0021-showtimes-from-sitedigo.md).
 
+## What it reads from the cinemas
+
+A scheduled job, never a visitor, reads the showtimes of the cinema chains four times a day: one
+request per page, a second apart, with a user agent that names synopsia and how to reach us, and
+no retry. A chain that answers with a block or a challenge is left out, not worked around. The
+job looks up in TMDB, by title and year, the films the catalog does not find, and keeps only the
+TMDB id. It publishes one file, which the server reads like Sitedigo's and checks row by row; a
+link to a cinema's page is kept only if it is https. See
+[ADR-0023](docs/adr/0023-our-own-showtimes.md).
+
 ## Scope
 
 It counts as a vulnerability:

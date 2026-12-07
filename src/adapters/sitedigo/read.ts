@@ -12,10 +12,16 @@ export const USER_AGENT =
 /** The file is about 2 MB for a month of showtimes; one many times that is not it. */
 export const MAX_BYTES = 16 * 1024 * 1024;
 
-/** The parsed file, or null when it could not be read, whatever the reason. */
-export async function fetchSitedigo(send: typeof fetch = fetch): Promise<unknown | null> {
+/**
+ * The parsed file, or null when it could not be read, whatever the reason. Our own showtimes
+ * file is read the same way, from where the scheduled job publishes it.
+ */
+export async function fetchSitedigo(
+  send: typeof fetch = fetch,
+  url: string = SITEDIGO_URL,
+): Promise<unknown | null> {
   try {
-    const response = await send(SITEDIGO_URL, {
+    const response = await send(url, {
       headers: { 'user-agent': USER_AGENT, accept: 'application/json' },
       signal: AbortSignal.timeout(15_000),
     });
@@ -28,7 +34,7 @@ export async function fetchSitedigo(send: typeof fetch = fetch): Promise<unknown
 }
 
 /** The body as text, or null as soon as it passes `max` bytes. */
-async function textUpTo(response: Response, max: number): Promise<string | null> {
+export async function textUpTo(response: Response, max: number): Promise<string | null> {
   const reader = response.body?.getReader();
   if (!reader) return '';
   const chunks: Uint8Array[] = [];
