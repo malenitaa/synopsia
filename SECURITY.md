@@ -64,6 +64,14 @@ around a block. It sends nothing about the person who opens the page, and it kee
 memory only to answer the next requests. The file is data: each row is checked before it is
 shown, and a file over 16 MB is not read. See [ADR-0021](docs/adr/0021-showtimes-from-sitedigo.md).
 
+## What checks that the site is up
+
+Every ten minutes a scheduled workflow of this repository, on a GitHub runner, asks the site
+for `/health` and for the home page: two plain GET requests with a user agent that says what
+it is, and nothing about anyone. It keeps no answer and prints only a path and a status. When
+either fails the run fails, and GitHub notifies the owner of the repository; no other service
+watches the site. See `scripts/uptime.sh` and `.github/workflows/uptime.yml`.
+
 ## Scope
 
 It counts as a vulnerability:
