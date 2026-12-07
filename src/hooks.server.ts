@@ -13,11 +13,12 @@ export const handleError: HandleServerError = (caught) => {
 };
 
 // Every answer says not to guess its type, so an image that is not one is never run as a page;
-// sends no referrer to the sites it links to; and turns off what the site never uses. The
+// asks the browser to come back only over HTTPS; sends no referrer to the sites it links to; and turns off what the site never uses. The
 // content security policy is set in vite.config.ts, where SvelteKit adds its nonces.
 export const handle: Handle = async ({ event, resolve }) => {
   const response = await resolve(event);
   response.headers.set('x-content-type-options', 'nosniff');
+  response.headers.set('strict-transport-security', 'max-age=31536000');
   response.headers.set('referrer-policy', 'no-referrer');
   response.headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
   return response;

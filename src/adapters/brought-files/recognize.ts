@@ -22,11 +22,15 @@ const IMDB_COLUMNS = ['Const', 'Your Rating', 'Title Type'];
 const LETTERBOXD_COLUMNS = ['Name', 'Year', 'Letterboxd URI'];
 const CODE = /^(?:synopsia|afinidad)\d+\./;
 
+const SNIFF_BYTES = 64 * 1024;
+
 type Kind = 'zip' | 'imdb' | 'letterboxd-csv' | 'code' | 'unknown';
 
 function kindOf(bytes: Uint8Array, codes: boolean): Kind {
   if (bytes[0] === 0x50 && bytes[1] === 0x4b) return 'zip';
-  const text = new TextDecoder().decode(bytes);
+  // What a file is shows in its first line, so only its head is decoded: a large file that is
+  // not an export is told apart without reading all of it.
+  const text = new TextDecoder().decode(bytes.subarray(0, SNIFF_BYTES));
   if (CODE.test(text.replace(/^﻿/, '').trimStart())) return codes ? 'code' : 'unknown';
   const header = parseCsv(text.slice(0, text.indexOf('\n') + 1 || undefined))[0] ?? [];
   if (IMDB_COLUMNS.every((c) => header.includes(c))) return 'imdb';

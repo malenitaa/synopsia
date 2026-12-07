@@ -6,13 +6,13 @@ import type { Film } from '#domain/history.ts';
 
 export const CANDIDATES_PATH = '/api/catalog/candidates';
 export const MAX_FILMS_PER_REQUEST = 2000;
-const MAX_TITLE = 300;
+export const MAX_TITLE = 300;
 
 const isObject = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x);
 const hasOnly = (x: Record<string, unknown>, keys: readonly string[]) =>
   Object.keys(x).length === keys.length && keys.every((k) => k in x);
-const isYear = (x: unknown): x is number =>
+export const isYear = (x: unknown): x is number =>
   typeof x === 'number' && Number.isInteger(x) && x >= 1000 && x <= 9999;
 const isStrings = (x: unknown): x is string[] =>
   Array.isArray(x) && x.every((s) => typeof s === 'string');

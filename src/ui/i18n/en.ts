@@ -33,9 +33,9 @@ export const en = {
     similar: 'Similar films',
   },
   home: {
-    pageTitle: 'synopsia · Film taste tools for your Letterboxd export',
+    pageTitle: 'synopsia · Film taste tools from your own export',
     metaDescription:
-      'Compare your film taste with a friend, get recommendations and pick what to watch, from your own Letterboxd export. No account, nothing uploaded.',
+      'Compare your film taste with a friend, get recommendations and pick what to watch, from your own Letterboxd or IMDb export. No account, nothing uploaded.',
     ticket: {
       stackLabel: 'A ticket for each tool',
       club: 'Film club',
@@ -112,7 +112,7 @@ export const en = {
       },
     },
     band: ['Film club', 'Six film tools on your own export', 'No account, no upload'],
-    tagline: 'Film tools that run on your own Letterboxd export.',
+    tagline: 'Film tools that run on your own export.',
     intro:
       'Compare your taste with someone, get recommendations and pick what to watch. Your export is read in your browser and is never uploaded.',
     startHeading: 'How to start',

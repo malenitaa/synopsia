@@ -236,7 +236,9 @@
   {:else}
     <ExportPicker onRead={onReadMine} />
     <p>{i18n.t.compare.orYourUsername}</p>
-    <form onsubmit={readMyUsername}>
+    <!-- Sent before the page is ready, a form without a method would put the username in the
+         address, and from there in the host's logs: by POST it never does. -->
+    <form method="post" onsubmit={readMyUsername}>
       <label>
         {i18n.t.compare.yourUsernameLabel}
         <input name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" />
@@ -257,7 +259,7 @@
     <ExportPicker onRead={onReadTheirs} onOpen={onOpenTheirCode} />
     <CodePicker onOpen={onOpenTheirCode} file={false} />
     <p>{i18n.t.compare.orTheirUsername}</p>
-    <form onsubmit={readTheirUsername}>
+    <form method="post" onsubmit={readTheirUsername}>
       <label>
         {i18n.t.compare.usernameLabel}
         <input name="username" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" />

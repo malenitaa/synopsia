@@ -3,6 +3,24 @@
 // so it slows a scraper down rather than stopping one; a limit at the edge of the host is the
 // one that holds across instances.
 
+/**
+ * Who is counted for an address. One IPv6 subscriber usually holds a whole /64, so the first
+ * four groups count as one caller; an IPv4 address, plain or mapped into IPv6, is itself.
+ */
+export function callerOf(address: string): string {
+  if (!address.includes(':') || /^::ffff:\d+\.\d+\.\d+\.\d+$/i.test(address)) return address;
+  const [head = '', tail = ''] = address.toLowerCase().split('::');
+  const left = head === '' ? [] : head.split(':');
+  const right = tail === '' ? [] : tail.split(':');
+  const groups = address.includes('::')
+    ? [...left, ...Array(Math.max(0, 8 - left.length - right.length)).fill('0'), ...right]
+    : left;
+  return `${groups
+    .slice(0, 4)
+    .map((g) => g.replace(/^0+(?=.)/, ''))
+    .join(':')}::/64`;
+}
+
 // Past this many callers, the ones whose window is over are forgotten.
 const PRUNE_AT = 10_000;
 

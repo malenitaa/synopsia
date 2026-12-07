@@ -9,6 +9,8 @@ export const GET: RequestHandler = async ({ params }) => {
   return new Response(photo.bytes, {
     headers: {
       'content-type': photo.type,
+      // Opened on its own, the image can run nothing.
+      'content-security-policy': "default-src 'none'; sandbox",
       // A person keeps their photo a long while: the browser and the host's cache keep it.
       'cache-control': 'public, max-age=86400, s-maxage=2592000',
     },
