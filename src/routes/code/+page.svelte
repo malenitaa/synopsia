@@ -5,19 +5,27 @@
   import Seo from '#ui/Seo.svelte';
   import { codeContentsDescription } from '#ui/messages.ts';
   import { session } from '#ui/session.svelte.ts';
-  import { buildProfileCode } from '../../composition.ts';
+  import { page } from '$app/state';
+  import { buildProfileCode, profileCodeLink } from '../../composition.ts';
 
   const i18n = useI18n();
   // It starts at the minimum: sharing ratings is a decision, not the default.
   let level = $state<CodeLevel>('watchlist');
   let copiedCode = $state<string | null>(null);
+  let copiedLink = $state<string | null>(null);
 
   const code = $derived(session.history ? buildProfileCode(session.history, level) : '');
+  const link = $derived(profileCodeLink(page.url.origin, code));
   const contents = $derived(session.history ? codeContents(session.history, level) : null);
 
   async function copy() {
     await navigator.clipboard.writeText(code);
     copiedCode = code;
+  }
+
+  async function copyLink() {
+    await navigator.clipboard.writeText(link);
+    copiedLink = link;
   }
 </script>
 
@@ -44,6 +52,12 @@
   </fieldset>
 
   <p data-testid="contents">{codeContentsDescription(i18n.t, contents)}</p>
+
+  <p>{i18n.t.code.linkIntro}</p>
+  <button type="button" onclick={copyLink}>
+    {copiedLink === link ? i18n.t.code.copied : i18n.t.code.copyLink}
+  </button>
+  <a data-testid="code-link" href={link} translate="no">{i18n.t.code.openLink}</a>
 
   <!-- "Copied" only while what was copied is the code on screen. -->
   <button type="button" onclick={copy}>
