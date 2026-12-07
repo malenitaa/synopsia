@@ -18,6 +18,7 @@ import { httpCandidatePool, httpPopulation } from '#adapters/population-api/http
 import { buildCode, openCode } from '#adapters/profile-code/profile-code.ts';
 import { seededRandom, systemSeed } from '#adapters/random/seeded-random.ts';
 import { httpRarity } from '#adapters/rarity-api/http-rarity.ts';
+import { httpShowtimes } from '#adapters/showtimes-api/http-showtimes.ts';
 import { httpSimilarFilms } from '#adapters/similar-api/http-similar.ts';
 import type { SimilarBody } from '#adapters/similar-api/protocol.ts';
 import type { PlaceAmongPairs } from '#domain/among-pairs.ts';
@@ -53,6 +54,12 @@ import {
 } from '#domain/in-common.ts';
 import { type Recommendation, recommend } from '#domain/recommendations.ts';
 import type { CodeError, CodeLevel, SharedProfile } from '#domain/shared-profile.ts';
+import {
+  type Billboard,
+  type OrderedBill,
+  orderTheBill,
+  type ShowtimesError,
+} from '#domain/showtimes.ts';
 import { searchFilms } from '#domain/similar-films.ts';
 import type { CatalogError } from '#ports/catalog.ts';
 import type { Random } from '#ports/random.ts';
@@ -320,4 +327,27 @@ export async function cardsFor(films: readonly Film[]): Promise<CardOf[]> {
       return card.ok ? { card: card.value, hasPoster: catalog.tmdbId !== null } : null;
     }),
   );
+}
+
+/** The films on in Buenos Aires this week. The request carries nothing about the person. */
+export function showtimesOfTheWeek(): Promise<Result<Billboard, ShowtimesError>> {
+  return httpShowtimes().read();
+}
+
+/**
+ * The films on the bill in the order of a person's taste, computed in the browser like the
+ * recommendations. Null when the catalog or the population cannot be reached.
+ */
+export async function orderTheBillFor(
+  billboard: Billboard,
+  history: History,
+): Promise<OrderedBill | null> {
+  population ??= httpPopulation().load();
+  const [loaded, recognition] = await Promise.all([population, recognizeFilmsOf(history)]);
+  if (!loaded.ok) population = undefined;
+  if (!loaded.ok || !recognition.ok) return null;
+  const recognized = new Map<string, CatalogFilm>(
+    recognition.value.recognized.map((r) => [filmKey(r.film), r.catalog]),
+  );
+  return orderTheBill(billboard, history, recognized, loaded.value.population);
 }

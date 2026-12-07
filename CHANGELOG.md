@@ -9,6 +9,10 @@ compatibility.
 
 ### Added
 
+- Buenos Aires showtimes at `/showtimes`: the films on in the city's cinemas over the next seven
+  days, with cinema, day and time, read from Sitedigo. With your export they come in the order your
+  taste predicts, each with its range of stars. If the listings cannot be read, the page says so
+  and points to the tools that pick among single films (`docs/adr/0021`).
 - Compare with someone by their Letterboxd username at `/compare`, so they do not have to send
   an export: synopsia reads their public profile for you. It reads only public film lists and
   ratings, says who it is, and stores nothing; it is against Letterboxd's terms (`docs/adr/0018`).

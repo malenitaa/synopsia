@@ -19,6 +19,7 @@ export default defineConfig({
       SIMILAR_FILE: 'test/fixtures/population/similar.json',
       LABELS_FILE: 'test/fixtures/catalog/labels.json',
       RARITY_FILE: 'test/fixtures/population/rarity.json',
+      SHOWTIMES_FILE: 'test/fixtures/showtimes/sitedigo.json',
     },
     reuseExistingServer: !process.env.CI,
   },

@@ -24,3 +24,4 @@ One line per decision record, newest last. The status is the one each record sta
 | [0018](0018-read-public-letterboxd-profiles.md)        | synopsia reads public Letterboxd profiles, by the person's request                   | accepted, replaces ADR-0006                                      |
 | [0019](0019-one-odd-row-does-not-sink-the-rest.md)     | One odd row does not sink the rest                                                   | accepted                                                         |
 | [0020](0020-hardening-after-the-december-audit.md)     | Hardening after the December audit                                                   | accepted                                                         |
+| [0021](0021-showtimes-from-sitedigo.md)                | The Buenos Aires showtimes come from the file Sitedigo publishes                     | accepted, pending Sitedigo's reply                               |

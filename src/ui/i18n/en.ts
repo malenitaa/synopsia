@@ -31,6 +31,7 @@ export const en = {
     group: 'Pick as a group',
     recommendations: 'Watch next',
     similar: 'Similar films',
+    showtimes: 'Showtimes',
   },
   home: {
     pageTitle: 'synopsia · Film taste tools from your own export',
@@ -153,6 +154,7 @@ export const en = {
       'The catalog id of the film you pick in Similar films, and of the film the dice picks and the three options of a group, to show their directors, poster and synopsis, and of the few films a comparison shows with their poster. Our server asks TMDB for the poster; your browser never does.',
       'When you compare, the Wikidata ids of the directors and cast shown, to get their names. They come from the films already looked up in the catalog, and no rating goes with them.',
       'The reference data is the same for every visitor: the request that gets it carries nothing about you.',
+      'The showtimes are the same for every visitor too: our server reads them from Sitedigo, and the request that gets them carries nothing about you. Their order for your taste is worked out in your browser.',
       'A Letterboxd username you give to compare with: the server reads that public profile\x27s films and ratings from Letterboxd, and does not store them, not even in a cache. To stop anyone from using it to read Letterboxd at scale, it counts how many pages each address asks for, and forgets the count after ten minutes.',
     ],
     neverHeading: 'What is never stored',
@@ -266,6 +268,42 @@ export const en = {
     loading: 'Working out your recommendations…',
     unavailable:
       'Recommendations are not available right now: they need the film catalog and the reference population, and one of them could not be reached.',
+  },
+  showtimes: {
+    pageTitle: 'What is on in Buenos Aires · synopsia',
+    metaDescription:
+      'Films on in Buenos Aires cinemas this week, with the cinema, day and time of each screening, in the order your Letterboxd ratings predict you would like them.',
+    heading: 'What is on in Buenos Aires',
+    intro:
+      'Films on in Buenos Aires cinemas from today to six days from now, with the cinema, day and time of each screening.',
+    creditBefore: 'Showtimes gathered by ',
+    creditAfter: (updated: string) =>
+      `, updated ${updated}. Check the time with the cinema before you go.`,
+    ordered:
+      'In the order your taste profile predicts you would like them, each with the range where your rating would land.',
+    needExport:
+      'Bring your Letterboxd export to see them in the order your taste predicts you would like them.',
+    orderUnavailable:
+      'The order for your taste is not available right now, so they are shown by title: it needs the film catalog and the reference population, and one of them could not be reached.',
+    alsoOnHeading: 'Also on',
+    alsoOn:
+      'Films you already watched, or that we could not find in our film catalog, so there is no prediction for them.',
+    screenings: (n: number, cinemas: number) =>
+      `${n} ${n === 1 ? 'screening' : 'screenings'} in ${cinemas} ${cinemas === 1 ? 'cinema' : 'cinemas'}`,
+    day: (day: string) =>
+      new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+        timeZone: 'UTC',
+      }),
+    missing: (...cinemas: string[]) =>
+      `This time the source could not read all the listings of ${joined(cinemas)}, so some of their films may be missing.`,
+    nothingOn: 'The source lists no screenings for these days.',
+    ordering: 'Working out the order for your taste…',
+    loading: 'Reading the showtimes…',
+    unavailable: 'We could not read the showtimes right now.',
+    pickAmongFilms: 'You can still pick among single films:',
   },
   compare: {
     pageTitle: 'Compare · synopsia',

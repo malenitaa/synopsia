@@ -24,6 +24,7 @@ const SECTION: Record<string, { pageTitle: string; metaDescription: string }> = 
   '/import': en.import,
   '/privacy': en.privacy,
   '/recommendations': en.recommendations,
+  '/showtimes': en.showtimes,
   '/similar': en.similar,
 };
 
