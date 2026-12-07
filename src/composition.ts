@@ -166,7 +166,8 @@ type Named<T> = T & { name: string };
 
 /** The comparison of two tastes, with what they have in common and their favorites. */
 export type ComparedTaste = TasteComparison & {
-  inCommon: Named<InCommon>[];
+  /** `titles` are the films behind each count, by their catalog title, oldest first. */
+  inCommon: (Named<InCommon> & { titles: Record<'a' | 'b', Film[]> })[];
   favorites: Record<'a' | 'b', { director: Named<Favorite> | null; cast: Named<Favorite> | null }>;
   /** Whether the table of how common each match is could be had. */
   rarityKnown: boolean;
@@ -222,6 +223,14 @@ export async function tasteCompatibility(
     const name = names.get(x.id);
     return name === undefined ? null : { ...x, name };
   };
+  const catalogFilms = new Map(
+    [...recognized.a.values(), ...recognized.b.values()].map((film) => [film.id, film]),
+  );
+  const titled = (ids: readonly string[]): Film[] =>
+    ids
+      .flatMap((id) => catalogFilms.get(id) ?? [])
+      .map(({ title, year }) => ({ title, year }))
+      .sort((x, y) => (x.year ?? 0) - (y.year ?? 0) || (x.title < y.title ? -1 : 1));
   const side = (f: ReturnType<typeof favoritesOf>) => ({
     director: named(f.director),
     cast: named(f.cast),
@@ -230,7 +239,10 @@ export async function tasteCompatibility(
     ok: true,
     value: {
       ...result,
-      inCommon: shared.map(named).filter((x) => x !== null),
+      inCommon: shared
+        .map(named)
+        .filter((x) => x !== null)
+        .map((x) => ({ ...x, titles: { a: titled(x.liked.a), b: titled(x.liked.b) } })),
       favorites: { a: side(favorites.a), b: side(favorites.b) },
       rarityKnown: table.ok,
     },
