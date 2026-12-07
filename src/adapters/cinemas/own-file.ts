@@ -229,10 +229,11 @@ export function ownBillboardFrom(
   const given = (s.cinemas ?? {}) as Record<string, unknown>;
   const shown = new Set(films.flatMap((f) => f.screenings.map((x) => x.cinema)));
   const known = placesOf(shown);
-  const cinemas: Record<string, Place> = {};
-  for (const cinema of shown) {
-    const place = placeIn(Object.hasOwn(given, cinema) ? given[cinema] : null);
-    cinemas[cinema] = place ?? (known[cinema] as Place);
-  }
+  const cinemas: Record<string, Place> = Object.fromEntries(
+    [...shown].map((cinema) => [
+      cinema,
+      placeIn(Object.hasOwn(given, cinema) ? given[cinema] : null) ?? (known[cinema] as Place),
+    ]),
+  );
   return { updated: inBuenosAires(s.updated), credits, missing, cinemas, films };
 }

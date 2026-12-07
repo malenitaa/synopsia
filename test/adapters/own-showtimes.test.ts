@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { OWN_FORMAT, ownBillboardFrom, ownFileFrom } from '#adapters/cinemas/own-file.ts';
 import { placesOf } from '#adapters/cinemas/places.ts';
 import type { ChainScreening } from '#adapters/cinemas/screening.ts';
+import { readShowtimesResponse } from '#adapters/showtimes-api/protocol.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
 import { buildIndex } from '#domain/film-recognition.ts';
 
@@ -209,5 +210,42 @@ describe('where each cinema is', () => {
       'Multiplex Canning': { city: 'Buenos Aires', zone: 'south' },
       'Sala Inventada': { city: 'Buenos Aires', zone: null },
     });
+  });
+});
+
+describe('cinemas named like the keys every object has', () => {
+  const names = ['constructor', 'toString', '__proto__'];
+
+  it('are placed like any other cinema the sources do not list', () => {
+    const places = placesOf(names);
+    expect(Object.keys(places).sort()).toEqual([...names].sort());
+    for (const name of names)
+      expect(Object.getOwnPropertyDescriptor(places, name)?.value).toEqual({
+        city: 'Buenos Aires',
+        zone: null,
+      });
+  });
+
+  it('reach the browser with the billboard still readable', () => {
+    const file = {
+      format: OWN_FORMAT,
+      updated: '2026-12-07T15:00:00Z',
+      credits: [],
+      missing: [],
+      cinemas: {},
+      films: [
+        {
+          title: 'Ruido blanco',
+          year: 2026,
+          catalog: null,
+          screenings: names.map((cinema) => ({ cinema, day: '2026-12-07', time: '20:00' })),
+        },
+      ],
+    };
+    const billboard = ownBillboardFrom(file, index, '2026-12-07');
+    const read = readShowtimesResponse(JSON.parse(JSON.stringify(billboard)));
+    expect(read).not.toBeNull();
+    expect(Object.keys(read?.cinemas ?? {}).sort()).toEqual([...names].sort());
+    expect(read?.films[0]?.screenings).toHaveLength(3);
   });
 });

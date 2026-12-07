@@ -72,10 +72,16 @@ const ZONE_OF: Record<string, Zone> = {
   'Cinema Club Lomas de Zamora': 'south',
 };
 
-/** Where each of the cinemas is. */
+/**
+ * Where each of the cinemas is. A cinema name is data from outside: it is looked up only among
+ * the table's own keys, and the places are defined as own keys, so a name such as "__proto__"
+ * or "constructor" is one more cinema and not a key every object already has.
+ */
 export function placesOf(cinemas: Iterable<string>): Record<string, Place> {
-  const places: Record<string, Place> = {};
-  for (const cinema of cinemas)
-    places[cinema] = { city: BUENOS_AIRES, zone: ZONE_OF[cinema] ?? null };
-  return places;
+  return Object.fromEntries(
+    [...cinemas].map((cinema) => [
+      cinema,
+      { city: BUENOS_AIRES, zone: (Object.hasOwn(ZONE_OF, cinema) && ZONE_OF[cinema]) || null },
+    ]),
+  );
 }

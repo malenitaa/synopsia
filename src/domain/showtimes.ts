@@ -112,7 +112,7 @@ export function filmIn(
   pick: PlacePick,
 ): FilmOnTheBill | null {
   const screenings = film.screenings.filter((s) => {
-    const place = cinemas[s.cinema];
+    const place = Object.hasOwn(cinemas, s.cinema) ? cinemas[s.cinema] : undefined;
     return place?.city === pick.city && (pick.zone === null || place.zone === pick.zone);
   });
   if (screenings.length === 0) return null;

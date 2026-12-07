@@ -60,13 +60,15 @@ export function readShowtimesResponse(body: unknown): Billboard | null {
   const films = body.films.map(readFilm);
   if (films.some((f) => f === null)) return null;
   if (!isObject(body.cinemas)) return null;
-  const cinemas: Record<string, Place> = {};
+  // Defined as own keys, so a cinema named "__proto__" stays a cinema.
+  const places: [string, Place][] = [];
   for (const [name, place] of Object.entries(body.cinemas)) {
     if (!isObject(place) || !isText(place.city)) return null;
     const zone = place.zone === null ? null : ZONES.find((z) => z === place.zone);
     if (zone === undefined) return null;
-    cinemas[name] = { city: place.city, zone };
+    places.push([name, { city: place.city, zone }]);
   }
+  const cinemas: Record<string, Place> = Object.fromEntries(places);
   return {
     cinemas,
     updated: body.updated,
