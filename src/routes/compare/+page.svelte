@@ -179,7 +179,7 @@
                   <div data-testid="films-{side}">
                     <h4>{whose}</h4>
                     <ul>
-                      {#each films as film (name(film))}
+                      {#each films as film}
                         <li translate="no">{name(film)}</li>
                       {/each}
                     </ul>
