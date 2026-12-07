@@ -56,7 +56,8 @@ is in [docs/methodology.md](docs/methodology.md).
   [ADR-0021](docs/adr/0021-showtimes-from-sitedigo.md).
 - **The share link:** it carries the result, not your history.
 - **Your profile code:** it carries what you choose, only your watchlist or your history with
-  ratings. It does not go through the server. Whoever receives it sees what it carries.
+  ratings. It does not go through the server, as text, as a file or as a link (the code rides
+  after the `#`). Whoever receives it sees what it carries.
 - **Cookies:** none.
 
 ## Run and test

@@ -9,6 +9,9 @@ compatibility.
 
 ### Added
 
+- Your profile code as a link, at `/code`: whoever opens it lands on the comparison with your
+  code already in. The code rides after the `#` of the link, so it never reaches the server
+  (`docs/adr/0022`).
 - Buenos Aires showtimes at `/showtimes`: the films on in the city's cinemas over the next seven
   days, with cinema, day and time, read from Sitedigo. With your export they come in the order your
   taste predicts, each with its range of stars. If the listings cannot be read, the page says so

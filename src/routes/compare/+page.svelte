@@ -20,6 +20,7 @@
     type ComparedTaste,
     compareHistories,
     filmPairFor,
+    openProfileCodeInAddress,
     recognizeFilmsOf,
     tasteCompatibility,
     readLetterboxdUser,
@@ -73,6 +74,15 @@
       other = r.value.history;
     }
   }
+
+  // A link someone sent carries their code after the #. It is opened once and taken out of the
+  // address, so it does not stay in the history of the browser or get copied along by mistake.
+  $effect(() => {
+    const opened = openProfileCodeInAddress(location.hash);
+    if (!opened) return;
+    history.replaceState(history.state, '', location.pathname + location.search);
+    onOpenTheirCode(opened);
+  });
 
   // The other person's films in the catalog, only to find their posters. Yours are in the
   // session already.

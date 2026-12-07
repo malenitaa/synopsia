@@ -15,6 +15,7 @@ import {
   readLetterboxdProfile,
 } from '#adapters/letterboxd-public/read-profile.ts';
 import { httpCandidatePool, httpPopulation } from '#adapters/population-api/http-population.ts';
+import { codeInFragment, codeLink } from '#adapters/profile-code/link.ts';
 import { buildCode, openCode } from '#adapters/profile-code/profile-code.ts';
 import { seededRandom, systemSeed } from '#adapters/random/seeded-random.ts';
 import { httpRarity } from '#adapters/rarity-api/http-rarity.ts';
@@ -128,6 +129,17 @@ export function buildProfileCode(history: History, level: CodeLevel): string {
 
 export function openProfileCode(text: string): Result<SharedProfile, CodeError> {
   return openCode(text);
+}
+
+/** The code as a link that opens the comparison with it. */
+export function profileCodeLink(origin: string, code: string): string {
+  return codeLink(origin, code);
+}
+
+/** The profile the address of the page carries after its #, or null when it carries none. */
+export function openProfileCodeInAddress(hash: string): Result<SharedProfile, CodeError> | null {
+  const code = codeInFragment(hash);
+  return code === null ? null : openCode(code);
 }
 
 export function pickForTheGroup(

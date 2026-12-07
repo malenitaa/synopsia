@@ -37,7 +37,9 @@ The table fills in as the privacy tests pass.
 - **Store your history.** There are no accounts. If finding people with your taste comes,
   it will store only a summary, and only for those who choose to appear.
 - **Send ratings to the server.** The server receives titles or ids to look up metadata.
-- **Put your history in the share link.** The link carries the result.
+- **Put your history in the link that shares a result.** That link carries the result. The
+  link to your profile code is another one: you make it on the code page, it carries what you
+  chose there, and the code rides after the `#`, which a browser never sends to a server.
 - **Write titles, usernames or ratings to a log or to error monitoring.** One thing does reach
   the host's request logs: posters and photos are asked for by the id of the film or person
   in the address, so those logs can show which films and people a comparison displayed.
