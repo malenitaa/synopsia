@@ -9,6 +9,7 @@
   import { topOptions } from '#ui/group-cards.ts';
   import type { Messages } from '#ui/i18n/en.ts';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
+  import Seo from '#ui/Seo.svelte';
   import { codeErrorMessage, groupErrorMessage } from '#ui/messages.ts';
   import { session } from '#ui/session.svelte.ts';
   import { type CardOf, cardsFor, pickForTheGroup } from '../../composition.ts';
@@ -47,9 +48,7 @@
   const numberOf = (i: number) => i + (session.history ? 2 : 1);
 </script>
 
-<svelte:head>
-  <title>{i18n.t.group.pageTitle}</title>
-</svelte:head>
+<Seo title={i18n.t.group.pageTitle} description={i18n.t.group.metaDescription} />
 
 <h1>{i18n.t.group.heading}</h1>
 <p>{i18n.t.group.intro}</p>

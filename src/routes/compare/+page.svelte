@@ -9,6 +9,7 @@
   import CodePicker from '#ui/CodePicker.svelte';
   import ExportPicker from '#ui/ExportPicker.svelte';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
+  import Seo from '#ui/Seo.svelte';
   import type { Messages } from '#ui/i18n/en.ts';
   import { codeErrorMessage, importErrorMessage } from '#ui/messages.ts';
   import PersonPhoto from '#ui/PersonPhoto.svelte';
@@ -94,9 +95,7 @@
   const name = (f: Film) => (f.year === null ? f.title : `${f.title} (${f.year})`);
 </script>
 
-<svelte:head>
-  <title>{i18n.t.compare.pageTitle}</title>
-</svelte:head>
+<Seo title={i18n.t.compare.pageTitle} description={i18n.t.compare.metaDescription} />
 
 {#snippet inCommonOf(list: ComparedTaste['inCommon'], heading: string, shape: 'card' | 'round')}
   {@const m = i18n.t.compare.matches}

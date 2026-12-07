@@ -1,13 +1,12 @@
 <script lang="ts">
   // Minimal privacy page. The design comes with the visual direction.
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
+  import Seo from '#ui/Seo.svelte';
 
   const i18n = useI18n();
 </script>
 
-<svelte:head>
-  <title>{i18n.t.privacy.pageTitle}</title>
-</svelte:head>
+<Seo title={i18n.t.privacy.pageTitle} description={i18n.t.privacy.metaDescription} />
 
 <article data-testid="privacy">
   <h1>{i18n.t.privacy.heading}</h1>

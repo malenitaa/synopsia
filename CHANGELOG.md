@@ -9,6 +9,9 @@ compatibility.
 
 ### Added
 
+- Search engines and shared links read what each page is: a title and description per page,
+  a canonical address, Open Graph tags, `robots.txt`, `sitemap.xml`, and structured data on the
+  home page with Spanish terms, so a search in Spanish can find the site.
 - What you have in common at `/compare`: the directors and cast with three or more films each of
   you rated above your own average, with how many people of MovieLens have the same, and the
   director and the actor or actress of each of you side by side.

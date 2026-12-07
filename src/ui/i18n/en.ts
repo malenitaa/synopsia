@@ -33,6 +33,9 @@ export const en = {
     similar: 'Similar films',
   },
   home: {
+    pageTitle: 'synopsia · Film taste tools for your Letterboxd export',
+    metaDescription:
+      'Compare your film taste with a friend, get recommendations and pick what to watch, from your own Letterboxd export. No account, nothing uploaded.',
     ticket: {
       stackLabel: 'A ticket for each tool',
       club: 'Film club',
@@ -133,6 +136,8 @@ export const en = {
   footer: { notAffiliated: 'synopsia is not affiliated with Letterboxd.', privacy: 'Privacy' },
   privacy: {
     pageTitle: 'Privacy · synopsia',
+    metaDescription:
+      'What synopsia does with your Letterboxd export: it is read in your browser, never uploaded, and nothing about you is stored.',
     heading: 'Privacy',
     intro:
       'synopsia works from the export you download from Letterboxd. This page says what happens to it, in plain words.',
@@ -164,6 +169,8 @@ export const en = {
   },
   import: {
     pageTitle: 'Bring your export · synopsia',
+    metaDescription:
+      'Bring your Letterboxd or IMDb export to synopsia. The zip is read in your browser, never uploaded, and no account is needed.',
     heading: 'Bring your Letterboxd export',
     intro: 'It is read on your phone or computer. It is not uploaded anywhere.',
     exportLink: 'Open the export page on Letterboxd',
@@ -200,6 +207,8 @@ export const en = {
   },
   dice: {
     pageTitle: 'Roll the dice · synopsia',
+    metaDescription:
+      'Roll the dice on your Letterboxd watchlist: a random film to watch tonight, for when you cannot decide.',
     heading: 'Roll the dice',
     needExport: 'To pick from your watchlist, bring your Letterboxd export first.',
     intro: (films: number) => `A random film out of the ${films} in your watchlist.`,
@@ -213,6 +222,8 @@ export const en = {
   },
   similar: {
     pageTitle: 'Similar films · synopsia',
+    metaDescription:
+      'Find films similar to one you love: the ones people who rated it rate the same way, with what they have in common.',
     heading: 'Similar films',
     intro: (outOf: number) =>
       `Pick a film you love, among the ${outOf} most rated in the reference population: these are the films the people who rated it rate the same way, and what they have in common.`,
@@ -240,6 +251,8 @@ export const en = {
   },
   recommendations: {
     pageTitle: 'Watch next · synopsia',
+    metaDescription:
+      'Film recommendations from your Letterboxd ratings: films you have not watched that your taste predicts you would like, with a range in stars.',
     heading: 'Watch next',
     needExport: 'To get recommendations, bring your Letterboxd export first.',
     intro: (outOf: number) =>
@@ -256,6 +269,8 @@ export const en = {
   },
   compare: {
     pageTitle: 'Compare · synopsia',
+    metaDescription:
+      "How compatible is your film taste with someone else's? Compare two Letterboxd profiles: the films you agree on and the ones you clash on.",
     heading: 'Compare with someone',
     intro:
       'You need your export and the other person’s export, or the profile code they send you. They are read here and not uploaded anywhere.',
@@ -399,6 +414,8 @@ export const en = {
   },
   code: {
     pageTitle: 'Your profile code · synopsia',
+    metaDescription:
+      'Turn your Letterboxd watchlist or history into a profile code to pass to someone, so they can compare their taste with yours.',
     heading: 'Your profile code',
     needExport: 'To build your code, bring your Letterboxd export first.',
     intro:
@@ -427,6 +444,8 @@ export const en = {
   },
   group: {
     pageTitle: 'Pick as a group · synopsia',
+    metaDescription:
+      'Pick a film to watch as a group: the films on the Letterboxd watchlist of more than one person, and three options to choose from.',
     heading: 'Pick as a group',
     intro:
       'Add the profile code of each person. You get the films that are on more than one watchlist, first the ones the most people want. Codes are read here and not uploaded anywhere.',
