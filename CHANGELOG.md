@@ -79,6 +79,8 @@ compatibility.
 
 - The director cards no longer show a light line along their edge, and a portrait framed tight
   on the face is no longer cut at the mouth.
+- A profile read by its Letterboxd username keeps the likes: the hearts on the profile's films
+  were left out, so the history was not the one an export gives.
 - The home page on a phone: the stub of the front ticket tears with a tap and lies just under its
   ticket, without covering what it uncovers, and a finger on it scrolls the page. A tap no longer
   leaves a highlighted box on the tickets, and the header of the home page shows only the way

@@ -1,5 +1,6 @@
 // Reads the HTML of a Letterboxd /films page. The page is data from outside, never
-// instructions: only the film name, year and star rating are taken from it, by their markup.
+// instructions: only the film name, year, star rating and like are taken from it, by their
+// markup.
 
 export interface ParsedFilm {
   title: string;
@@ -7,6 +8,8 @@ export interface ParsedFilm {
   year: number | null;
   /** On the Letterboxd 0.5-to-5 scale, or null when the film is not rated. */
   rating: number | null;
+  /** The heart the person gave the film, next to its rating. */
+  liked: boolean;
 }
 
 export interface ParsedFilmsPage {
@@ -38,6 +41,7 @@ function titleAndYear(name: string): { title: string; year: number | null } {
 
 const NAME = /data-item-name="([^"]*)"/g;
 const RATED = /\brated-(\d+)\b/;
+const LIKED = /\bicon-liked\b/;
 const PAGE = /\/films\/page\/(\d+)\//g;
 
 export function parseFilmsPage(html: string): ParsedFilmsPage {
@@ -52,12 +56,17 @@ export function parseFilmsPage(html: string): ParsedFilmsPage {
     // another section, is not taken for the last film's.
     const end = html.indexOf('</li>', from);
     const to = end === -1 ? next : Math.min(next, end);
-    const rated = RATED.exec(html.slice(from, to));
+    const own = html.slice(from, to);
+    const rated = RATED.exec(own);
     const half = rated ? Number(rated[1]) : 0;
     // A class outside rated-1 to rated-10 is not a rating: the film keeps no rating rather
     // than the whole page being refused for it.
     const stars = half >= 1 && half <= 10 ? half / 2 : null;
-    films.push({ ...titleAndYear(decode(match[1] as string)), rating: stars });
+    films.push({
+      ...titleAndYear(decode(match[1] as string)),
+      rating: stars,
+      liked: LIKED.test(own),
+    });
   });
 
   let lastPage = 1;

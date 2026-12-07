@@ -181,7 +181,12 @@ describe('worst case · the endpoint contract', () => {
 
 describe('worst case · reading a whole profile', () => {
   const films = (n: number, from = 0) =>
-    Array.from({ length: n }, (_, i) => ({ title: `F${from + i}`, year: 2000, rating: 3 }));
+    Array.from({ length: n }, (_, i) => ({
+      title: `F${from + i}`,
+      year: 2000,
+      rating: 3,
+      liked: false,
+    }));
 
   it('given the profile shifts between pages and page 2 repeats the last film of page 1, when it is read, then the film is in the history once', async () => {
     const r = await readLetterboxdProfile('a', async (_, p) => ({
