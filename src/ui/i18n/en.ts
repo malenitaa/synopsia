@@ -167,9 +167,11 @@ export const en = {
     heading: 'Bring your Letterboxd export',
     intro: 'It is read on your phone or computer. It is not uploaded anywhere.',
     exportLink: 'Open the export page on Letterboxd',
-    zipLabel: 'The zip you downloaded',
-    folderLabel: 'Or the folder, if your browser unzipped it',
-    imdbLabel: 'Or the ratings CSV that IMDb exports',
+    fileLabel: 'The Letterboxd zip you downloaded, or the ratings CSV that IMDb exports',
+    fileOrCodeLabel:
+      'Their Letterboxd zip, the ratings CSV that IMDb exports, or the code file they sent you',
+    dropHint: 'Choose it, or drop it here',
+    folderLink: 'Or choose the unzipped folder',
     watched: 'Watched',
     rated: 'Rated',
     liked: 'Liked',
@@ -186,6 +188,14 @@ export const en = {
         `The file is missing the columns ${columns}, so it does not look like the ratings IMDb exports. ${HOW_TO_EXPORT_IMDB}`,
       imdbInvalidValue: (row: number, column: string) =>
         `In row ${row}, the ${column} column has a value we did not expect. ${HOW_TO_EXPORT_IMDB}`,
+      missingFiles: (files: string) =>
+        `Some files of the export are missing: ${files}. Files picked one by one leave out the ones in a folder of their own, so bring the zip as you downloaded it, or choose or drop the whole unzipped folder.`,
+      unknownFile:
+        'We cannot read that file. This field takes the Letterboxd export (the zip or its unzipped folder) or the ratings CSV that IMDb exports.',
+      unknownFileOrCode:
+        'We cannot read that file. This field takes the Letterboxd export (the zip or its unzipped folder), the ratings CSV that IMDb exports, or a synopsia profile code file.',
+      severalExports:
+        'That is more than one export at once. Bring one: the Letterboxd zip or folder, the ratings CSV of IMDb, or a code.',
     },
   },
   dice: {
@@ -253,7 +263,6 @@ export const en = {
     other: 'The other person',
     yoursReady: (watched: number) => `Your export is in: ${watched} watched.`,
     theirsReady: (watched: number) => `Their history is in: ${watched} watched.`,
-    orTheirExport: 'Or their export, if you have it on this device:',
     watchlistOnlyCode:
       'That code only carries the watchlist. To compare you need one with history: ask them to build it choosing "My history with ratings".',
     whatYouWatched: 'What you watched',

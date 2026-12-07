@@ -22,6 +22,9 @@ const COLUMNS = {
 } as const;
 
 type ExportFile = keyof typeof COLUMNS;
+
+/** The files of the export the history is read from, by their path inside it. */
+export const EXPORT_FILES = Object.keys(COLUMNS) as ExportFile[];
 type Row = Record<string, string>;
 
 const RATINGS = new Set(['0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5']);

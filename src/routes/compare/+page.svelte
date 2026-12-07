@@ -59,7 +59,7 @@
   }
 
   function onReadTheirs(r: Result<History, ImportError>, source: History['source']) {
-    notice = r.ok ? null : (t) => importErrorMessage(t, r.error, source);
+    notice = r.ok ? null : (t) => importErrorMessage(t, r.error, source, { codes: true });
     if (r.ok) other = r.value;
   }
 
@@ -217,9 +217,8 @@
   {#if other}
     <p data-testid="theirs-ready">{i18n.t.compare.theirsReady(other.watched.length)}</p>
   {:else}
-    <CodePicker onOpen={onOpenTheirCode} />
-    <p>{i18n.t.compare.orTheirExport}</p>
-    <ExportPicker onRead={onReadTheirs} />
+    <ExportPicker onRead={onReadTheirs} onOpen={onOpenTheirCode} />
+    <CodePicker onOpen={onOpenTheirCode} file={false} />
   {/if}
 </section>
 
