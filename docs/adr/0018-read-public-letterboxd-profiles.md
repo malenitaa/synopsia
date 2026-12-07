@@ -1,6 +1,8 @@
-# ADR-0016 · synopsia reads public Letterboxd profiles, by the person's request
+# ADR-0018 · synopsia reads public Letterboxd profiles, by the person's request
 
 **Date:** 2026-11-21 · **Status:** accepted, replaces ADR-0006 · **Author:** malenitaa
+
+Numbered 0016 until 2026-12-07, when it took 0018: 0016 was already the box office look.
 
 ## Context
 

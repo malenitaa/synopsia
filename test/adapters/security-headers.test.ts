@@ -15,4 +15,12 @@ describe('the headers every answer carries', () => {
     );
     expect(response.headers.get('content-type')).toBe('image/jpeg');
   });
+
+  it('asks the browser to come back only over HTTPS for a year', async () => {
+    const response = await handle({
+      event: {} as Parameters<typeof handle>[0]['event'],
+      resolve: async () => new Response('x'),
+    });
+    expect(response.headers.get('strict-transport-security')).toBe('max-age=31536000');
+  });
 });

@@ -23,9 +23,11 @@ const TOLERANCE = 1e-9;
 
 const index = (h: History) => new Map(h.watched.map((w) => [filmKey(w), w]));
 
+// A history can list a film twice (two rows of an export, or a code built by hand): every
+// count is of films, not of rows, so none can go below zero.
 function watchedByBoth(a: History, b: History): [WatchedFilm, WatchedFilm][] {
   const ofB = index(b);
-  return a.watched.flatMap((wa): [WatchedFilm, WatchedFilm][] => {
+  return [...index(a).values()].flatMap((wa): [WatchedFilm, WatchedFilm][] => {
     const wb = ofB.get(filmKey(wa));
     return wb ? [[wa, wb]] : [];
   });
@@ -36,9 +38,9 @@ export function countFilms(a: History, b: History): Counts {
   const position = (h: History, r: number) => (r - h.scale.min) / (h.scale.max - h.scale.min);
   const common = watchedByBoth(a, b);
   const counts: Counts = {
-    onlyA: a.watched.length - common.length,
+    onlyA: index(a).size - common.length,
     both: common.length,
-    onlyB: b.watched.length - common.length,
+    onlyB: index(b).size - common.length,
     ratedByBoth: 0,
     aHigher: 0,
     equal: 0,

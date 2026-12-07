@@ -7,7 +7,7 @@ import { readJsonFile } from '#adapters/json-file.ts';
 import { answerLabels, type LabelsAnswer } from '#adapters/labels-api/answer.ts';
 import { answerFilmsPage, type FilmsPageAnswer } from '#adapters/letterboxd-public/answer.ts';
 import { fetchFilmsPage } from '#adapters/letterboxd-public/http-profile.ts';
-import { rateLimit } from '#adapters/letterboxd-public/rate-limit.ts';
+import { callerOf, rateLimit } from '#adapters/letterboxd-public/rate-limit.ts';
 import type { ReferencePopulation } from '#adapters/movielens/population.ts';
 import {
   answerCandidatePool,
@@ -152,7 +152,7 @@ export async function answerPoster(id: string): Promise<Poster | null> {
   return poster.ok ? poster.value : null;
 }
 
-// Reading a public Letterboxd profile (ADR-0016): one page at a time. The person asks for a
+// Reading a public Letterboxd profile (ADR-0018): one page at a time. The person asks for a
 // username; the server fetches that one public /films page and returns its parsed films and
 // how many pages there are. The browser asks for each page and assembles the history. The
 // body on an error carries only the kind, never the username or any title.
@@ -162,5 +162,5 @@ export async function answerPoster(id: string): Promise<Poster | null> {
 const takePage = rateLimit(100, 10 * 60 * 1000);
 
 export function answerLetterboxdFilmsPage(body: unknown, caller: string): Promise<FilmsPageAnswer> {
-  return answerFilmsPage(body, () => takePage(caller), fetchFilmsPage);
+  return answerFilmsPage(body, () => takePage(callerOf(caller)), fetchFilmsPage);
 }

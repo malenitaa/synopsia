@@ -121,7 +121,7 @@ describe('reading a whole Letterboxd profile, a page at a time', () => {
   });
 
   it('reads at most a set number of pages, so one read cannot go on forever', async () => {
-    const many = Array.from({ length: 40 }, () => page([movie('F', 6)], 40));
+    const many = Array.from({ length: 40 }, (_, i) => page([movie(`F${i}`, 6)], 40));
     const r = await readLetterboxdProfile('big', getPage({ big: many }), 15);
     expect(r.ok && r.value.watched).toHaveLength(15);
   });

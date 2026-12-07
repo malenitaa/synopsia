@@ -11,7 +11,7 @@ compatibility.
 
 - Compare with someone by their Letterboxd username at `/compare`, so they do not have to send
   an export: synopsia reads their public profile for you. It reads only public film lists and
-  ratings, says who it is, and stores nothing; it is against Letterboxd's terms (`docs/adr/0016`).
+  ratings, says who it is, and stores nothing; it is against Letterboxd's terms (`docs/adr/0018`).
 - Search engines and shared links read what each page is: a title and description per page,
   a canonical address, Open Graph tags, `robots.txt`, `sitemap.xml`, and structured data on the
   home page with Spanish terms, so a search in Spanish can find the site.
@@ -77,5 +77,20 @@ compatibility.
   Se7en, Twelve Monkeys or Kill Bill: Vol. 1 were missed, so their ratings were left out and a
   film already watched could be recommended. The catalog also has the films Wikidata types only
   as anime or animated features, such as those of Studio Ghibli.
+- A film with a very long title or an impossible year no longer makes a profile code that
+  cannot be opened, nor fails the catalog lookup of the whole history.
+- One odd rating or year on a public Letterboxd page no longer makes the whole profile
+  unreadable, and a film that shows on two pages counts once.
+- Films of an export without a Letterboxd URI are all kept, not only the first.
+- A profile code pasted with the quotes, backticks or final period a chat adds still opens.
+- A large file that is not an export is told apart at once.
+
+### Security
+
+- Only JPEG, PNG and WebP images are passed on from TMDB, with a policy that runs nothing,
+  and TMDB requests time out.
+- A zip built to fill memory is refused, and a Letterboxd answer from another host is not read.
+- The username form cannot put a username in the address, every answer asks for HTTPS, and the
+  page limit counts an IPv6 caller by its /64.
 
 [Unreleased]: https://github.com/malenitaa/afinidad/commits/main
