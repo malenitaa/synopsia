@@ -25,18 +25,17 @@
 
 <header class="site-header">
   <a class="wordmark" href="/" translate="no">synopsia</a>
-  <nav aria-label={i18n.t.nav.label}>
+  <!-- On the home page the tools are its tickets: a phone keeps only the way in, and a wide
+       screen has room to list them too, so none is a scroll away. -->
+  <nav aria-label={i18n.t.nav.label} class:on-home={page.route.id === '/'}>
     <a href="/import">{i18n.t.nav.import}</a>
-    <!-- On the home page the tools are its tickets, so they are not listed twice. -->
-    {#if page.route.id !== '/'}
-      <a href="/dice">{i18n.t.nav.dice}</a>
-      <a href="/compare">{i18n.t.nav.compare}</a>
-      <a href="/code">{i18n.t.nav.code}</a>
-      <a href="/group">{i18n.t.nav.group}</a>
-      <a href="/recommendations">{i18n.t.nav.recommendations}</a>
-      <a href="/similar">{i18n.t.nav.similar}</a>
-      <a href="/showtimes">{i18n.t.nav.showtimes}</a>
-    {/if}
+    <a href="/dice">{i18n.t.nav.dice}</a>
+    <a href="/compare">{i18n.t.nav.compare}</a>
+    <a href="/code">{i18n.t.nav.code}</a>
+    <a href="/group">{i18n.t.nav.group}</a>
+    <a href="/recommendations">{i18n.t.nav.recommendations}</a>
+    <a href="/similar">{i18n.t.nav.similar}</a>
+    <a href="/showtimes">{i18n.t.nav.showtimes}</a>
   </nav>
 </header>
 

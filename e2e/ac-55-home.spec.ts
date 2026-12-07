@@ -7,6 +7,7 @@ const TOOLS = [
   ['Pick as a group', '/group'],
   ['Watch next', '/recommendations'],
   ['Similar films', '/similar'],
+  ['Showtimes', '/showtimes'],
 ] as const;
 
 test.describe('AC-55 · the home page says what the site is', () => {
@@ -33,6 +34,10 @@ test.describe('AC-55 · the home page says what the site is', () => {
     await expect(heading).toHaveText(/Whose taste\s*picks tonight\?/);
     await expect(stack.getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/group');
     await expect(stack.getByRole('button', { name: 'Compare with someone' })).toBeVisible();
+    // The showtimes have their ticket too.
+    await stack.getByRole('button', { name: 'Showtimes' }).press('Enter');
+    await expect(stack.getByRole('link', { name: 'Open' })).toHaveAttribute('href', '/showtimes');
+    await stack.getByRole('button', { name: 'Pick as a group' }).press('Enter');
 
     // The stub does not tear under the mouse: it takes a press, and another one puts it back.
     const front = stack.getByTestId('front');
@@ -117,5 +122,18 @@ test.describe('AC-55 · the home page says what the site is', () => {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     );
     expect(overflow).toBeLessThanOrEqual(0);
+  });
+
+  test('given a wide screen, when the home page loads, then the header lists every tool, so none is a scroll away', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/', { waitUntil: 'networkidle' });
+    const header = page.getByRole('banner').getByRole('navigation');
+    await expect(header.getByRole('link', { name: 'Bring my export' })).toBeVisible();
+    for (const [name, href] of TOOLS) {
+      await expect(header.getByRole('link', { name })).toHaveAttribute('href', href);
+      await expect(header.getByRole('link', { name })).toBeVisible();
+    }
   });
 });

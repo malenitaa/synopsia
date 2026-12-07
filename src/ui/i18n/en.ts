@@ -111,8 +111,18 @@ export const en = {
         revealBig: '≈',
         revealSmall: 'With the reason, in words',
       },
+      showtimes: {
+        line1: 'Going out?',
+        line2: 'See what is on.',
+        admit: 'Admit one',
+        bring: 'Nothing, or your export',
+        get: 'Buenos Aires showtimes',
+        revealLabel: 'This week',
+        revealBig: '7',
+        revealSmall: 'days of screenings, by cinema and time',
+      },
     },
-    band: ['Film club', 'Six film tools on your own export', 'No account, no upload'],
+    band: ['Film club', 'Seven film tools on your own export', 'No account, no upload'],
     tagline: 'Film tools that run on your own export.',
     intro:
       'Compare your taste with someone, get recommendations and pick what to watch. Your export is read in your browser and is never uploaded.',
@@ -132,9 +142,25 @@ export const en = {
       recommendations:
         'films you have not watched that your taste predicts you would like, each with a range in stars.',
       similar: 'films like one you love, with what they have in common.',
+      showtimes:
+        'what is on in Buenos Aires cinemas this week; with your export, in the order your taste predicts.',
     },
   },
   footer: { notAffiliated: 'synopsia is not affiliated with Letterboxd.', privacy: 'Privacy' },
+  error: {
+    kicker: (status: number) => `Void · ${status}`,
+    notFound: {
+      pageTitle: 'No such page · synopsia',
+      heading: 'No such page',
+      body: 'Nothing is showing at this address. The link may have been cut on its way, or the page may have moved.',
+    },
+    failed: {
+      pageTitle: 'Something failed · synopsia',
+      heading: 'Something failed',
+      body: 'The page could not be shown. It is on our side, not yours: try again in a moment.',
+    },
+    home: 'Back to the tickets',
+  },
   privacy: {
     pageTitle: 'Privacy · synopsia',
     metaDescription:
