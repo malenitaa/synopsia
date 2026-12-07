@@ -129,10 +129,32 @@
     else notice = (t) => letterboxdErrorMessage(t, read.error);
   }
 
+  // The director cards that were turned, by the person's id: true while their films show.
+  const turned = $state<Record<string, boolean>>({});
+
   const name = (f: Film) => (f.year === null ? f.title : `${f.title} (${f.year})`);
 </script>
 
 <Seo title={i18n.t.compare.pageTitle} description={i18n.t.compare.metaDescription} />
+
+{#snippet countsOf(x: ComparedTaste['inCommon'][number])}
+  {@const m = i18n.t.compare.matches}
+  <strong translate="no">{x.name}</strong>
+  <!-- The full sentence is the accessible name; the numbers are what the eye reads. -->
+  <p class="counts" aria-label={m.films(x.films.a, x.films.b)}>
+    <b>{x.films.a}</b> {m.yours} · <b>{x.films.b}</b> {m.theirs}
+  </p>
+  {#if x.share}
+    <p
+      class="rarity"
+      title={'below' in x.share
+        ? m.below(x.share.below)
+        : m.share(x.share.estimate, x.share.interval.low, x.share.interval.high)}
+    >
+      {'below' in x.share ? m.belowShort(x.share.below) : m.shareShort(x.share.estimate)}
+    </p>
+  {/if}
+{/snippet}
 
 {#snippet inCommonOf(list: ComparedTaste['inCommon'], heading: string, shape: 'card' | 'round')}
   {@const m = i18n.t.compare.matches}
@@ -140,26 +162,47 @@
     <h3 class="kicker">{heading}</h3>
     <ol class="people {shape === 'card' ? 'cards' : 'pills'}">
       {#each list as x, i (x.id)}
-        <li style:--tilt="{[-1.5, 1, -1][i % 3]}deg">
-          <PersonPhoto id={x.id} name={x.name} {shape} />
-          <div class="who">
-            <strong translate="no">{x.name}</strong>
-            <!-- The full sentence is the accessible name; the numbers are what the eye reads. -->
-            <p class="counts" aria-label={m.films(x.films.a, x.films.b)}>
-              <b>{x.films.a}</b> {m.yours} · <b>{x.films.b}</b> {m.theirs}
-            </p>
-            {#if x.share}
-              <p
-                class="rarity"
-                title={'below' in x.share
-                  ? m.below(x.share.below)
-                  : m.share(x.share.estimate, x.share.interval.low, x.share.interval.high)}
-              >
-                {'below' in x.share ? m.belowShort(x.share.below) : m.shareShort(x.share.estimate)}
-              </p>
-            {/if}
-          </div>
-        </li>
+        {#if shape === 'card'}
+          <!-- A card turns to name the films behind its two numbers. Undefined until it is
+               first turned, so the cards do not all turn when the comparison arrives. -->
+          {@const open = turned[x.id] === true}
+          <li style:--tilt="{[-1.5, 1, -1][i % 3]}deg" class:turned={turned[x.id] !== undefined}>
+            <div class="face front" hidden={open}>
+              <PersonPhoto id={x.id} name={x.name} {shape} />
+              <div class="who">{@render countsOf(x)}</div>
+            </div>
+            <div class="face back" id="films-of-{x.id}" hidden={!open}>
+              <strong translate="no">{x.name}</strong>
+              <p class="back-note">{m.filmsNote}</p>
+              <div class="film-lists">
+                {#each [['yours', m.yourFilms, x.titles.a], ['theirs', m.theirFilms, x.titles.b]] as const as [side, whose, films] (side)}
+                  <div data-testid="films-{side}">
+                    <h4>{whose}</h4>
+                    <ul>
+                      {#each films as film (name(film))}
+                        <li translate="no">{name(film)}</li>
+                      {/each}
+                    </ul>
+                  </div>
+                {/each}
+              </div>
+            </div>
+            <button
+              type="button"
+              class="turn"
+              aria-expanded={open}
+              aria-controls="films-of-{x.id}"
+              onclick={() => (turned[x.id] = !open)}
+            >
+              {open ? m.turnBack : m.seeFilms}
+            </button>
+          </li>
+        {:else}
+          <li>
+            <PersonPhoto id={x.id} name={x.name} {shape} />
+            <div class="who">{@render countsOf(x)}</div>
+          </li>
+        {/if}
       {/each}
     </ol>
   {/if}

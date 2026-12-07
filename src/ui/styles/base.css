@@ -635,8 +635,12 @@ main > .wide {
   gap: 26px;
 }
 
-.people.cards li {
-  background: var(--paper);
+/* The card itself paints nothing: its rounded, tilted edge would let a cream hairline through
+   around the photo. Each part paints its own ground, a pixel over the one before it. */
+.people.cards > li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
   color: var(--ink);
   border-radius: 12px;
   overflow: hidden;
@@ -645,8 +649,125 @@ main > .wide {
   padding: 0;
 }
 
+.people.cards .face[hidden] {
+  display: none;
+}
+
+.people.cards .who,
+.people.cards .back,
+.people.cards .turn {
+  background: var(--paper);
+}
+
 .people.cards .who {
-  padding: 16px 18px 18px;
+  margin-top: -1px;
+  padding: 17px 18px 8px;
+  flex: 1;
+}
+
+.people.cards .front {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+/* The other side: the films behind the two numbers. */
+.people.cards .back {
+  flex: 1;
+  padding: 18px 18px 8px;
+}
+
+.people .back-note {
+  margin: 8px 0 0;
+  font: 400 13px / 1.4 var(--text);
+}
+
+.people .film-lists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 16px;
+}
+
+.people .film-lists h4 {
+  font: 500 12px / 1.4 var(--text);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin: 14px 0 6px;
+}
+
+.people .film-lists ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font: 400 13px / 1.35 var(--text);
+}
+
+.people .film-lists li + li {
+  margin-top: 6px;
+}
+
+/* The whole card is the button: its words sit at the foot, its target covers the card. */
+.people.cards .turn {
+  margin: -1px 0 0;
+  padding: 9px 18px 16px;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--ink);
+  font: 500 12px / 1.4 var(--text);
+  letter-spacing: 0.12em;
+  text-align: left;
+  text-decoration: underline 2px var(--highlight);
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.people.cards .turn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.people.cards .turn:focus-visible {
+  outline: none;
+}
+
+.people.cards > li:has(.turn:focus-visible) {
+  outline: 3px solid var(--highlight);
+  outline-offset: 3px;
+}
+
+/* Under the pointer a card straightens and lifts a little; turned, its new side swings in. */
+@media (prefers-reduced-motion: no-preference) {
+  .people.cards > li {
+    transition:
+      rotate 0.2s ease,
+      translate 0.2s ease;
+  }
+
+  .people.cards .back,
+  .people.cards > .turned .front {
+    animation: turn-card 0.32s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+
+  @media (hover: hover) {
+    .people.cards > li:hover {
+      rotate: 0deg;
+      translate: 0 -4px;
+    }
+  }
+}
+
+@keyframes turn-card {
+  from {
+    transform: perspective(800px) rotateY(70deg);
+    opacity: 0.3;
+  }
+}
+
+/* How common it is keeps its full sentence on hover, above the card's target. */
+.people.cards .rarity {
+  position: relative;
+  z-index: 1;
 }
 
 .people strong {
@@ -725,10 +846,11 @@ main > .wide {
   font: 400 40px / 1 var(--display);
 }
 
-/* A portrait cut square: from the top of the head to the chin, without stretching it. */
+/* A portrait is taller than wide and some are framed tight on the face: the card keeps most
+   of its height, so the cut never reaches the mouth, without stretching it. */
 .person-photo.card {
   width: 100%;
-  aspect-ratio: 1;
+  aspect-ratio: 4 / 5;
 }
 
 /* A face sits in the upper third of a portrait: the crop keeps it whole. */
@@ -814,9 +936,13 @@ main > .wide {
     gap: 18px;
   }
 
-  .people.cards li {
-    display: flex;
+  .people.cards .front {
+    flex-direction: row;
     align-items: stretch;
+  }
+
+  .people.cards .who {
+    margin: 0 0 0 -1px;
   }
 
   .people.cards .person-photo.card {

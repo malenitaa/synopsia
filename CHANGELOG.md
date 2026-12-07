@@ -9,6 +9,8 @@ compatibility.
 
 ### Added
 
+- A director's card in what you have in common turns, by tap or keyboard, to name the films each
+  of you rated above your own average.
 - Your profile code as a link, at `/code`: whoever opens it lands on the comparison with your
   code already in. The code rides after the `#` of the link, so it never reaches the server
   (`docs/adr/0022`).
