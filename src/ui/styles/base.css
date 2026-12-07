@@ -962,3 +962,190 @@ section.framed .poster-sticker.bottom {
     font-size: 11px;
   }
 }
+
+/* ── Similar films: a wall of posters. Every tile has the same size whatever its title or
+   reasons say: the title has room for two lines, the reasons a box of fixed height with the
+   tags on one line, and a film with no poster keeps an empty frame. ── */
+
+.similar-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 18px 32px;
+  margin-block: 44px 34px;
+}
+
+.similar-head > div {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.similar-head h2 {
+  margin: 0 0 12px;
+}
+
+.similar-poster {
+  display: block;
+  aspect-ratio: 2 / 3;
+  background: var(--shadow);
+  border: 6px solid #fff;
+  border-radius: 8px;
+  box-shadow: 7px 8px 0 var(--shadow);
+  overflow: hidden;
+}
+
+.similar-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.similar-poster.picked {
+  width: 160px;
+  flex: none;
+  border-width: 8px;
+  rotate: -3deg;
+}
+
+.similar-wall {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  /* Two posters side by side even on a phone, so twenty films are not twenty screens. */
+  grid-template-columns: repeat(auto-fill, minmax(min(140px, 40%), 1fr));
+  gap: 40px clamp(20px, 4vw, 28px);
+  align-items: start;
+}
+
+.similar-tile {
+  min-width: 0;
+}
+
+/* Not the paper box every other details on the site gets: here the poster is the box. */
+.similar-details {
+  background: none;
+  color: inherit;
+  padding: 0;
+}
+
+.similar-wall summary {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.similar-wall summary::-webkit-details-marker {
+  display: none;
+}
+
+.similar-frame {
+  position: relative;
+  display: block;
+  rotate: var(--tilt);
+}
+
+.similar-badge {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  background: var(--highlight);
+  color: var(--ink);
+  border-radius: 99px;
+  padding: 6px 12px;
+  font: 400 20px / 1 var(--display);
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.similar-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  height: 2.2em;
+  font: 400 19px / 1.1 var(--display);
+}
+
+.similar-title {
+  font-weight: 400;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  /* The slab's tall letters would peek out of a third line. */
+  max-height: 2.2em;
+}
+
+.similar-arrow {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+details[open] .similar-arrow {
+  rotate: 180deg;
+}
+
+.similar-why {
+  margin-top: 12px;
+  /* Room for the line of tags and four lines of numbers at the narrowest tile, on a phone. */
+  height: 124px;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.similar-why p {
+  margin: 0;
+}
+
+/* One line of whole tags: the ones that do not fit stay hidden on a second line rather than
+   being cut into pieces; only a tag too long for the line on its own is cut. */
+.similar-tags {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  flex: none;
+  gap: 6px;
+  height: 22px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.similar-tag {
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--bg);
+  color: var(--fg);
+  border-radius: 99px;
+  padding: 3px 10px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .similar-arrow {
+    transition: rotate 0.2s;
+  }
+}

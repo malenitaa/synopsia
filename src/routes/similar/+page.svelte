@@ -1,10 +1,10 @@
 <script lang="ts">
-  // Minimal similar films page. The design comes with the visual direction.
+  // Similar films: a wall of posters, each with how many agreed on a badge. Why a film is
+  // there opens below its poster, so the page shows pictures first and words on demand.
   import type { NamedShared, SimilarBody } from '#adapters/similar-api/protocol.ts';
   import type { CatalogFilm } from '#domain/catalog.ts';
-  import type { Kind } from '#domain/taste-profile.ts';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
-  import { findFilms, popularFilms, similarTo } from '../../composition.ts';
+  import { findFilms, popularFilms, posterOf, similarTo } from '../../composition.ts';
 
   const i18n = useI18n();
   let films = $state<{ status: 'working' } | { status: 'done'; films: CatalogFilm[] } | { status: 'unavailable' }>({
@@ -34,18 +34,39 @@
     });
   }
 
-  /** What two films share, one line per kind, with the names that are known. */
-  function reasons(shared: NamedShared[]): [Kind, string[]][] {
-    const byKind = new Map<Kind, string[]>();
-    for (const s of shared) {
-      if (s.label === null) continue;
-      byKind.set(s.kind, [...(byKind.get(s.kind) ?? []), s.label]);
-    }
-    return [...byKind];
+  /** At most this many tags fit on one line under a poster. */
+  const TAGS = 3;
+
+  /** What two films share, as short tags, the ones that have a name. */
+  function tags(shared: NamedShared[]): { text: string; sentence: string }[] {
+    return shared
+      .filter((s): s is NamedShared & { label: string } => s.label !== null)
+      .slice(0, TAGS)
+      .map((s) => ({ text: i18n.t.similar.tag(s.kind, s.label), sentence: i18n.t.similar.shared(s.kind, s.label) }));
   }
+
+  // Posters that could not be loaded: their frame stays, empty, so every tile keeps its size.
+  let missing = $state<string[]>([]);
+  const hasPoster = (f: CatalogFilm) => f.tmdbId !== null && !missing.includes(f.id);
 
   const name = (f: CatalogFilm) => (f.year === null ? f.title : `${f.title} (${f.year})`);
 </script>
+
+{#snippet poster(film: CatalogFilm, kind: string)}
+  <span class={kind} aria-hidden="true">
+    {#if hasPoster(film)}
+      <img
+        class="similar-img"
+        src={posterOf(film.id)}
+        alt=""
+        width="342"
+        height="513"
+        loading="lazy"
+        onerror={() => (missing = [...missing, film.id])}
+      />
+    {/if}
+  </span>
+{/snippet}
 
 <svelte:head>
   <title>{i18n.t.similar.pageTitle}</title>
@@ -75,21 +96,40 @@
 {/if}
 
 {#if similar?.status === 'done'}
-  <section data-testid="similar">
-    <h2>{i18n.t.similar.similarTo} <span translate="no">{name(similar.body.film)}</span></h2>
+  <section class="wide similar" data-testid="similar">
+    <div class="similar-head">
+      {@render poster(similar.body.film, 'similar-poster picked')}
+      <div>
+        <h2>{i18n.t.similar.similarTo} <span translate="no">{name(similar.body.film)}</span></h2>
+        {#if similar.body.similar.length > 0}<p>{i18n.t.similar.openForWhy}</p>{/if}
+      </div>
+    </div>
     {#if similar.body.similar.length === 0}
       <p>{i18n.t.similar.none}</p>
     {:else}
-      <ol>
-        {#each similar.body.similar as s (s.film.id)}
-          <li>
-            <strong translate="no">{name(s.film)}</strong>
-            <ul>
-              {#each reasons(s.shared) as [kind, names] (kind)}
-                <li translate="no">{i18n.t.similar.shared(kind, ...names)}</li>
-              {/each}
-              <li>{i18n.t.similar.ratedBoth(s.raters, s.agreed)}</li>
-            </ul>
+      <ol class="similar-wall">
+        {#each similar.body.similar as s, i (s.film.id)}
+          <li class="similar-tile" style:--tilt="{[-2, 1.5, -1, 2][i % 4]}deg">
+            <details class="similar-details" open={i === 0}>
+              <summary>
+                <span class="similar-frame">
+                  {@render poster(s.film, 'similar-poster')}
+                  <span class="similar-badge">{i18n.t.similar.agreement(s.agreed)}</span>
+                </span>
+                <span class="similar-name">
+                  <strong class="similar-title" translate="no" title={name(s.film)}>{name(s.film)}</strong>
+                  <svg class="similar-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                </span>
+              </summary>
+              <div class="similar-why">
+                <ul class="similar-tags">
+                  {#each tags(s.shared) as t (t.text)}
+                    <li class="similar-tag" translate="no" title={t.sentence}>{t.text}</li>
+                  {/each}
+                </ul>
+                <p><strong>{i18n.t.similar.ratedBoth(s.raters)}</strong><br />{i18n.t.similar.agreed(s.agreed)}</p>
+              </div>
+            </details>
           </li>
         {/each}
       </ol>
