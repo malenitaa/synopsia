@@ -1,5 +1,5 @@
-// Finds the films of a history in the catalog. An export brings no ids, so a film is
-// recognized by its title and year.
+// Finds the films of a history in the catalog. A film is recognized by its title and year,
+// unless the export brings the id IMDb gives it: then that id is tried first.
 import type { Catalog, CatalogError } from '#ports/catalog.ts';
 import type { CatalogFilm } from './catalog.ts';
 import { type Film, filmKey, type History, type Result } from './history.ts';
@@ -8,6 +8,7 @@ export interface CatalogIndex {
   byTitleAndYear: Map<string, CatalogFilm[]>;
   byTitle: Map<string, CatalogFilm[]>;
   byId: Map<string, CatalogFilm>;
+  byImdbId: Map<string, CatalogFilm[]>;
 }
 
 export interface FilmRecognition {
@@ -32,6 +33,7 @@ export function buildIndex(catalog: readonly CatalogFilm[]): CatalogIndex {
   const byTitleAndYear = new Map<string, CatalogFilm[]>();
   const byTitle = new Map<string, CatalogFilm[]>();
   const byId = new Map<string, CatalogFilm>();
+  const byImdbId = new Map<string, CatalogFilm[]>();
   const add = (map: Map<string, CatalogFilm[]>, key: string, film: CatalogFilm) => {
     const list = map.get(key);
     if (list) list.push(film);
@@ -39,6 +41,7 @@ export function buildIndex(catalog: readonly CatalogFilm[]): CatalogIndex {
   };
   for (const film of catalog) {
     byId.set(film.id, film);
+    if (film.imdbId !== null) add(byImdbId, film.imdbId, film);
     // A film goes once under each of its titles, even if two of them normalize the same.
     for (const title of new Set([film.title, ...film.otherTitles].map(normalizeTitle))) {
       if (title === '') continue;
@@ -46,15 +49,18 @@ export function buildIndex(catalog: readonly CatalogFilm[]): CatalogIndex {
       if (film.year !== null) add(byTitleAndYear, `${title}|${film.year}`, film);
     }
   }
-  return { byTitleAndYear, byTitle, byId };
+  return { byTitleAndYear, byTitle, byId, byImdbId };
 }
 
 /**
- * The catalog films a film could be. The year decides between films with the same title. A
+ * The catalog films a film could be. An IMDb id the catalog knows settles it, whatever title
+ * the export gives the film. Otherwise the year decides between films with the same title. A
  * year that is off by one is accepted only when a single film is next to it: sources disagree
  * on whether a film is from its festival year or its release year.
  */
 export function candidatesFor(index: CatalogIndex, film: Film): CatalogFilm[] {
+  const sameImdbId = film.imdbId === undefined ? undefined : index.byImdbId.get(film.imdbId);
+  if (sameImdbId) return sameImdbId;
   const title = normalizeTitle(film.title);
   if (film.year === null) {
     const sameTitle = index.byTitle.get(title) ?? [];
@@ -91,8 +97,8 @@ export async function recognizeHistory(
   catalog: Catalog,
 ): Promise<Result<FilmRecognition, CatalogError>> {
   const films = new Map<string, Film>();
-  for (const { title, year } of [...history.watched, ...history.watchlist]) {
-    const film = { title, year };
+  for (const { title, year, imdbId } of [...history.watched, ...history.watchlist]) {
+    const film: Film = imdbId === undefined ? { title, year } : { title, year, imdbId };
     if (!films.has(filmKey(film))) films.set(filmKey(film), film);
   }
   const asked = [...films.values()];

@@ -150,7 +150,7 @@ export const en = {
     ],
     toServerHeading: 'What reaches our server',
     toServer: [
-      'The titles and years of your films, to find them in the film catalog. Nothing else goes with them: a request that carries a rating or a username is rejected.',
+      'The titles and years of your films, to find them in the film catalog, and from an IMDb export the id IMDb gives each film. Nothing else goes with them: a request that carries a rating or a username is rejected.',
       'The catalog id of the film you pick in Similar films, and of the film the dice picks and the three options of a group, to show their directors, poster and synopsis, and of the few films a comparison shows with their poster. Our server asks TMDB for the poster; your browser never does.',
       'When you compare, the Wikidata ids of the directors and cast shown, to get their names. They come from the films already looked up in the catalog, and no rating goes with them.',
       'The reference data is the same for every visitor: the request that gets it carries nothing about you.',

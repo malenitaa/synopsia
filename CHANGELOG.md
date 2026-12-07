@@ -9,6 +9,9 @@ compatibility.
 
 ### Added
 
+- Films from an IMDb export are found in the catalog by the id IMDb gives them, so a film whose
+  IMDb title or year differs from the catalog's is no longer left out. The lookup now carries
+  that id next to the title and the year, and still nothing about you.
 - Your profile code as a link, at `/code`: whoever opens it lands on the comparison with your
   code already in. The code rides after the `#` of the link, so it never reaches the server
   (`docs/adr/0022`).
