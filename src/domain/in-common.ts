@@ -33,6 +33,8 @@ export interface InCommon {
   readonly id: string;
   /** How many films of them each person rated above their own mean. */
   readonly films: { readonly a: number; readonly b: number };
+  /** Which ones: the catalog ids behind each count, in order. */
+  readonly liked: { readonly a: readonly string[]; readonly b: readonly string[] };
   /** Null without a table. */
   readonly share: Share | null;
 }
@@ -81,6 +83,7 @@ export function shareOfPeople(count: number, people: number): Estimate {
 const kindOf = (key: string) => key.slice(0, key.indexOf(':')) as Kind;
 const idOf = (key: string) => key.slice(key.indexOf(':') + 1);
 const byKey = (x: string, y: string) => (x < y ? -1 : x > y ? 1 : 0);
+const sorted = (ids: ReadonlySet<string> | undefined) => [...(ids ?? [])].sort(byKey);
 
 /**
  * The people both rated `MIN_FILMS` films of or more above their own mean, up to `perKind`
@@ -118,7 +121,13 @@ export function inCommon(
           byKey(x.key, y.key),
       )
       .slice(0, perKind)
-      .map((s) => ({ kind, id: idOf(s.key), films: { a: s.ofA, b: s.ofB }, share: share(s.key) })),
+      .map((s) => ({
+        kind,
+        id: idOf(s.key),
+        films: { a: s.ofA, b: s.ofB },
+        liked: { a: sorted(a.get(s.key)), b: sorted(b.get(s.key)) },
+        share: share(s.key),
+      })),
   );
 }
 

@@ -75,6 +75,21 @@ describe('AC-22 · what two people have in common', () => {
     expect(en.compare.matches.share(0.02, 0.019, 0.021)).toContain('2% of people');
   });
 
+  it('given a match, when the result is shown, then it carries which films each of them rated above their own mean, to name them behind the count', () => {
+    const a = person([
+      ...films('A Nolan', 3, 5, { directors: ['Q-nolan'] }),
+      ...films('A low', 4, 1, { directors: ['Q-nolan'] }),
+    ]);
+    const b = person([
+      ...films('B Nolan', 4, 4.5, { directors: ['Q-nolan'] }),
+      ...films('B low', 4, 1, {}),
+    ]);
+    const [match] = inCommon(a, b, TABLE, 3);
+    expect(match?.liked.a).toEqual(['Q-A Nolan 0', 'Q-A Nolan 1', 'Q-A Nolan 2']);
+    expect(match?.liked.b).toEqual(['Q-B Nolan 0', 'Q-B Nolan 1', 'Q-B Nolan 2', 'Q-B Nolan 3']);
+    expect(match?.films).toEqual({ a: 3, b: 4 });
+  });
+
   it('given a director one of them rated high fewer than three times, when the matches are read, then it is not one', () => {
     const a = person(
       films('A Nolan', 5, 5, { directors: ['Q-nolan'] }).concat(films('A low', 5, 1, {})),
