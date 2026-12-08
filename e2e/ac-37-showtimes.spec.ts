@@ -82,6 +82,41 @@ test.describe('AC-37 · showtimes', () => {
     await noSidewaysScroll(page);
   });
 
+  test('given cinemas in two cities, when a city and a zone are picked, then only their screenings show, and nothing is asked of the browser', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 760 });
+    await openPage(page, '/showtimes');
+    const films = page
+      .getByTestId('showtimes')
+      .getByRole('listitem')
+      .filter({ has: page.locator('details') });
+    const city = page.getByRole('combobox', { name: 'City' });
+
+    // Buenos Aires first: the cinema of Rosario does not show at all.
+    await expect(city).toHaveValue('Buenos Aires');
+    await expect(films).toHaveCount(4);
+    await expect(page.getByTestId('showtimes')).not.toContainText('Sala Litoral');
+
+    // A zone narrows the city: the film on only in the city itself goes away.
+    await page.getByRole('combobox', { name: 'Zone' }).selectOption('South of it');
+    await expect(films).toHaveCount(3);
+    await expect(page.getByTestId('showtimes')).not.toContainText('The Lighthouse of the South');
+    const mar = films.filter({ hasText: 'Mar de fondo (2026)' });
+    await expect(mar).toContainText('1 screening in 1 cinema');
+
+    // Another city is another page of films, with its zone picked anew.
+    await city.selectOption('Rosario');
+    await expect(films).toHaveCount(1);
+    await expect(films.first()).toContainText('The Lighthouse of the South');
+    await films.first().locator('summary').click();
+    await expect(films.first()).toContainText('Sala Litoral');
+    await expect(films.first()).not.toContainText('Sala Uno');
+
+    expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+    await noSidewaysScroll(page);
+  });
+
   test('given the source fails, when the page is opened, then it says so and offers to pick among single films', async ({
     page,
   }) => {

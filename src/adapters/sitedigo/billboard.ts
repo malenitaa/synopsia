@@ -1,6 +1,8 @@
 // Turns the file Sitedigo publishes into the week's billboard: one entry per film, with its
 // screenings, recognized in the catalog by title and year. The file is data from outside: a
 // row that does not look like a screening is dropped and the rest kept.
+
+import { placesOf } from '#adapters/cinemas/places.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
 import { type CatalogIndex, candidatesFor } from '#domain/film-recognition.ts';
 import type { Billboard, FilmOnTheBill, Screening } from '#domain/showtimes.ts';
@@ -120,6 +122,7 @@ export function billboardFrom(
     updated,
     credits: [{ name: 'Sitedigo', url: 'https://sitedigo.com/' }],
     films: bill,
+    cinemas: placesOf(new Set(bill.flatMap((f) => f.screenings.map((x) => x.cinema)))),
     missing,
   };
 }

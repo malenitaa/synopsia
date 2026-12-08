@@ -19,6 +19,12 @@
           "day": "2026-12-10",
           "time": "17:00",
           "link": "https://www.atlascines.com/pelicula/el-faro-del-sur"
+        },
+        {
+          "cinema": "Sala Litoral",
+          "day": "2026-12-09",
+          "time": "21:30",
+          "link": null
         }
       ]
     },
@@ -85,5 +91,19 @@
         }
       ]
     }
-  ]
+  ],
+  "cinemas": {
+    "Sala Uno": {
+      "city": "Buenos Aires",
+      "zone": "city"
+    },
+    "Cine del Puerto": {
+      "city": "Buenos Aires",
+      "zone": "south"
+    },
+    "Sala Litoral": {
+      "city": "Rosario",
+      "zone": "city"
+    }
+  }
 }

@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { OWN_FORMAT, ownBillboardFrom, ownFileFrom } from '#adapters/cinemas/own-file.ts';
+import { placesOf } from '#adapters/cinemas/places.ts';
 import type { ChainScreening } from '#adapters/cinemas/screening.ts';
+import { readShowtimesResponse } from '#adapters/showtimes-api/protocol.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
 import { buildIndex } from '#domain/film-recognition.ts';
 
@@ -46,6 +48,10 @@ describe('the showtimes file the scheduled job writes', () => {
         { name: 'Cinemark Hoyts', url: 'https://www.cinemark.com.ar/' },
       ],
       missing: [],
+      cinemas: {
+        'Atlas Uno': { city: 'Buenos Aires', zone: null },
+        'Cinemark Hoyts Dos': { city: 'Buenos Aires', zone: null },
+      },
       films: [
         {
           title: 'Mar de fondo',
@@ -119,6 +125,10 @@ describe('the billboard from that file', () => {
     updated: '2026-12-07T15:00:00.000Z',
     credits: [{ name: 'Atlas', url: 'https://www.atlascines.com/' }],
     missing: ['Cinemark Hoyts'],
+    cinemas: {
+      'Atlas Uno': { city: 'Buenos Aires', zone: 'south' },
+      Bad: { city: 7, zone: 'moon' },
+    },
     films: [
       {
         title: 'Mar de fondo',
@@ -154,6 +164,7 @@ describe('the billboard from that file', () => {
       updated: '2026-12-07T12:00',
       credits: [{ name: 'Atlas', url: 'https://www.atlascines.com/' }],
       missing: ['Cinemark Hoyts'],
+      cinemas: { 'Atlas Uno': { city: 'Buenos Aires', zone: 'south' } },
       films: [
         {
           title: 'Mar de fondo',
@@ -181,5 +192,60 @@ describe('the billboard from that file', () => {
   it('is null for something that is not that file', () => {
     expect(ownBillboardFrom({ ...file, format: 'other' }, index, '2026-12-07')).toBeNull();
     expect(ownBillboardFrom(null, index, '2026-12-07')).toBeNull();
+  });
+});
+
+describe('where each cinema is', () => {
+  it('knows the city and zone of the cinemas the sources list, and leaves the zone of the rest open', () => {
+    expect(
+      placesOf([
+        'Atlas Caballito',
+        'Cinemark Hoyts Unicenter',
+        'Multiplex Canning',
+        'Sala Inventada',
+      ]),
+    ).toEqual({
+      'Atlas Caballito': { city: 'Buenos Aires', zone: 'city' },
+      'Cinemark Hoyts Unicenter': { city: 'Buenos Aires', zone: 'north' },
+      'Multiplex Canning': { city: 'Buenos Aires', zone: 'south' },
+      'Sala Inventada': { city: 'Buenos Aires', zone: null },
+    });
+  });
+});
+
+describe('cinemas named like the keys every object has', () => {
+  const names = ['constructor', 'toString', '__proto__'];
+
+  it('are placed like any other cinema the sources do not list', () => {
+    const places = placesOf(names);
+    expect(Object.keys(places).sort()).toEqual([...names].sort());
+    for (const name of names)
+      expect(Object.getOwnPropertyDescriptor(places, name)?.value).toEqual({
+        city: 'Buenos Aires',
+        zone: null,
+      });
+  });
+
+  it('reach the browser with the billboard still readable', () => {
+    const file = {
+      format: OWN_FORMAT,
+      updated: '2026-12-07T15:00:00Z',
+      credits: [],
+      missing: [],
+      cinemas: {},
+      films: [
+        {
+          title: 'Ruido blanco',
+          year: 2026,
+          catalog: null,
+          screenings: names.map((cinema) => ({ cinema, day: '2026-12-07', time: '20:00' })),
+        },
+      ],
+    };
+    const billboard = ownBillboardFrom(file, index, '2026-12-07');
+    const read = readShowtimesResponse(JSON.parse(JSON.stringify(billboard)));
+    expect(read).not.toBeNull();
+    expect(Object.keys(read?.cinemas ?? {}).sort()).toEqual([...names].sort());
+    expect(read?.films[0]?.screenings).toHaveLength(3);
   });
 });

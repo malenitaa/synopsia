@@ -1,6 +1,16 @@
 <script lang="ts">
-  // The Buenos Aires showtimes of the week. With an export, in the order of the person's taste.
-  import type { Billboard, FilmOnTheBill, OrderedBill } from '#domain/showtimes.ts';
+  // The showtimes of the week, one city at a time and maybe one of its zones. With an export, in
+  // the order of the person's taste: the place only filters. The place picked stays on the page,
+  // it is not stored nor sent, and no location is asked of the browser.
+  import {
+    type Billboard,
+    citiesOf,
+    type FilmOnTheBill,
+    filmIn,
+    type OrderedBill,
+    type Zone,
+    zonesOf,
+  } from '#domain/showtimes.ts';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
   import Seo from '#ui/Seo.svelte';
   import { session } from '#ui/session.svelte.ts';
@@ -11,6 +21,8 @@
   let bill = $state<
     { status: 'loading' } | { status: 'done'; billboard: Billboard } | { status: 'unavailable' }
   >({ status: 'loading' });
+  let city = $state<string | null>(null);
+  let zone = $state<Zone | null>(null);
   let order = $state<
     { status: 'working' } | { status: 'done'; ordered: OrderedBill } | { status: 'unavailable' } | null
   >(null);
@@ -49,6 +61,15 @@
     return [...cinemas].map(([cinema, { link, days }]) => ({ cinema, link, days: [...days] }));
   }
 
+  // The site starts in Buenos Aires, the city the sources cover first.
+  const HOME_CITY = 'Buenos Aires';
+  const pickedCity = (cities: string[]) =>
+    city !== null && cities.includes(city)
+      ? city
+      : cities.includes(HOME_CITY)
+        ? HOME_CITY
+        : (cities[0] ?? HOME_CITY);
+
   const when = (updated: string) =>
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(updated)
       ? `${i18n.t.showtimes.day(updated.slice(0, 10))}, ${updated.slice(11, 16)}`
@@ -60,10 +81,16 @@
 {#snippet film(f: FilmOnTheBill, prediction: string | null)}
   {@const cinemas = byCinema(f)}
   <li class="film">
-    <strong translate="no">{f.title}{f.year === null ? '' : ` (${f.year})`}</strong>
-    {#if prediction}<span class="prediction">{prediction}</span>{/if}
     <details>
-      <summary>{i18n.t.showtimes.screenings(f.screenings.length, cinemas.length)}</summary>
+      <summary>
+        <strong translate="no">{f.title}{f.year === null ? '' : ` (${f.year})`}</strong>
+        <span class="meta"
+          >{#if prediction}<span class="prediction">{prediction}</span> · {/if}{i18n.t.showtimes.screenings(
+            f.screenings.length,
+            cinemas.length,
+          )}</span
+        >
+      </summary>
       <ul class="screenings">
         {#each cinemas as c (c.cinema)}
           <li>
@@ -108,12 +135,55 @@
     <p>{i18n.t.showtimes.missing(...billboard.missing)}</p>
   {/if}
 
+  {@const cities = citiesOf(billboard.cinemas)}
+  {@const here = pickedCity(cities)}
+  {@const zones = zonesOf(billboard.cinemas, here)}
+  {@const pick = { city: here, zone: zone !== null && zones.includes(zone) ? zone : null }}
+  {@const shown = (films: FilmOnTheBill[]) =>
+    films.flatMap((f) => filmIn(f, billboard.cinemas, pick) ?? [])}
+  <div class="place" data-testid="place">
+    <label>
+      {i18n.t.showtimes.city}
+      <select
+        value={here}
+        onchange={(e) => {
+          city = e.currentTarget.value;
+          zone = null;
+        }}
+      >
+        {#each cities as c (c)}<option value={c} translate="no">{c}</option>{/each}
+      </select>
+    </label>
+    {#if zones.length > 1}
+      <label>
+        {i18n.t.showtimes.zone}
+        <select
+          value={pick.zone ?? ''}
+          onchange={(e) => {
+            const picked = e.currentTarget.value;
+            zone = zones.find((z) => z === picked) ?? null;
+          }}
+        >
+          <option value="">{i18n.t.showtimes.wholeCity}</option>
+          {#each zones as z (z)}<option value={z}>{i18n.t.showtimes.zones[z]}</option>{/each}
+        </select>
+      </label>
+    {/if}
+  </div>
+
   {#if billboard.films.length === 0}
     <p>{i18n.t.showtimes.nothingOn}</p>
+  {:else if shown(billboard.films).length === 0}
+    <p>{i18n.t.showtimes.nothingHere}</p>
   {:else if order?.status === 'done'}
+    {@const ranked = order.ordered.ranked.flatMap((r) => {
+      const f = filmIn(r.film, billboard.cinemas, pick);
+      return f ? [{ ...r, film: f }] : [];
+    })}
+    {@const rest = shown(order.ordered.rest)}
     <p>{i18n.t.showtimes.ordered}</p>
     <ol data-testid="showtimes-ranked">
-      {#each order.ordered.ranked as r (r.film)}
+      {#each ranked as r (r.film)}
         {@const stars = r.recommendation.stars}
         {@render film(
           r.film,
@@ -121,11 +191,11 @@
         )}
       {/each}
     </ol>
-    {#if order.ordered.rest.length > 0}
+    {#if rest.length > 0}
       <h2>{i18n.t.showtimes.alsoOnHeading}</h2>
       <p>{i18n.t.showtimes.alsoOn}</p>
       <ul data-testid="showtimes-rest">
-        {#each order.ordered.rest as f (f)}{@render film(f, null)}{/each}
+        {#each rest as f (f)}{@render film(f, null)}{/each}
       </ul>
     {/if}
   {:else}
@@ -137,7 +207,7 @@
       <p role="status">{i18n.t.showtimes.orderUnavailable}</p>
     {/if}
     <ul data-testid="showtimes">
-      {#each billboard.films as f (f)}{@render film(f, null)}{/each}
+      {#each shown(billboard.films) as f (f)}{@render film(f, null)}{/each}
     </ul>
   {/if}
 {/if}
@@ -149,12 +219,26 @@
     list-style: none;
   }
   .film {
-    margin-block: 1rem;
+    margin-block: 0.5rem;
     overflow-wrap: anywhere;
   }
-  .prediction {
+  .meta {
     display: block;
+    font-size: 0.875rem;
   }
+  .place {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-block: 1rem;
+  }
+  .place label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    }
+
   .screenings li {
     margin-block: 0.5rem;
   }

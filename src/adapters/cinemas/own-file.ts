@@ -9,7 +9,14 @@ import {
   candidatesFor,
   normalizeTitle,
 } from '#domain/film-recognition.ts';
-import type { Billboard, FilmOnTheBill, Screening } from '#domain/showtimes.ts';
+import {
+  type Billboard,
+  type FilmOnTheBill,
+  type Place,
+  type Screening,
+  ZONES,
+} from '#domain/showtimes.ts';
+import { placesOf } from './places.ts';
 import { type ChainScreening, DAY, httpsLink, nameOf, TIME } from './screening.ts';
 
 export const OWN_FORMAT = 'synopsia-showtimes/1';
@@ -44,6 +51,8 @@ export interface OwnFile {
   credits: { name: string; url: string }[];
   /** The chains this run could not read. */
   missing: string[];
+  /** Where each cinema with a screening is. */
+  cinemas: Record<string, Place>;
   films: OwnFilm[];
 }
 
@@ -109,6 +118,7 @@ export async function ownFileFrom(
   }
 
   const read = chains.filter((c) => c.screenings !== null);
+  const cinemas = new Set(read.flatMap((c) => (c.screenings ?? []).map((s) => s.cinema)));
   return {
     format: OWN_FORMAT,
     updated: now.toISOString(),
@@ -117,6 +127,7 @@ export async function ownFileFrom(
       return url ? [{ name: c.name, url }] : [];
     }),
     missing: chains.filter((c) => c.screenings === null).map((c) => c.name),
+    cinemas: placesOf(cinemas),
     films: [...films.values()]
       .map(({ seen: _, ...film }) => ({ ...film, screenings: film.screenings.sort(byWhen) }))
       .sort((a, b) => a.title.localeCompare(b.title, 'es')),
@@ -146,6 +157,15 @@ function inBuenosAires(updated: string): string {
       .map((p) => [p.type, p.value]),
   );
   return `${part.year}-${part.month}-${part.day}T${part.hour}:${part.minute}`;
+}
+
+function placeIn(x: unknown): Place | null {
+  const { city, zone } = (x ?? {}) as Record<string, unknown>;
+  const name = nameOf(city);
+  if (!name) return null;
+  if (zone === null) return { city: name, zone: null };
+  const known = ZONES.find((z) => z === zone);
+  return known ? { city: name, zone: known } : null;
 }
 
 /** The billboard from `today` for `DAYS` days; null when the source is not our file. */
@@ -205,5 +225,15 @@ export function ownBillboardFrom(
     const shown = nameOf(m);
     return shown ? [shown] : [];
   });
-  return { updated: inBuenosAires(s.updated), credits, missing, films };
+  // Each cinema shown carries its place: the one the file gives, or else the one known here.
+  const given = (s.cinemas ?? {}) as Record<string, unknown>;
+  const shown = new Set(films.flatMap((f) => f.screenings.map((x) => x.cinema)));
+  const known = placesOf(shown);
+  const cinemas: Record<string, Place> = Object.fromEntries(
+    [...shown].map((cinema) => [
+      cinema,
+      placeIn(Object.hasOwn(given, cinema) ? given[cinema] : null) ?? (known[cinema] as Place),
+    ]),
+  );
+  return { updated: inBuenosAires(s.updated), credits, missing, cinemas, films };
 }

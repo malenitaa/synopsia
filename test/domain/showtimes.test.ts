@@ -3,7 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { asPopulation, type ReferencePopulation } from '#adapters/movielens/population.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
 import { filmKey } from '#domain/history.ts';
-import { type Billboard, type FilmOnTheBill, orderTheBill } from '#domain/showtimes.ts';
+import {
+  type Billboard,
+  citiesOf,
+  type FilmOnTheBill,
+  filmIn,
+  orderTheBill,
+  zonesOf,
+} from '#domain/showtimes.ts';
 import { catalogFilm } from '../fakes/catalog.ts';
 import { history } from '../fakes/histories.ts';
 
@@ -39,6 +46,7 @@ const on = (catalog: CatalogFilm | null, title = catalog?.title ?? 'Unknown'): F
 const BILL: Billboard = {
   updated: '2026-12-07T10:00:00',
   credits: [],
+  cinemas: {},
   missing: [],
   films: [
     on(horror(100)),
@@ -76,5 +84,46 @@ describe('the showtimes, for one person', () => {
 
   it('is null when the population has not been fitted', () => {
     expect(orderTheBill(BILL, HISTORY, RECOGNIZED, { ...population, taste: null })).toBeNull();
+  });
+});
+
+describe('the showtimes of one place', () => {
+  const at = (cinema: string, day: string): FilmOnTheBill['screenings'][number] => ({
+    cinema,
+    day,
+    time: '20:00',
+  });
+  const film = (title: string, ...screenings: FilmOnTheBill['screenings']): FilmOnTheBill => ({
+    title,
+    year: 2026,
+    catalog: null,
+    screenings,
+  });
+  const cinemas: Billboard['cinemas'] = {
+    'Sala Centro': { city: 'Buenos Aires', zone: 'city' },
+    'Sala Norte': { city: 'Buenos Aires', zone: 'north' },
+    'Sala Sin Zona': { city: 'Buenos Aires', zone: null },
+    'Sala Rosario': { city: 'Rosario', zone: 'city' },
+  };
+  const both = film('Both', at('Sala Centro', '2026-12-07'), at('Sala Norte', '2026-12-08'));
+
+  it('lists the cities, and the zones of a city in a fixed order, from the cinemas', () => {
+    expect(citiesOf(cinemas)).toEqual(['Buenos Aires', 'Rosario']);
+    expect(zonesOf(cinemas, 'Buenos Aires')).toEqual(['city', 'north']);
+    expect(zonesOf(cinemas, 'Rosario')).toEqual(['city']);
+  });
+
+  it('keeps only the screenings of the place, and no film with none left', () => {
+    expect(filmIn(both, cinemas, { city: 'Buenos Aires', zone: 'north' })).toEqual(
+      film('Both', at('Sala Norte', '2026-12-08')),
+    );
+    expect(filmIn(both, cinemas, { city: 'Buenos Aires', zone: null })).toEqual(both);
+    expect(filmIn(both, cinemas, { city: 'Rosario', zone: null })).toBeNull();
+  });
+
+  it('shows a cinema with no known zone only when the whole city is picked', () => {
+    const unplaced = film('Unplaced', at('Sala Sin Zona', '2026-12-07'));
+    expect(filmIn(unplaced, cinemas, { city: 'Buenos Aires', zone: null })).toEqual(unplaced);
+    expect(filmIn(unplaced, cinemas, { city: 'Buenos Aires', zone: 'city' })).toBeNull();
   });
 });
