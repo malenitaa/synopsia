@@ -23,7 +23,7 @@ export function dayInBuenosAires(now: Date): string {
   }).format(now);
 }
 
-function daysAfter(day: string, n: number): string {
+export function daysAfter(day: string, n: number): string {
   const [y, m, d] = day.split('-').map(Number) as [number, number, number];
   return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
 }
@@ -116,5 +116,10 @@ export function billboardFrom(
     const shown = text(name, LONGEST_NAME);
     return down && shown ? [shown] : [];
   });
-  return { updated, films: bill, missing };
+  return {
+    updated,
+    credits: [{ name: 'Sitedigo', url: 'https://sitedigo.com/' }],
+    films: bill,
+    missing,
+  };
 }

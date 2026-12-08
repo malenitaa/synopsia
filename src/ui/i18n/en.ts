@@ -302,7 +302,8 @@ export const en = {
     heading: 'What is on in Buenos Aires',
     intro:
       'Films on in Buenos Aires cinemas from today to six days from now, with the cinema, day and time of each screening.',
-    creditBefore: 'Showtimes gathered by ',
+    creditBefore: 'Showtimes from ',
+    creditSeparator: (i: number, n: number) => (i === 0 ? '' : i === n - 1 ? ' and ' : ', '),
     creditAfter: (updated: string) =>
       `, updated ${updated}. Check the time with the cinema before you go.`,
     ordered:

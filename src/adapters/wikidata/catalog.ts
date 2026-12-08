@@ -118,3 +118,29 @@ export function buildCatalog(answers: readonly SetAnswers[]): {
     },
   };
 }
+
+/**
+ * The Spanish titles of each film of the catalog that are not already among its titles, by id.
+ * They live apart from the catalog: only the showtimes job reads them, to find the films the
+ * Buenos Aires cinemas name in Spanish, and with the English titles they would make a few films
+ * of an export ambiguous.
+ */
+export function spanishTitlesFrom(
+  answers: readonly string[],
+  films: readonly CatalogFilm[],
+): Record<string, string[]> {
+  const known = new Map(films.map((f) => [f.id, new Set([f.title, ...f.otherTitles])]));
+  const spanish = new Map<string, Set<string>>();
+  for (const answer of answers) {
+    for (const [filmId, title] of pairs(answer, 'Spanish titles')) {
+      if (title === '' || known.get(filmId)?.has(title) !== false) continue;
+      const set = spanish.get(filmId) ?? new Set<string>();
+      spanish.set(filmId, set.add(title));
+    }
+  }
+  return Object.fromEntries(
+    [...spanish]
+      .sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
+      .map(([filmId, titles]) => [filmId, [...titles].sort()]),
+  );
+}

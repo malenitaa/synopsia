@@ -38,15 +38,15 @@
     });
   });
 
-  /** The screenings of a film, by cinema and then by day, in order. */
+  /** The screenings of a film, by cinema and then by day, in order, with the cinema's page. */
   function byCinema(film: FilmOnTheBill) {
-    const cinemas = new Map<string, Map<string, string[]>>();
+    const cinemas = new Map<string, { link: string | undefined; days: Map<string, string[]> }>();
     for (const s of film.screenings) {
-      const days = cinemas.get(s.cinema) ?? new Map<string, string[]>();
-      cinemas.set(s.cinema, days);
-      days.set(s.day, [...(days.get(s.day) ?? []), s.time]);
+      const cinema = cinemas.get(s.cinema) ?? { link: s.link, days: new Map<string, string[]>() };
+      cinemas.set(s.cinema, cinema);
+      cinema.days.set(s.day, [...(cinema.days.get(s.day) ?? []), s.time]);
     }
-    return [...cinemas].map(([cinema, days]) => ({ cinema, days: [...days] }));
+    return [...cinemas].map(([cinema, { link, days }]) => ({ cinema, link, days: [...days] }));
   }
 
   const when = (updated: string) =>
@@ -67,7 +67,11 @@
       <ul class="screenings">
         {#each cinemas as c (c.cinema)}
           <li>
-            <span class="cinema" translate="no">{c.cinema}</span>
+            {#if c.link}
+              <a class="cinema" translate="no" href={c.link} rel="noopener">{c.cinema}</a>
+            {:else}
+              <span class="cinema" translate="no">{c.cinema}</span>
+            {/if}
             {#each c.days as [day, times] (day)}
               <span class="day">{i18n.t.showtimes.day(day)} {times.join(' · ')}</span>
             {/each}
@@ -94,8 +98,11 @@
 {:else}
   {@const billboard = bill.billboard}
   <p class="credit">
-    {i18n.t.showtimes.creditBefore}<a href="https://sitedigo.com/" rel="noopener">Sitedigo</a
-    >{i18n.t.showtimes.creditAfter(when(billboard.updated))}
+    {i18n.t.showtimes.creditBefore}{#each billboard.credits as c, i}{i18n.t.showtimes.creditSeparator(
+        i,
+        billboard.credits.length,
+      )}<a href={c.url} rel="noopener">{c.name}</a
+      >{/each}{i18n.t.showtimes.creditAfter(when(billboard.updated))}
   </p>
   {#if billboard.missing.length > 0}
     <p>{i18n.t.showtimes.missing(...billboard.missing)}</p>

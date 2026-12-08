@@ -2,6 +2,7 @@
 // Endpoints in src/routes/ ask for what they need here.
 import { existsSync, readFileSync } from 'node:fs';
 import { answerCandidates, type CandidatesAnswer } from '#adapters/catalog-api/answer.ts';
+import { OWN_SHOWTIMES_URL, ownBillboardFrom } from '#adapters/cinemas/own-file.ts';
 import { answerFilmCard, CATALOG_ID, type FilmCardAnswer } from '#adapters/film-api/answer.ts';
 import { readJsonFile } from '#adapters/json-file.ts';
 import { answerLabels, type LabelsAnswer } from '#adapters/labels-api/answer.ts';
@@ -45,9 +46,12 @@ const SIMILAR_FILE = process.env.SIMILAR_FILE;
 const LABELS_FILE = process.env.LABELS_FILE;
 const PEOPLE_FILE = process.env.PEOPLE_FILE;
 const RARITY_FILE = process.env.RARITY_FILE;
-// A Sitedigo file on disk instead of reading Sitedigo, such as the synthetic one of the
-// end-to-end tests.
+// A showtimes file on disk instead of reading the source, such as the synthetic one of the
+// end-to-end tests: either Sitedigo's or our own, told apart by their shape.
 const SHOWTIMES_FILE = process.env.SHOWTIMES_FILE;
+// The showtimes come from Sitedigo (ADR-0021) unless SHOWTIMES_SOURCE is 'own': then from our
+// own file, which the scheduled job publishes after reading the chains (ADR-0023).
+const OWN_SHOWTIMES = process.env.SHOWTIMES_SOURCE === 'own';
 
 /**
  * A JSON file from disk when `file` is set, or else the one that ships with the app. Null
@@ -171,7 +175,7 @@ export function answerLetterboxdFilmsPage(body: unknown, caller: string): Promis
   return answerFilmsPage(body, () => takePage(callerOf(caller)), fetchFilmsPage);
 }
 
-// The Buenos Aires showtimes (ADR-0021), read from Sitedigo and kept for half an hour: the
+// The Buenos Aires showtimes (ADR-0021, ADR-0023), read and kept for half an hour: the
 // file changes a few times a day, and one read serves every visitor in that time. A failed read
 // is not kept, so the next visitor tries again; there is no retry within a request.
 const SHOWTIMES_FOR = 30 * 60 * 1000;
@@ -180,7 +184,7 @@ let showtimes: { at: number; source: Promise<unknown | null> } | undefined;
 function showtimesSource(now: number): Promise<unknown | null> {
   if (SHOWTIMES_FILE) return loadJson<unknown>(SHOWTIMES_FILE, '');
   if (!showtimes || now - showtimes.at > SHOWTIMES_FOR) {
-    const source = fetchSitedigo();
+    const source = OWN_SHOWTIMES ? fetchSitedigo(fetch, OWN_SHOWTIMES_URL) : fetchSitedigo();
     showtimes = { at: now, source };
     source.then((s) => {
       if (s === null && showtimes?.source === source) showtimes = undefined;
@@ -195,5 +199,7 @@ export async function answerShowtimesOfTheWeek(now = new Date()): Promise<Showti
   const updated = (source as { updated?: unknown } | null)?.updated;
   const today =
     SHOWTIMES_FILE && typeof updated === 'string' ? updated.slice(0, 10) : dayInBuenosAires(now);
-  return answerShowtimes(billboardFrom(source, index, today));
+  return answerShowtimes(
+    ownBillboardFrom(source, index, today) ?? billboardFrom(source, index, today),
+  );
 }

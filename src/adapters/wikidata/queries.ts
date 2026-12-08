@@ -77,6 +77,14 @@ export function titlesQuery(set: FilmSet): string {
   return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} { ?f wdt:P1476 ?v } UNION { ?f skos:altLabel ?v FILTER(LANG(?v) IN ('en', 'mul')) } }`;
 }
 
+/**
+ * The Spanish label and aliases of each film, asked apart from the other titles because both in
+ * one query pass the service's time limit. The Buenos Aires cinemas name a film only in Spanish.
+ */
+export function spanishTitlesQuery(set: FilmSet): string {
+  return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} { ?f rdfs:label ?v } UNION { ?f skos:altLabel ?v } FILTER(LANG(?v) IN ('es', 'es-419')) }`;
+}
+
 /** One row per film and value. Values that are not an item, such as "unknown", are left out. */
 export function attributeQuery(set: FilmSet, attribute: Attribute): string {
   return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} ?f wdt:${PROPERTY[attribute]} ?v . FILTER(isIRI(?v)) }`;

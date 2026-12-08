@@ -1,0 +1,185 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import { OWN_FORMAT, ownBillboardFrom, ownFileFrom } from '#adapters/cinemas/own-file.ts';
+import type { ChainScreening } from '#adapters/cinemas/screening.ts';
+import type { CatalogFilm } from '#domain/catalog.ts';
+import { buildIndex } from '#domain/film-recognition.ts';
+
+const films = JSON.parse(readFileSync('test/fixtures/catalog/films.json', 'utf8')) as CatalogFilm[];
+const index = buildIndex(films);
+
+const at = (
+  cinema: string,
+  day: string,
+  time: string,
+  title: string,
+  year: number | null,
+): ChainScreening => ({ cinema, day, time, title, year, link: `https://cinema.example/${day}` });
+
+describe('the showtimes file the scheduled job writes', () => {
+  const now = new Date('2026-12-07T15:00:00Z');
+
+  it('puts the same film from two chains together, recognized by its Spanish title', async () => {
+    const file = await ownFileFrom(
+      [
+        {
+          name: 'Atlas',
+          screenings: [at('Atlas Uno', '2026-12-07', '19:30', 'Mar de fondo', 2026)],
+        },
+        {
+          name: 'Cinemark Hoyts',
+          screenings: [
+            at('Cinemark Hoyts Dos', '2026-12-08', '21:00', 'MAR DE FONDO', 2026),
+            at('Cinemark Hoyts Dos', '2026-12-08', '21:00', 'MAR DE FONDO', 2026),
+          ],
+        },
+      ],
+      films,
+      async () => null,
+      now,
+    );
+    expect(file).toEqual({
+      format: OWN_FORMAT,
+      updated: '2026-12-07T15:00:00.000Z',
+      credits: [
+        { name: 'Atlas', url: 'https://www.atlascines.com/' },
+        { name: 'Cinemark Hoyts', url: 'https://www.cinemark.com.ar/' },
+      ],
+      missing: [],
+      films: [
+        {
+          title: 'Mar de fondo',
+          year: 2026,
+          catalog: 'Q900008',
+          screenings: [
+            {
+              cinema: 'Atlas Uno',
+              day: '2026-12-07',
+              time: '19:30',
+              link: 'https://cinema.example/2026-12-07',
+            },
+            {
+              cinema: 'Cinemark Hoyts Dos',
+              day: '2026-12-08',
+              time: '21:00',
+              link: 'https://cinema.example/2026-12-08',
+            },
+          ],
+        },
+      ],
+    });
+  });
+
+  it('asks TMDB only for the titles the catalog does not find, and keeps a film neither finds', async () => {
+    const asked: string[] = [];
+    const file = await ownFileFrom(
+      [
+        {
+          name: 'Atlas',
+          screenings: [
+            at('Atlas Uno', '2026-12-07', '18:00', 'El faro austral', 2019),
+            at('Atlas Uno', '2026-12-07', '20:00', 'Mar de fondo', 2026),
+            at('Atlas Uno', '2026-12-07', '22:00', 'Nadie la tiene', 2026),
+          ],
+        },
+      ],
+      films,
+      async (title) => {
+        asked.push(title);
+        return title === 'El faro austral' ? '900001' : null;
+      },
+      now,
+    );
+    expect(asked).toEqual(['El faro austral', 'Nadie la tiene']);
+    expect(file.films.map((f) => [f.title, f.catalog])).toEqual([
+      ['El faro austral', 'Q900001'],
+      ['Mar de fondo', 'Q900008'],
+      ['Nadie la tiene', null],
+    ]);
+  });
+
+  it('names a chain that could not be read', async () => {
+    const file = await ownFileFrom(
+      [
+        { name: 'Atlas', screenings: null },
+        { name: 'Cinemark Hoyts', screenings: [] },
+      ],
+      films,
+      async () => null,
+      now,
+    );
+    expect(file.missing).toEqual(['Atlas']);
+    expect(file.credits.map((c) => c.name)).toEqual(['Cinemark Hoyts']);
+  });
+});
+
+describe('the billboard from that file', () => {
+  const file = {
+    format: OWN_FORMAT,
+    updated: '2026-12-07T15:00:00.000Z',
+    credits: [{ name: 'Atlas', url: 'https://www.atlascines.com/' }],
+    missing: ['Cinemark Hoyts'],
+    films: [
+      {
+        title: 'Mar de fondo',
+        year: 2026,
+        catalog: 'Q900008',
+        screenings: [
+          { cinema: 'Atlas Uno', day: '2026-12-06', time: '19:30', link: null },
+          {
+            cinema: 'Atlas Uno',
+            day: '2026-12-07',
+            time: '19:30',
+            link: 'https://www.atlascines.com/pelicula/mar-de-fondo',
+          },
+          { cinema: 'Atlas Uno', day: '2026-12-14', time: '19:30', link: null },
+        ],
+      },
+      {
+        title: 'Nadie la tiene',
+        year: null,
+        catalog: 'Q123456789',
+        screenings: [
+          { cinema: 'Atlas Uno', day: '2026-12-08', time: '18:00', link: 'javascript:alert(1)' },
+        ],
+      },
+      { title: 'Sin funciones', year: 2026, catalog: null, screenings: [] },
+      { title: 42, screenings: [] },
+    ],
+  };
+
+  it('keeps the seven days from today, gives the time in Buenos Aires, shows a recognized film by its catalog title, and links only to https pages', () => {
+    const billboard = ownBillboardFrom(file, index, '2026-12-07');
+    expect(billboard).toEqual({
+      updated: '2026-12-07T12:00',
+      credits: [{ name: 'Atlas', url: 'https://www.atlascines.com/' }],
+      missing: ['Cinemark Hoyts'],
+      films: [
+        {
+          title: 'Mar de fondo',
+          year: 2026,
+          catalog: index.byId.get('Q900008'),
+          screenings: [
+            {
+              cinema: 'Atlas Uno',
+              day: '2026-12-07',
+              time: '19:30',
+              link: 'https://www.atlascines.com/pelicula/mar-de-fondo',
+            },
+          ],
+        },
+        {
+          title: 'Nadie la tiene',
+          year: null,
+          catalog: null,
+          screenings: [{ cinema: 'Atlas Uno', day: '2026-12-08', time: '18:00' }],
+        },
+      ],
+    });
+  });
+
+  it('is null for something that is not that file', () => {
+    expect(ownBillboardFrom({ ...file, format: 'other' }, index, '2026-12-07')).toBeNull();
+    expect(ownBillboardFrom(null, index, '2026-12-07')).toBeNull();
+  });
+});

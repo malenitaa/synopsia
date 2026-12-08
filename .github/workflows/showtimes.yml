@@ -1,0 +1,43 @@
+name: showtimes
+
+# Reads the Buenos Aires cinema chains a few times a day and publishes our own showtimes file
+# (ADR-0023) as the asset of a release kept for it, which the site reads. Visitors never trigger
+# a read of a cinema, and publishing an asset does not deploy the site.
+on:
+  schedule:
+    # 06:23, 10:23, 14:23 and 18:23 in Buenos Aires, off the hour.
+    - cron: "23 9,13,17,21 * * *"
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+concurrency:
+  group: showtimes
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # Fails when no chain could be read, and then the last file published stays.
+      - run: npm run showtimes
+        env:
+          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+      - name: Publish the file
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view showtimes >/dev/null 2>&1 ||
+            gh release create showtimes --prerelease --title 'Showtimes data' \
+              --notes 'The showtimes file the scheduled workflow publishes for the site. Not a release of synopsia.'
+          gh release upload showtimes data/showtimes/showtimes.json --clobber

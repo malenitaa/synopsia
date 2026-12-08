@@ -3,7 +3,8 @@ import { zipSync } from 'fflate';
 import { fixtureFiles } from '../test/fakes/fixture-export.ts';
 import { openPage } from './open-page.ts';
 
-// The server reads the synthetic Sitedigo file of test/fixtures/showtimes, not Sitedigo.
+// The server reads our own synthetic showtimes file of test/fixtures/showtimes, as it does once
+// the scheduled job reads the chains, with Sitedigo switched off.
 const fixtureZip = () => Buffer.from(zipSync(Object.fromEntries(fixtureFiles())));
 
 async function noSidewaysScroll(page: Page) {
@@ -24,19 +25,22 @@ test.describe('AC-37 · showtimes', () => {
       .getByRole('listitem')
       .filter({ has: page.locator('details') });
     await expect(films).toHaveCount(4);
-    const undertow = films.filter({ hasText: 'Undertow (2026)' });
+    const undertow = films.filter({ hasText: 'Mar de fondo (2026)' });
     await undertow.getByText('3 screenings in 2 cinemas').click();
     await expect(undertow).toContainText('Sala Uno');
     await expect(undertow).toContainText('Mon 7 Dec 15:00 · 18:30');
     await expect(undertow).toContainText('Cine del Puerto');
     await expect(undertow).toContainText('Tue 8 Dec 21:00');
-    await expect(page.getByRole('link', { name: 'Sitedigo' })).toHaveAttribute(
+    await expect(undertow.getByRole('link', { name: 'Sala Uno' })).toHaveAttribute(
       'href',
-      'https://sitedigo.com/',
+      'https://www.atlascines.com/pelicula/mar-de-fondo',
     );
-    await expect(
-      page.getByText('could not read all the listings of Cineclub Inventado'),
-    ).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Atlas', exact: true })).toHaveAttribute(
+      'href',
+      'https://www.atlascines.com/',
+    );
+    await expect(page.getByRole('link', { name: 'Sitedigo' })).toHaveCount(0);
+    await expect(page.getByText('could not read all the listings of Cinemark Hoyts')).toBeVisible();
     await expect(page.getByText('Bring your Letterboxd export')).toBeVisible();
     await noSidewaysScroll(page);
   });
@@ -64,15 +68,15 @@ test.describe('AC-37 · showtimes', () => {
       .filter({ has: page.locator('details') });
     await expect(ranked).toHaveCount(2);
     // The new film by the director of a film this person rated 4.5 comes first.
-    await expect(ranked.nth(0)).toContainText('Undertow (2026)');
-    await expect(ranked.nth(1)).toContainText('White Noise Again (2025)');
+    await expect(ranked.nth(0)).toContainText('Mar de fondo (2026)');
+    await expect(ranked.nth(1)).toContainText('Ruido blanco (2025)');
     for (const item of await ranked.allTextContents())
       expect(item).toMatch(/About \d(\.\d)?★, between/);
 
     // A film already watched, and one the catalog does not have, are still listed, after.
     const rest = page.getByTestId('showtimes-rest');
     await expect(rest).toContainText('The Lighthouse of the South (2019)');
-    await expect(rest).toContainText('A Film Nobody Catalogued (2026)');
+    await expect(rest).toContainText('Una película que no está (2026)');
     // Nothing about the export goes to the server but titles and years to the catalog.
     expect(posted.every((p) => p === '/api/catalog/candidates')).toBe(true);
     await noSidewaysScroll(page);

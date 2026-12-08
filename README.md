@@ -52,9 +52,10 @@ is in [docs/methodology.md](docs/methodology.md).
   The posters and photos a comparison shows are asked for by the id of the film or person in
   the address, so the host's request logs can show which ones a comparison displayed.
 - **The showtimes:** the server reads them from the file [Sitedigo](https://sitedigo.com/)
-  publishes, at most every half hour, and sends nothing about you to it. The order by your taste
-  is worked out in your browser. See
-  [ADR-0021](docs/adr/0021-showtimes-from-sitedigo.md).
+  publishes, or from our own file, which a scheduled job writes a few times a day by reading the
+  cinema chains, and sends nothing about you to either. The order by your taste is worked out in
+  your browser. See [ADR-0021](docs/adr/0021-showtimes-from-sitedigo.md) and
+  [ADR-0023](docs/adr/0023-our-own-showtimes.md).
 - **The share link:** it carries the result, not your history.
 - **Your profile code:** it carries what you choose, only your watchlist or your history with
   ratings. It does not go through the server, as text, as a file or as a link (the code rides
