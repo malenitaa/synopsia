@@ -1,6 +1,6 @@
 # ADR-0015 · The UI is in English only
 
-**Date:** 2026-11-21 · **Status:** accepted · **Author:** malenitaa
+**Date:** 2026-11-21 · **Status:** superseded by ADR-0025 · **Author:** malenitaa
 
 ## Context
 

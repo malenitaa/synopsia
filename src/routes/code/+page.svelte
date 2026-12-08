@@ -35,7 +35,7 @@
 
 {#if !session.history || !contents}
   <p>{i18n.t.code.needExport}</p>
-  <a href="/import">{i18n.t.nav.import}</a>
+  <a href={i18n.href('/import')}>{i18n.t.nav.import}</a>
 {:else}
   <p>{i18n.t.code.intro}</p>
 
