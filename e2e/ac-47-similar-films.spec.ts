@@ -36,6 +36,38 @@ test.describe('AC-47 · Find Similar Films', () => {
     expect(asked.filter((a) => a.startsWith('POST'))).toEqual([]);
   });
 
+  test('given similar films, when a film has a TMDB id, then it links to where to watch it on Dónde ver, and a film without one does not', async ({
+    page,
+  }) => {
+    await page.goto('/similar', { waitUntil: 'networkidle' });
+    await page.getByLabel('Film title').fill('lighthouse');
+    await page.getByRole('button', { name: 'The Lighthouse of the South (2019)' }).click();
+
+    const similar = page.getByTestId('similar');
+    await expect(similar.locator('ol > li')).toHaveCount(3);
+    // The picked film and a similar one with a TMDB id: the link carries that id and nothing
+    // else, and opens in a new tab.
+    for (const [film, tmdbId] of [
+      ['The Lighthouse of the South (2019)', '900001'],
+      ['Fog, Again (2021)', '900002'],
+    ]) {
+      const link = similar.getByRole('link', {
+        name: `Where to watch ${film}, on Dónde ver, in a new tab`,
+      });
+      await expect(link).toHaveText('Where to watch');
+      await expect(link).toHaveAttribute('href', `https://catalogio.vercel.app/?tmdb=${tmdbId}`);
+      await expect(link).toHaveAttribute('target', '_blank');
+      await expect(link).toHaveAttribute('rel', 'noopener');
+    }
+    // Two similar films have no TMDB id: their tiles show no link.
+    for (const film of ['Coffee with Rain (2015)', 'Los otros de enfrente (1999)']) {
+      const tile = similar.locator('ol > li').filter({ hasText: film });
+      await expect(tile).toHaveCount(1);
+      await expect(tile.getByRole('link')).toHaveCount(0);
+    }
+    await expect(similar.getByRole('link', { name: /^Where to watch/ })).toHaveCount(2);
+  });
+
   test('given the table of similar films is down, when similar ones are asked for, then the page says they are not available', async ({
     page,
   }) => {

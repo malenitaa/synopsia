@@ -9,6 +9,8 @@ compatibility.
 
 ### Added
 
+- Each film on `/similar` with a TMDB id links to where to watch it on Dónde ver, in a new tab.
+  The link carries only the film's TMDB id, nothing about you.
 - The showtimes one city at a time, picked at the top of `/showtimes`, and inside Buenos Aires one
   zone: the city itself or the north, west or south around it. The place only filters, the order
   of your taste stays, and the choice is not stored nor sent. Each film now reads in one row
