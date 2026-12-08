@@ -67,7 +67,7 @@ describe('the reference data in the repository', () => {
     expect(people.Q25191).toBe('525');
   });
 
-  it('recognizes films that Letterboxd names by their common title or that Wikidata types as anime', () => {
+  it('recognizes films that Letterboxd names by their common or British title or that Wikidata types as anime', () => {
     const index = buildIndex(shipped<CatalogFilm[]>('catalog/films.json.gz'));
     for (const [title, year] of [
       ['The Empire Strikes Back', 1980],
@@ -77,6 +77,7 @@ describe('the reference data in the repository', () => {
       ['Kill Bill: Vol. 1', 2003],
       ['Spirited Away', 2001],
       ['Porco Rosso', 1992],
+      ['The Boy in the Striped Pyjamas', 2008],
     ] as const) {
       expect(candidatesFor(index, { title, year }), `${title} (${year})`).toHaveLength(1);
     }
