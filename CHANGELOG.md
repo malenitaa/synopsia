@@ -120,6 +120,9 @@ compatibility.
 - Only JPEG, PNG and WebP images are passed on from TMDB, with a policy that runs nothing,
   and TMDB requests time out.
 - A zip built to fill memory is refused, and a Letterboxd answer from another host is not read.
+- A zip is refused when its files would inflate past 50 MB in all, not only one by one, and a
+  folder brought to the file field reads only the files of the export, never a video or an
+  installer next to them.
 - The username form cannot put a username in the address, every answer asks for HTTPS, and the
   page limit counts an IPv6 caller by its /64.
 

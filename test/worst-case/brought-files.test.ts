@@ -1,7 +1,8 @@
 import { zipSync } from 'fflate';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { recognizeFiles } from '#adapters/brought-files/recognize.ts';
 import { buildCode } from '#adapters/profile-code/profile-code.ts';
+import { chosenFiles, type DroppedEntry, droppedFiles } from '#ui/brought-files.ts';
 import { readBroughtFiles } from '../../src/composition.ts';
 import { history } from '../fakes/histories.ts';
 
@@ -67,5 +68,75 @@ describe('worst case · what the file field takes', () => {
       file('films.csv', base),
     ];
     expect(recognizeFiles(files, { codes: false }).kind).toBe('letterboxd-files');
+  });
+});
+
+// A file as the browser hands it, with a spy on the read so a test can tell whether it was read.
+function fakeFile(name: string, size: number, relativePath = '') {
+  const arrayBuffer = vi.fn(async () => new ArrayBuffer(0));
+  return { name, size, webkitRelativePath: relativePath, arrayBuffer } as unknown as File & {
+    arrayBuffer: typeof arrayBuffer;
+  };
+}
+
+describe('worst case · what the file field reads', () => {
+  it('given a chosen folder with other files next to the export, when it is read, then only the files of the export are read', async () => {
+    const watched = fakeFile('watched.csv', 100, 'Downloads/letterboxd/watched.csv');
+    const video = fakeFile('holiday.mp4', 4 * 1024 ** 3, 'Downloads/holiday.mp4');
+    const profile = fakeFile('profile.csv', 100, 'Downloads/letterboxd/profile.csv');
+    await chosenFiles([watched, video, profile]);
+    expect(watched.arrayBuffer).toHaveBeenCalled();
+    expect(video.arrayBuffer).not.toHaveBeenCalled();
+    expect(profile.arrayBuffer).not.toHaveBeenCalled();
+  });
+
+  it('given a dropped folder with other files next to the export, when it is read, then only the files of the export are opened', async () => {
+    const opened: string[] = [];
+    const leaf = (fullPath: string): DroppedEntry => ({
+      isDirectory: false,
+      fullPath,
+      file: (ok) => {
+        opened.push(fullPath);
+        ok(fakeFile(fullPath.split('/').pop() ?? '', 100));
+      },
+    });
+    const children = [leaf('/Downloads/watched.csv'), leaf('/Downloads/holiday.mp4')];
+    const folder: DroppedEntry = {
+      isDirectory: true,
+      fullPath: '/Downloads',
+      createReader: () => {
+        let given = false;
+        return {
+          readEntries: (ok) => {
+            ok(given ? [] : children);
+            given = true;
+          },
+        };
+      },
+    };
+    await droppedFiles([folder]);
+    expect(opened).toEqual(['/Downloads/watched.csv']);
+  });
+
+  it('given a single file larger than any export, when it is chosen, then it is not read and the answer is unknown-file', async () => {
+    const huge = fakeFile('ratings.csv', 4 * 1024 ** 3);
+    const brought = await chosenFiles([huge]);
+    expect(huge.arrayBuffer).not.toHaveBeenCalled();
+    const r = readBroughtFiles(brought, { codes: false });
+    expect(r.kind === 'history' && r.result).toEqual({
+      ok: false,
+      error: { kind: 'unknown-file' },
+    });
+  });
+
+  it('given a chosen folder with nothing of the export in it, when it is read, then none of its files is read and it is not an export', async () => {
+    const video = fakeFile('holiday.mp4', 4 * 1024 ** 3, 'Downloads/holiday.mp4');
+    const brought = await chosenFiles([video]);
+    expect(video.arrayBuffer).not.toHaveBeenCalled();
+    const r = readBroughtFiles(brought, { codes: false });
+    expect(r.kind === 'history' && r.result).toEqual({
+      ok: false,
+      error: { kind: 'not-an-export' },
+    });
   });
 });

@@ -37,21 +37,29 @@ class ReadError extends Error {
   }
 }
 
-// The export is a handful of CSVs well under a few megabytes. Only CSVs are inflated, and one
-// that would inflate past this is refused, so a small zip built to fill memory cannot.
-const MAX_ENTRY_BYTES = 50 * 1024 * 1024;
+/** Whether a path inside the export is one of the files the history is read from. */
+export function isExportFile(path: string): boolean {
+  return EXPORT_FILES.some((file) => path === file || path.endsWith(`/${file}`));
+}
+
+// The export is a handful of CSVs well under a few megabytes. Only the files the history is read
+// from are inflated, and a zip whose files would inflate past this in all is refused: a small zip
+// built to fill memory cannot, whether with one file or with many that each look small.
+// fflate inflates each file into a buffer of the size the zip declares, so a zip that declares
+// less than it holds is cut there: the declared sizes are what bound the memory.
+const MAX_INFLATED_BYTES = 50 * 1024 * 1024;
 
 export function filesFromZip(zip: Uint8Array): Result<ExportFiles, ImportError> {
   try {
-    let tooLarge = false;
+    let inflated = 0;
     const entries = unzipSync(zip, {
       filter: (entry) => {
-        if (!entry.name.endsWith('.csv')) return false;
-        if (entry.originalSize > MAX_ENTRY_BYTES) tooLarge = true;
-        return !tooLarge;
+        if (!isExportFile(entry.name)) return false;
+        inflated += entry.originalSize;
+        return inflated <= MAX_INFLATED_BYTES;
       },
     });
-    if (tooLarge) return { ok: false, error: { kind: 'unreadable-zip' } };
+    if (inflated > MAX_INFLATED_BYTES) return { ok: false, error: { kind: 'unreadable-zip' } };
     const files: ExportFiles = new Map();
     for (const [path, content] of Object.entries(entries)) {
       if (!path.endsWith('/')) files.set(path, content);
