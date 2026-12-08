@@ -56,6 +56,49 @@ describe('worst case · Letterboxd export', () => {
     expect(r.ok).toBe(false);
   }, 60_000);
 
+  it('given a zip of several entries each under the limit that together inflate past it, when it is opened, then it is refused', () => {
+    // The limit is for what the whole zip inflates to: entries that each pass it would otherwise
+    // add up to hundreds of megabytes from a zip of a few hundred kilobytes.
+    const entry = new Uint8Array(20 * 1024 * 1024);
+    const bomb = zipSync(
+      { 'a/watched.csv': entry, 'b/watched.csv': entry, 'c/watched.csv': entry },
+      { level: 1 },
+    );
+    expect(bomb.length).toBeLessThan(1024 * 1024);
+    // Only the outcome is compared: a failing match would print sixty megabytes.
+    const r = filesFromZip(bomb);
+    expect(r.ok ? 'opened' : r.error.kind).toBe('unreadable-zip');
+  }, 60_000);
+
+  it('given a zip that declares a smaller size than its file inflates to, when it is opened, then no more than the declared size is inflated', () => {
+    // The limit adds up the sizes the zip declares; this pins that the inflater never writes past
+    // them, so a zip cannot get around the limit by declaring less.
+    const zip = zipSync({ 'watched.csv': new Uint8Array(100 * 1024 * 1024) }, { level: 1 });
+    const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength);
+    view.setUint32(22, 1000, true); // the size in the file's own header
+    for (let i = zip.length - 22; i >= 0; i--) {
+      if (view.getUint32(i, true) === 0x02014b50) {
+        view.setUint32(i + 24, 1000, true); // and in the zip's directory
+        break;
+      }
+    }
+    const r = filesFromZip(zip);
+    const largest = r.ok ? Math.max(...[...r.value.values()].map((b) => b.length)) : 0;
+    expect(largest).toBeLessThanOrEqual(1000);
+  }, 60_000);
+
+  it('given a zip with a large file that is not one the history is read from, when it is opened, then that file is left out and the export is read', () => {
+    const zip = zipSync(
+      {
+        'watched.csv': new TextEncoder().encode(`${WATCHED_HEADER}\n2024-01-01,Ok,2001,u1\n`),
+        'reviews.csv': new Uint8Array(60 * 1024 * 1024),
+      },
+      { level: 1 },
+    );
+    const files = filesFromZip(zip);
+    expect(files.ok && [...files.value.keys()]).toEqual(['watched.csv']);
+  }, 60_000);
+
   it('given a zip with ../ paths and a root-looking watched.csv outside the export, when it is read, then it does not throw', () => {
     const zip = zipSync({
       '../../etc/passwd': new TextEncoder().encode('root:x:0:0'),
