@@ -193,6 +193,12 @@ describe('Wikidata queries', () => {
     expect(titlesQuery(set)).toContain("LANG(?v) IN ('en', 'mul')");
   });
 
+  it('ask for the British and Canadian labels too, since Letterboxd spells some titles the British way', () => {
+    // Wikidata labels "The Boy in the Striped Pajamas" in "en" and "Pyjamas" only in "en-gb".
+    expect(titlesQuery(set)).toContain('rdfs:label ?v');
+    expect(titlesQuery(set)).toContain("LANG(?v) IN ('en-gb', 'en-ca')");
+  });
+
   it('ask for the Spanish label and aliases apart, since the Buenos Aires cinemas give only that title', () => {
     expect(spanishTitlesQuery(set)).toContain('rdfs:label ?v');
     expect(spanishTitlesQuery(set)).toContain('skos:altLabel ?v');
