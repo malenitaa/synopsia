@@ -92,6 +92,8 @@ compatibility.
 
 ### Fixed
 
+- A film Letterboxd titles with British spelling, such as "The Boy in the Striped Pyjamas", is
+  recognized: the catalog now keeps the British and Canadian titles Wikidata gives a film.
 - The director cards no longer show a light line along their edge, and a portrait framed tight
   on the face is no longer cut at the mouth.
 - A profile read by its Letterboxd username keeps the likes: the hearts on the profile's films
