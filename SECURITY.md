@@ -41,9 +41,11 @@ The table fills in as the privacy tests pass.
 - **Put your history in the link that shares a result.** That link carries the result. The
   link to your profile code is another one: you make it on the code page, it carries what you
   chose there, and the code rides after the `#`, which a browser never sends to a server.
-- **Write titles, usernames or ratings to a log or to error monitoring.** One thing does reach
-  the host's request logs: posters and photos are asked for by the id of the film or person
-  in the address, so those logs can show which films and people a comparison displayed.
+- **Write titles, usernames or ratings to a log or to error monitoring.** Some ids do reach
+  the host's request logs: posters, photos, a film's card and its similar films are asked for
+  by the id of the film or person in the address. So those logs can show which films and people
+  a comparison displayed, which film the dice picked or a group was offered, and which film
+  someone looked up in Similar films.
 - **Store anything in your browser.** No cookies, no local storage.
 
 ## What it reads from Letterboxd
