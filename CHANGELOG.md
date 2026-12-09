@@ -13,6 +13,8 @@ compatibility.
   prefers Spanish lands there when it arrives from outside, and the footer links to the same page
   in the other language. The language is in the address and nowhere else: still no cookie and
   nothing stored (`docs/adr/0025`).
+- Each film on `/similar` with a TMDB id links to where to watch it on Dónde ver, in a new tab.
+  The link carries only the film's TMDB id, nothing about you.
 - The showtimes one city at a time, picked at the top of `/showtimes`, and inside Buenos Aires one
   zone: the city itself or the north, west or south around it. The place only filters, the order
   of your taste stays, and the choice is not stored nor sent. Each film now reads in one row
@@ -96,6 +98,8 @@ compatibility.
 
 ### Fixed
 
+- A film Letterboxd titles with British spelling, such as "The Boy in the Striped Pyjamas", is
+  recognized: the catalog now keeps the British and Canadian titles Wikidata gives a film.
 - The director cards no longer show a light line along their edge, and a portrait framed tight
   on the face is no longer cut at the mouth.
 - A profile read by its Letterboxd username keeps the likes: the hearts on the profile's films
@@ -122,6 +126,9 @@ compatibility.
 - Only JPEG, PNG and WebP images are passed on from TMDB, with a policy that runs nothing,
   and TMDB requests time out.
 - A zip built to fill memory is refused, and a Letterboxd answer from another host is not read.
+- A zip is refused when its files would inflate past 50 MB in all, not only one by one, and a
+  folder brought to the file field reads only the files of the export, never a video or an
+  installer next to them.
 - The username form cannot put a username in the address, every answer asks for HTTPS, and the
   page limit counts an IPv6 caller by its /64.
 

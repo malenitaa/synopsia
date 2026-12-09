@@ -69,12 +69,14 @@ export function filmsQuery(set: FilmSet): string {
 }
 
 /**
- * Every title of each film: its titles, in any language, and its English and multilingual
- * aliases. Sites such as Letterboxd name a film by its common title, which Wikidata often keeps
- * as an alias: "The Empire Strikes Back" or "Se7en", not the label.
+ * Every title of each film: its titles, in any language, its English and multilingual aliases,
+ * and its British and Canadian labels. Sites such as Letterboxd name a film by its common title,
+ * which Wikidata often keeps as an alias: "The Empire Strikes Back" or "Se7en", not the label.
+ * Letterboxd also spells some titles the British way, which Wikidata keeps only in the "en-gb"
+ * label: "Pyjamas" where the "en" label says "Pajamas".
  */
 export function titlesQuery(set: FilmSet): string {
-  return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} { ?f wdt:P1476 ?v } UNION { ?f skos:altLabel ?v FILTER(LANG(?v) IN ('en', 'mul')) } }`;
+  return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} { ?f wdt:P1476 ?v } UNION { ?f skos:altLabel ?v FILTER(LANG(?v) IN ('en', 'mul')) } UNION { ?f rdfs:label ?v FILTER(LANG(?v) IN ('en-gb', 'en-ca')) } }`;
 }
 
 /**

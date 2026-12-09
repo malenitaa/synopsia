@@ -260,6 +260,8 @@ export const en = {
     similarTo: 'Similar to',
     openForWhy: 'Open a film to see why it is here.',
     none: 'No film is similar enough to this one.',
+    whereToWatch: 'Where to watch',
+    whereToWatchLabel: (film: string) => `Where to watch ${film}, on Dónde ver, in a new tab`,
     agreement: (agreed: number) => percent(agreed),
     ratedBoth: (people: number) => `${thousands(people)} rated both`,
     agreed: (agreed: number) => `${percent(agreed)} liked or disliked both`,

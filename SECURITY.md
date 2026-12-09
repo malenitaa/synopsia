@@ -28,7 +28,8 @@ The table fills in as the privacy tests pass.
 | Every answer carries a content security policy and headers that keep it to its own origin, out of frames and on HTTPS                              | `vite.config.ts`, `src/hooks.server.ts`                          | `test/adapters/security-headers.test.ts`, `e2e/security-headers.spec.ts`                 |
 | Only JPEG, PNG and WebP images are passed on from TMDB, up to 5 MB, and a request to TMDB gives up after 8 seconds                                 | `src/adapters/tmdb/poster.ts`                                    | `test/worst-case/api-contracts.test.ts`                                                  |
 | A Letterboxd page read from any host other than `letterboxd.com`, after a redirect, is not read as a profile                                       | `src/adapters/letterboxd-public/http-profile.ts`                 | `test/worst-case/letterboxd-public.test.ts`                                              |
-| A zip only inflates the CSVs of an export, and one that would inflate past 50 MB is refused                                                        | `src/adapters/letterboxd-export/read-export.ts`                  | `test/worst-case/letterboxd-export.test.ts`                                              |
+| A zip only inflates the files of an export the history is read from, and one that would inflate past 50 MB in all is refused                       | `src/adapters/letterboxd-export/read-export.ts`                  | `test/worst-case/letterboxd-export.test.ts`                                              |
+| Inside a chosen or dropped folder only the files of the export are read, and no file past 50 MB is read                                            | `src/ui/brought-files.ts`                                        | `test/worst-case/brought-files.test.ts`                                                  |
 | The privacy page says what is processed, where, and what is never stored                                                                           | `src/routes/privacy/`                                            | `e2e/ac-31-privacy-page.spec.ts`                                                         |
 
 ## What it never does
@@ -40,9 +41,11 @@ The table fills in as the privacy tests pass.
 - **Put your history in the link that shares a result.** That link carries the result. The
   link to your profile code is another one: you make it on the code page, it carries what you
   chose there, and the code rides after the `#`, which a browser never sends to a server.
-- **Write titles, usernames or ratings to a log or to error monitoring.** One thing does reach
-  the host's request logs: posters and photos are asked for by the id of the film or person
-  in the address, so those logs can show which films and people a comparison displayed.
+- **Write titles, usernames or ratings to a log or to error monitoring.** Some ids do reach
+  the host's request logs: posters, photos, a film's card and its similar films are asked for
+  by the id of the film or person in the address. So those logs can show which films and people
+  a comparison displayed, which film the dice picked or a group was offered, and which film
+  someone looked up in Similar films.
 - **Store anything in your browser.** No cookies, no local storage.
 
 ## What it reads from Letterboxd

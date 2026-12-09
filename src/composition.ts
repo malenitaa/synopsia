@@ -8,7 +8,11 @@ import { type FilmCardError, httpFilmCards } from '#adapters/film-api/http-film.
 import { type FilmCard, photoPath, posterPath } from '#adapters/film-api/protocol.ts';
 import { readImdbRatings } from '#adapters/imdb-export/read-ratings.ts';
 import { httpLabels } from '#adapters/labels-api/http-labels.ts';
-import { filesFromZip, readLetterboxdExport } from '#adapters/letterboxd-export/read-export.ts';
+import {
+  filesFromZip,
+  isExportFile,
+  readLetterboxdExport,
+} from '#adapters/letterboxd-export/read-export.ts';
 import { httpLetterboxdPages } from '#adapters/letterboxd-public/http-pages.ts';
 import {
   type LetterboxdError,
@@ -68,6 +72,7 @@ import type { Random } from '#ports/random.ts';
 type Import = Result<History, ImportError>;
 
 export type { BroughtFile };
+export { isExportFile };
 
 /** What came out of the file field: a history read from an export, or a profile code opened. */
 export type Brought =

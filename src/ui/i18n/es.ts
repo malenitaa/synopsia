@@ -269,6 +269,8 @@ export const es: Messages = {
     similarTo: 'Parecidas a',
     openForWhy: 'Abrí una película para ver por qué está acá.',
     none: 'Ninguna película se parece lo suficiente a esta.',
+    whereToWatch: 'Dónde verla',
+    whereToWatchLabel: (film: string) => `Dónde ver ${film}, en Dónde ver, en una pestaña nueva`,
     agreement: (agreed: number) => percent(agreed),
     ratedBoth: (people: number) => `${thousands(people)} puntuaron las dos`,
     agreed: (agreed: number) => `Al ${percent(agreed)} le gustaron las dos, o ninguna`,

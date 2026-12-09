@@ -51,7 +51,23 @@
   const hasPoster = (f: CatalogFilm) => f.tmdbId !== null && !missing.includes(f.id);
 
   const name = (f: CatalogFilm) => (f.year === null ? f.title : `${f.title} (${f.year})`);
+
+  // Dónde ver says on which streaming platforms a film is, and opens it from its TMDB id. The
+  // link carries only that id, which is public, and the site sends no referrer.
+  const whereToWatch = (tmdbId: string) => `https://catalogio.vercel.app/?tmdb=${encodeURIComponent(tmdbId)}`;
 </script>
+
+{#snippet watch(film: CatalogFilm)}
+  {#if film.tmdbId !== null}
+    <a
+      class="similar-watch"
+      href={whereToWatch(film.tmdbId)}
+      target="_blank"
+      rel="noopener"
+      aria-label={i18n.t.similar.whereToWatchLabel(name(film))}>{i18n.t.similar.whereToWatch}</a
+    >
+  {/if}
+{/snippet}
 
 {#snippet poster(film: CatalogFilm, kind: string)}
   <span class={kind} aria-hidden="true">
@@ -101,6 +117,7 @@
       <div>
         <h2>{i18n.t.similar.similarTo} <span translate="no">{name(similar.body.film)}</span></h2>
         {#if similar.body.similar.length > 0}<p>{i18n.t.similar.openForWhy}</p>{/if}
+        {@render watch(similar.body.film)}
       </div>
     </div>
     {#if similar.body.similar.length === 0}
@@ -129,6 +146,7 @@
                 <p><strong>{i18n.t.similar.ratedBoth(s.raters)}</strong><br />{i18n.t.similar.agreed(s.agreed)}</p>
               </div>
             </details>
+            {@render watch(s.film)}
           </li>
         {/each}
       </ol>
