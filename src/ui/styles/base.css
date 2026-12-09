@@ -1349,6 +1349,26 @@ details[open] .similar-arrow {
   line-height: 16px;
 }
 
+/* A small way out to Dónde ver, below the reasons: the paper of a ticket, so it does not
+   compete with the yellow badge. */
+.similar-watch {
+  display: inline-block;
+  margin-top: 12px;
+  font: 500 11px / 1 var(--text);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-decoration: none;
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 6px;
+  padding: 10px 12px;
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+
+.similar-watch:hover {
+  background: var(--highlight);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .similar-arrow {
     transition: rotate 0.2s;
