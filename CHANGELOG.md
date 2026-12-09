@@ -9,6 +9,10 @@ compatibility.
 
 ### Added
 
+- The site in Spanish, at `/es`: every page, in the Spanish of Buenos Aires. A browser that
+  prefers Spanish lands there when it arrives from outside, and the footer links to the same page
+  in the other language. The language is in the address and nowhere else: still no cookie and
+  nothing stored (`docs/adr/0025`).
 - Each film on `/similar` with a TMDB id links to where to watch it on Dónde ver, in a new tab.
   The link carries only the film's TMDB id, nothing about you.
 - The showtimes one city at a time, picked at the top of `/showtimes`, and inside Buenos Aires one

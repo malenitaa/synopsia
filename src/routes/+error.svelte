@@ -18,5 +18,5 @@
   <p class="kicker">{i18n.t.error.kicker(page.status)}</p>
   <h1>{text.heading}</h1>
   <p>{text.body}</p>
-  <a class="way-back" href="/">{i18n.t.error.home}</a>
+  <a class="way-back" href={i18n.href('/')}>{i18n.t.error.home}</a>
 </article>

@@ -118,9 +118,9 @@
   <p role="status">{i18n.t.showtimes.unavailable}</p>
   <p>{i18n.t.showtimes.pickAmongFilms}</p>
   <ul data-testid="pick-among-films">
-    <li><a href="/recommendations">{i18n.t.nav.recommendations}</a></li>
-    <li><a href="/similar">{i18n.t.nav.similar}</a></li>
-    <li><a href="/dice">{i18n.t.nav.dice}</a></li>
+    <li><a href={i18n.href('/recommendations')}>{i18n.t.nav.recommendations}</a></li>
+    <li><a href={i18n.href('/similar')}>{i18n.t.nav.similar}</a></li>
+    <li><a href={i18n.href('/dice')}>{i18n.t.nav.dice}</a></li>
   </ul>
 {:else}
   {@const billboard = bill.billboard}
@@ -200,7 +200,7 @@
     {/if}
   {:else}
     {#if !session.history}
-      <p>{i18n.t.showtimes.needExport} <a href="/import">{i18n.t.nav.import}</a></p>
+      <p>{i18n.t.showtimes.needExport} <a href={i18n.href('/import')}>{i18n.t.nav.import}</a></p>
     {:else if order?.status === 'working'}
       <p role="status">{i18n.t.showtimes.ordering}</p>
     {:else if order?.status === 'unavailable'}

@@ -32,7 +32,7 @@ read it too.
 - Title as a conventional commit with a scope: `feat(model): …`, `fix(import): …`, `docs: …`.
   It becomes the squash message.
 - Everything in English: code, comments, commit messages and docs. UI strings go in the
-  catalog, `src/ui/i18n/en.ts`.
+  catalogs, `src/ui/i18n/en.ts` and `src/ui/i18n/es.ts`, in both.
 - Anything visible to the people who use synopsia adds a line to `CHANGELOG.md` under
   `Unreleased`.
 - Do not bump the version: the release does that.

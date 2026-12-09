@@ -128,7 +128,7 @@
             <span class="label">{ticket.revealLabel}</span>
             <b>{ticket.revealBig}</b>
             <span>{ticket.revealSmall}</span>
-            <a href={top[1]}>{i18n.t.home.ticket.open} <span aria-hidden="true">&rarr;</span></a>
+            <a href={i18n.href(top[1])}>{i18n.t.home.ticket.open} <span aria-hidden="true">&rarr;</span></a>
           </div>
           <button
             class="stub"
@@ -175,14 +175,14 @@
           <li>{step}</li>
         {/each}
       </ol>
-      <a class="start" href="/import">{i18n.t.nav.import}</a>
+      <a class="start" href={i18n.href('/import')}>{i18n.t.nav.import}</a>
     </div>
 
     <div>
       <h2>{i18n.t.home.toolsHeading}</h2>
       <ul class="tools" data-testid="tools">
         {#each TOOLS as [tool, href] (tool)}
-          <li><a {href}>{i18n.t.nav[tool]}</a> {i18n.t.home.tools[tool]}</li>
+          <li><a href={i18n.href(href)}>{i18n.t.nav[tool]}</a> {i18n.t.home.tools[tool]}</li>
         {/each}
       </ul>
     </div>
