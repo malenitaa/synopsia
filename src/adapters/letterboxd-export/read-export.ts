@@ -94,6 +94,7 @@ function read(files: ExportFiles): History {
     const bytes = files.get(prefix + file);
     if (bytes === undefined) return [];
     const r = tableWithColumns(new TextDecoder().decode(bytes), COLUMNS[file]);
+    if (!r.ok && 'unreadable' in r) throw new ReadError({ kind: 'unreadable-file', file });
     if (!r.ok) throw new ReadError({ kind: 'missing-columns', file, missing: r.missing });
     return r.table.rows;
   };

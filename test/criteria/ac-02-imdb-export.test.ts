@@ -134,3 +134,11 @@ describe('AC-02 · IMDb export', () => {
     expect(at(row('tt9000001', '7', 'Movie', '19'))).toMatchObject({ column: 'Year', row: 2 });
   });
 });
+
+it('rejects an IMDb file ending inside a quoted field', () => {
+  const csv = 'Const,Your Rating,Title,Year,Title Type\ntt123,7,"Missing end,2020,Movie';
+  expect(readImdbRatings(new TextEncoder().encode(csv))).toEqual({
+    ok: false,
+    error: { kind: 'unreadable-file', file: 'the IMDb ratings file' },
+  });
+});

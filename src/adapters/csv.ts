@@ -1,6 +1,6 @@
 // CSV as Letterboxd and IMDb write it: quotes only where needed, "" for a quote,
 // CRLF or LF line endings, and sometimes a BOM at the start.
-export function parseCsv(text: string): string[][] {
+export function parseCsv(text: string): string[][] | null {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -32,6 +32,7 @@ export function parseCsv(text: string): string[][] {
       closeRow();
     } else field += c;
   }
+  if (quoted) return null;
   if (field !== '' || row.length > 0) closeRow();
   return rows;
 }
@@ -42,8 +43,10 @@ export type Table = { rows: Record<string, string>[] };
 export function tableWithColumns(
   text: string,
   columns: readonly string[],
-): { ok: true; table: Table } | { ok: false; missing: string[] } {
-  const [header = [], ...rest] = parseCsv(text);
+): { ok: true; table: Table } | { ok: false; missing: string[] } | { ok: false; unreadable: true } {
+  const parsed = parseCsv(text);
+  if (parsed === null) return { ok: false, unreadable: true };
+  const [header = [], ...rest] = parsed;
   const missing = columns.filter((c) => !header.includes(c));
   if (missing.length > 0) return { ok: false, missing };
   const rows = rest.map((r) =>
