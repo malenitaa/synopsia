@@ -32,7 +32,7 @@ function kindOf(bytes: Uint8Array, codes: boolean): Kind {
   // not an export is told apart without reading all of it.
   const text = new TextDecoder().decode(bytes.subarray(0, SNIFF_BYTES));
   if (CODE.test(text.replace(/^﻿/, '').trimStart())) return codes ? 'code' : 'unknown';
-  const header = parseCsv(text.slice(0, text.indexOf('\n') + 1 || undefined))[0] ?? [];
+  const header = parseCsv(text.slice(0, text.indexOf('\n') + 1 || undefined))?.[0] ?? [];
   if (IMDB_COLUMNS.every((c) => header.includes(c))) return 'imdb';
   if (LETTERBOXD_COLUMNS.every((c) => header.includes(c))) return 'letterboxd-csv';
   return 'unknown';

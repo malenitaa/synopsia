@@ -213,6 +213,8 @@ export const en = {
     rewatches: 'Rewatches',
     inWatchlist: 'In your watchlist',
     errors: {
+      unreadableFile: (file: string) =>
+        `We could not read ${file} because a quoted field never ends. Export the file again and retry.`,
       unreadableZip: `We could not open the zip. It may be incomplete or not a zip. ${HOW_TO_EXPORT}`,
       notAnExport: `We did not find watched.csv, so it does not look like a Letterboxd export. ${HOW_TO_EXPORT}`,
       missingColumns: (file: string, columns: string) =>

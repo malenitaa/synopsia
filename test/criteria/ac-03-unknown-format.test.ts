@@ -73,3 +73,19 @@ describe('AC-03 · unknown format', () => {
     }
   });
 });
+
+it('rejects the whole history when a quoted field consumes the remaining rows', () => {
+  const rows = Array.from({ length: 100 }, (_, i) => `2024-01-01,Film ${i},2000,u${i}`);
+  rows[2] = '2024-01-01,"Unfinished,2014,u2';
+  const result = read({ 'watched.csv': `Date,Name,Year,Letterboxd URI\n${rows.join('\n')}\n` });
+  expect(result).toEqual({ ok: false, error: { kind: 'unreadable-file', file: 'watched.csv' } });
+  if (result.ok) return;
+  const message = importErrorMessage(en, result.error);
+  expect(message).toContain('watched.csv');
+  expect(message).not.toContain('Unfinished');
+});
+
+it('keeps escaped quotes and newlines inside a closed field', () => {
+  const result = read({ 'watched.csv': `${WATCHED}2024-01-01,"A ""long""\ntitle",2000,u2` });
+  expect(result.ok && result.value.watched.length).toBe(2);
+});

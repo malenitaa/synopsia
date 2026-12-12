@@ -94,6 +94,8 @@ compatibility.
 
 ### Fixed
 
+- A CSV with an unclosed quote now reports which file to export again instead of importing a partial history.
+
 - A film Letterboxd titles with British spelling, such as "The Boy in the Striped Pyjamas", is
   recognized: the catalog now keeps the British and Canadian titles Wikidata gives a film.
 - The director cards no longer show a light line along their edge, and a portrait framed tight

@@ -22,6 +22,8 @@ export function importErrorMessage(
     }
   }
   switch (error.kind) {
+    case 'unreadable-file':
+      return t.import.errors.unreadableFile(error.file);
     case 'unreadable-zip':
       return t.import.errors.unreadableZip;
     case 'not-an-export':

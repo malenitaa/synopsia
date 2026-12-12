@@ -27,6 +27,7 @@ const id = (uri: string) => uri.slice(uri.lastIndexOf('/') + 1);
 
 function rows(csv: string, columns: readonly string[], what: string) {
   const r = tableWithColumns(csv, columns);
+  if (!r.ok && 'unreadable' in r) throw new UnexpectedAnswer(`${what}: unclosed CSV quote`);
   if (!r.ok) throw new UnexpectedAnswer(`${what}: missing columns ${r.missing.join(', ')}`);
   return r.table.rows;
 }
