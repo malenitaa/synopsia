@@ -179,7 +179,7 @@ export const en = {
       'The catalog id of the film you pick in Similar films, and of the film the dice picks and the three options of a group, to show their directors, poster and synopsis, and of the few films a comparison shows with their poster. Our server asks TMDB for the poster; your browser never does.',
       'When you compare, the Wikidata ids of the directors and cast shown, to get their names. They come from the films already looked up in the catalog, and no rating goes with them.',
       'The reference data is the same for every visitor: the request that gets it carries nothing about you.',
-      'The showtimes are the same for every visitor too: our server reads them from Sitedigo, and the request that gets them carries nothing about you. Their order for your taste is worked out in your browser.',
+      'The showtimes are the same for every visitor too: our server reads them from a file we build from what the cinemas publish, and the request that gets them carries nothing about you. Their order for your taste is worked out in your browser.',
       'A Letterboxd username you give to compare with: the server reads that public profile\x27s films, ratings and likes from Letterboxd, and does not store them, not even in a cache. To stop anyone from using it to read Letterboxd at scale, it counts how many pages each address asks for, and forgets the count after ten minutes.',
     ],
     neverHeading: 'What is never stored',
