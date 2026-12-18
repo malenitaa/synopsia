@@ -91,6 +91,12 @@
   margin-top: calc(6 * 5.4cqw);
   display: flex;
   color: var(--ink);
+}
+
+/* Each part has its own shadow, so the stub's goes with it, over the ticket too. */
+.home .body,
+.home .under,
+.home .stub {
   filter: drop-shadow(1.8cqw 2.1cqw 0 var(--shadow));
 }
 
@@ -174,6 +180,10 @@
 .home .stub {
   position: absolute;
   inset: 0;
+}
+
+.home .under,
+.home .print {
   border-radius: 0 10px 10px 0;
   display: flex;
   flex-direction: column;
@@ -206,11 +216,9 @@
 
 .home .stub {
   width: 100%;
-  justify-content: space-between;
-  padding: 3.8cqw 2.4cqw;
-  background: var(--c);
+  padding: 0;
+  background: none;
   color: var(--ink);
-  border-left: 3px dashed var(--ink);
   box-shadow: none;
   letter-spacing: 0;
   text-transform: none;
@@ -218,7 +226,55 @@
 }
 
 .home .stub:hover {
+  background: none;
+}
+
+.home .print {
+  position: absolute;
+  inset: 0;
+  justify-content: space-between;
+  padding: 3.8cqw 2.4cqw;
   background: var(--c);
+  border-left: 3px dashed var(--ink);
+}
+
+/* Off the ticket, the stub is drawn in strips that follow the bend of the paper. The flat one
+   stays, unseen, for the press and for the name of the button. */
+.home .stub.loose {
+  will-change: transform;
+}
+
+.home .stub.loose .flat {
+  opacity: 0;
+}
+
+.home .sheet {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.home .strip {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+
+.home .strip .print {
+  bottom: auto;
+}
+
+.home .strip i {
+  position: absolute;
+  inset: 0;
+}
+
+/* Once torn, the perforation is a ragged edge, cut by the stub. */
+.home .stub.off .sheet .print {
+  border-left-color: transparent;
+  clip-path: var(--teeth);
 }
 
 .home .stub b {
@@ -248,7 +304,6 @@
 
 .home .stub.dragging {
   cursor: grabbing;
-  transition: none;
 }
 
 .home .band {
@@ -280,10 +335,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .home .peek {
     transition: translate 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
-  }
-
-  .home .stub {
-    transition: transform 0.75s cubic-bezier(0.3, 1.4, 0.5, 1);
   }
 
   .home .stub .arrow {

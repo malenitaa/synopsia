@@ -4,6 +4,7 @@
   import '#ui/styles/home.css';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
   import Seo from '#ui/Seo.svelte';
+  import Stub from '#ui/Stub.svelte';
 
   const i18n = useI18n();
   // Each tool keeps its colour, whether its ticket peeks from the stack or is on top.
@@ -19,68 +20,8 @@
   type Tool = (typeof TOOLS)[number][0];
 
   let front = $state<Tool>('compare');
-  // Where the torn stub lies, in pixels from its place on the ticket, and how it is turned if
-  // not by how far it went. Null while it is on.
-  let fallen = $state<{ x: number; y: number; turn?: number } | null>(null);
-  let dragging = $state(false);
-  const torn = $derived(fallen !== null && !dragging);
-
-  // The stack is tilted, so a move of the pointer is turned back by the same angle.
-  const TILT = (3 * Math.PI) / 180;
-  // Pulled less than this share of the stack's width, the stub goes back on.
-  const TEAR_AT = 0.08;
-  let grab: { x: number; y: number; from: { x: number; y: number }; moved: boolean } | null = null;
-  // A drag ends with a click on the same button: that click is not a press.
-  let dragged = false;
-
-  const stackWidth = (stub: HTMLElement) => stub.closest<HTMLElement>('.stack')?.clientWidth ?? 0;
-
-  function press(event: MouseEvent & { currentTarget: HTMLElement }) {
-    if (dragged) {
-      dragged = false;
-      return;
-    }
-    const width = stackWidth(event.currentTarget);
-    // On a narrow screen there is no room beside the ticket: the stub lies on its side under
-    // it, so it uncovers what it hid and takes little of the page below.
-    const stub = event.currentTarget;
-    fallen = fallen
-      ? null
-      : width < 480
-        ? { x: -0.36 * width, y: stub.offsetHeight + stub.offsetWidth + 0.03 * width, turn: -86 }
-        : { x: 0.15 * width, y: 0.43 * width };
-  }
-
-  function grabStub(event: PointerEvent & { currentTarget: HTMLElement }) {
-    // Only a mouse pulls the stub off; a finger taps it, and a drag scrolls the page.
-    if (event.button !== 0 || event.pointerType !== 'mouse') return;
-    event.currentTarget.setPointerCapture(event.pointerId);
-    grab = { x: event.clientX, y: event.clientY, from: fallen ?? { x: 0, y: 0 }, moved: false };
-  }
-
-  function pullStub(event: PointerEvent) {
-    if (!grab) return;
-    const dx = event.clientX - grab.x;
-    const dy = event.clientY - grab.y;
-    if (!grab.moved && Math.hypot(dx, dy) < 5) return;
-    grab.moved = true;
-    dragging = true;
-    fallen = {
-      x: grab.from.x + dx * Math.cos(TILT) - dy * Math.sin(TILT),
-      y: grab.from.y + dx * Math.sin(TILT) + dy * Math.cos(TILT),
-    };
-  }
-
-  function dropStub(event: PointerEvent & { currentTarget: HTMLElement }) {
-    if (!grab) return;
-    if (grab.moved && fallen) {
-      dragged = true;
-      const far = Math.hypot(fallen.x, fallen.y) > TEAR_AT * stackWidth(event.currentTarget);
-      if (!far) fallen = null;
-    }
-    grab = null;
-    dragging = false;
-  }
+  let torn = $state(false);
+  let stub: Stub;
 
   const top = $derived(TOOLS.find(([tool]) => tool === front) ?? TOOLS[1]);
   const ticket = $derived(i18n.t.home.tickets[front]);
@@ -88,7 +29,7 @@
 
   function pick(tool: Tool) {
     front = tool;
-    fallen = null;
+    stub.putBack();
   }
 </script>
 
@@ -130,24 +71,7 @@
             <span>{ticket.revealSmall}</span>
             <a href={top[1]}>{i18n.t.home.ticket.open} <span aria-hidden="true">&rarr;</span></a>
           </div>
-          <button
-            class="stub"
-            class:dragging
-            type="button"
-            aria-pressed={torn}
-            style:transform={fallen
-              ? `translate(${fallen.x}px, ${fallen.y}px) rotate(${fallen.turn ?? Math.min(24, Math.hypot(fallen.x, fallen.y) / 6)}deg)`
-              : null}
-            onclick={press}
-            onpointerdown={grabStub}
-            onpointermove={pullStub}
-            onpointerup={dropStub}
-            onpointercancel={dropStub}
-          >
-            <span class="label">{i18n.t.home.ticket.stub}</span>
-            <b>{i18n.t.home.ticket.tear}</b>
-            <span class="arrow" aria-hidden="true">&rarr;</span>
-          </button>
+          <Stub bind:this={stub} bind:torn />
         </div>
       </div>
     </div>

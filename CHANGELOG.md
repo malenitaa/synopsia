@@ -9,6 +9,9 @@ compatibility.
 
 ### Added
 
+- The stub of the ticket on the home page moves like paper: it rips along the perforation, bends
+  and trails as you pull it around, and glides when you throw it. With reduced motion it goes
+  straight to its place.
 - The showtimes are a wall of posters: each film with its next screening and, with your export,
   the prediction of how much you would like it, with its range. Pick a day at the top; a
   screening that already started no longer shows. The rest of a film's screenings open under its
