@@ -15,6 +15,9 @@ async function noSidewaysScroll(page: Page) {
 }
 
 test.describe('AC-37 · showtimes', () => {
+  // The synthetic file is of 7 December 2026: that morning in Buenos Aires, nothing has started.
+  test.beforeEach(({ page }) => page.clock.setFixedTime('2026-12-07T13:00:00Z'));
+
   test('given the showtimes source, when the page is opened, then each film shows its cinema, day and time', async ({
     page,
   }) => {
@@ -26,7 +29,10 @@ test.describe('AC-37 · showtimes', () => {
       .filter({ has: page.locator('details') });
     await expect(films).toHaveCount(4);
     const undertow = films.filter({ hasText: 'Mar de fondo (2026)' });
-    await undertow.getByText('3 screenings in 2 cinemas').click();
+    // The next screening is in sight, and the rest open under it.
+    await expect(undertow.locator('summary')).toContainText('Today, 15:00');
+    await expect(undertow.locator('summary')).toContainText('Sala Uno');
+    await undertow.getByText('+2 more').click();
     await expect(undertow).toContainText('Sala Uno');
     await expect(undertow).toContainText('Mon 7 Dec 15:00 · 18:30');
     await expect(undertow).toContainText('Cine del Puerto');
@@ -103,7 +109,8 @@ test.describe('AC-37 · showtimes', () => {
     await expect(films).toHaveCount(3);
     await expect(page.getByTestId('showtimes')).not.toContainText('The Lighthouse of the South');
     const mar = films.filter({ hasText: 'Mar de fondo (2026)' });
-    await expect(mar).toContainText('1 screening in 1 cinema');
+    await expect(mar.locator('summary')).toContainText('Tue 8 Dec, 21:00');
+    await expect(mar).toContainText('The only one');
 
     // Another city is another page of films, with its zone picked anew.
     await city.selectOption('Rosario');
@@ -114,6 +121,31 @@ test.describe('AC-37 · showtimes', () => {
     await expect(films.first()).not.toContainText('Sala Uno');
 
     expect(await page.evaluate(() => localStorage.length + sessionStorage.length)).toBe(0);
+    await noSidewaysScroll(page);
+  });
+
+  test('given a day is picked, then only its screenings show, and what already started never does', async ({
+    page,
+  }) => {
+    await page.clock.setFixedTime('2026-12-07T18:30:00Z');
+    await page.setViewportSize({ width: 375, height: 760 });
+    await openPage(page, '/showtimes');
+    const films = page
+      .getByTestId('showtimes')
+      .getByRole('listitem')
+      .filter({ has: page.locator('details') });
+    const mar = films.filter({ hasText: 'Mar de fondo (2026)' });
+    // At 15:30 in Buenos Aires, the screening of 15:00 is gone.
+    await expect(mar.locator('summary')).toContainText('Today, 18:30');
+
+    const days = page.getByRole('group', { name: 'Day' });
+    await expect(days.getByRole('button', { name: 'Any day' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await days.getByRole('button', { name: 'Tue 8 Dec' }).click();
+    await expect(films).toHaveCount(1);
+    await expect(mar.locator('summary')).toContainText('Cine del Puerto');
     await noSidewaysScroll(page);
   });
 

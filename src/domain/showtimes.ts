@@ -118,3 +118,51 @@ export function filmIn(
   if (screenings.length === 0) return null;
   return screenings.length === film.screenings.length ? film : { ...film, screenings };
 }
+
+/** A day, as YYYY-MM-DD, and a time, as HH:MM, in Buenos Aires: how a screening says its own. */
+export interface Clock {
+  day: string;
+  time: string;
+}
+
+/** What the clocks of Buenos Aires say at a moment, wherever the person is. */
+export function clockInBuenosAires(now: Date): Clock {
+  const part = Object.fromEntries(
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Argentina/Buenos_Aires',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    })
+      .formatToParts(now)
+      .map((p) => [p.type, p.value]),
+  );
+  return { day: `${part.year}-${part.month}-${part.day}`, time: `${part.hour}:${part.minute}` };
+}
+
+const toCome = (s: Screening, now: Clock) =>
+  s.day > now.day || (s.day === now.day && s.time >= now.time);
+
+/**
+ * The film with only the screenings that have not started, of one day if one is picked, or null
+ * when none is left. They stay in order, so the first one is the next.
+ */
+export function filmFrom(
+  film: FilmOnTheBill,
+  now: Clock,
+  day: string | null,
+): FilmOnTheBill | null {
+  const screenings = film.screenings.filter(
+    (s) => toCome(s, now) && (day === null || s.day === day),
+  );
+  return screenings.length === 0 ? null : { ...film, screenings };
+}
+
+/** The days with a screening still to come, in order. */
+export function daysOf(films: readonly FilmOnTheBill[], now: Clock): string[] {
+  const days = films.flatMap((f) => f.screenings.filter((s) => toCome(s, now)).map((s) => s.day));
+  return [...new Set(days)].sort();
+}

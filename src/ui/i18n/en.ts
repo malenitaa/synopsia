@@ -302,12 +302,11 @@ export const en = {
     metaDescription:
       'Films on in Buenos Aires cinemas this week, with the cinema, day and time of each screening, in the order your Letterboxd ratings predict you would like them.',
     heading: 'What is on in Buenos Aires',
-    intro:
-      'Films on in Buenos Aires cinemas from today to six days from now, with the cinema, day and time of each screening.',
     creditBefore: 'Showtimes from ',
     creditSeparator: (i: number, n: number) => (i === 0 ? '' : i === n - 1 ? ' and ' : ', '),
     creditAfter: (updated: string) =>
       `, updated ${updated}. Check the time with the cinema before you go.`,
+    orderedHeading: 'In the order you would like them',
     ordered:
       'In the order your taste profile predicts you would like them, each with the range where your rating would land.',
     needExport:
@@ -317,8 +316,12 @@ export const en = {
     alsoOnHeading: 'Also on',
     alsoOn:
       'Films you already watched, or that we could not find in our film catalog, so there is no prediction for them.',
-    screenings: (n: number, cinemas: number) =>
-      `${n} ${n === 1 ? 'screening' : 'screenings'} in ${cinemas} ${cinemas === 1 ? 'cinema' : 'cinemas'}`,
+    range: (low: number, high: number) => `${stars(low)} to ${stars(high)}`,
+    estimate: (estimate: number) => `${stars(estimate)}★`,
+    more: (n: number) => (n === 0 ? 'The only one' : `+${n.toLocaleString('en')} more`),
+    dayLabel: 'Day',
+    anyDay: 'Any day',
+    today: 'Today',
     city: 'City',
     zone: 'Zone',
     wholeCity: 'All of it',
@@ -328,7 +331,7 @@ export const en = {
       west: 'West of it',
       south: 'South of it',
     },
-    nothingHere: 'Nothing on in this zone these days. Pick another zone, or all of the city.',
+    nothingHere: 'Nothing on with this day and zone. Pick another day or zone, or all of the city.',
     day: (day: string) =>
       new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
         weekday: 'short',

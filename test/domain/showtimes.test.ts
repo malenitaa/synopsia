@@ -6,7 +6,10 @@ import { filmKey } from '#domain/history.ts';
 import {
   type Billboard,
   citiesOf,
+  clockInBuenosAires,
+  daysOf,
   type FilmOnTheBill,
+  filmFrom,
   filmIn,
   orderTheBill,
   zonesOf,
@@ -125,5 +128,47 @@ describe('the showtimes of one place', () => {
     const unplaced = film('Unplaced', at('Sala Sin Zona', '2026-12-07'));
     expect(filmIn(unplaced, cinemas, { city: 'Buenos Aires', zone: null })).toEqual(unplaced);
     expect(filmIn(unplaced, cinemas, { city: 'Buenos Aires', zone: 'city' })).toBeNull();
+  });
+});
+
+describe('the showtimes from now on', () => {
+  const at = (day: string, time: string) => ({ cinema: 'Sala Uno', day, time });
+  const film: FilmOnTheBill = {
+    title: 'Any',
+    year: 2026,
+    catalog: null,
+    screenings: [at('2026-12-07', '15:00'), at('2026-12-07', '18:30'), at('2026-12-09', '00:10')],
+  };
+
+  it('reads the clock of Buenos Aires, whatever the one of the person', () => {
+    expect(clockInBuenosAires(new Date('2026-12-08T02:05:00Z'))).toEqual({
+      day: '2026-12-07',
+      time: '23:05',
+    });
+    expect(clockInBuenosAires(new Date('2026-12-08T03:00:00Z'))).toEqual({
+      day: '2026-12-08',
+      time: '00:00',
+    });
+  });
+
+  it('leaves out what already started, so the first screening is the next one', () => {
+    const now = { day: '2026-12-07', time: '15:01' };
+    expect(filmFrom(film, now, null)?.screenings).toEqual(film.screenings.slice(1));
+    expect(filmFrom(film, { day: '2026-12-07', time: '15:00' }, null)).toEqual(film);
+    expect(filmFrom(film, { day: '2026-12-10', time: '00:00' }, null)).toBeNull();
+  });
+
+  it('keeps one day when a day is picked, and no film with nothing on that day', () => {
+    const now = { day: '2026-12-07', time: '10:00' };
+    expect(filmFrom(film, now, '2026-12-09')?.screenings).toEqual([at('2026-12-09', '00:10')]);
+    expect(filmFrom(film, now, '2026-12-08')).toBeNull();
+  });
+
+  it('lists the days with something still to come, in order', () => {
+    expect(daysOf([film], { day: '2026-12-07', time: '10:00' })).toEqual([
+      '2026-12-07',
+      '2026-12-09',
+    ]);
+    expect(daysOf([film], { day: '2026-12-07', time: '19:00' })).toEqual(['2026-12-09']);
   });
 });

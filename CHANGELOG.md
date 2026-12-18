@@ -9,6 +9,10 @@ compatibility.
 
 ### Added
 
+- The showtimes are a wall of posters: each film with its next screening and, with your export,
+  the prediction of how much you would like it, with its range. Pick a day at the top; a
+  screening that already started no longer shows. The rest of a film's screenings open under its
+  poster.
 - Each film on `/similar` with a TMDB id links to where to watch it on Dónde ver, in a new tab.
   The link carries only the film's TMDB id, nothing about you.
 - The showtimes one city at a time, picked at the top of `/showtimes`, and inside Buenos Aires one
