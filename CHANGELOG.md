@@ -24,8 +24,8 @@ compatibility.
 - Each film on `/similar` with a TMDB id links to where to watch it on Dónde ver, in a new tab.
   The link carries only the film's TMDB id, nothing about you.
 - The showtimes one city at a time, picked at the top of `/showtimes`, and inside Buenos Aires one
-  zone: the city itself or the north, west or south around it. The place only filters, the order
-  of your taste stays, and the choice is not stored nor sent. Each film now reads in one row
+  neighborhood, or one of the towns around it, listed apart from the city's own. The place only
+  filters, the order of your taste stays, and the choice is not stored nor sent. Each film now reads in one row
   until you open its screenings.
 - Our own Buenos Aires showtimes: a scheduled job reads Atlas and Cinemark Hoyts a few times a
   day and publishes one file the showtimes page can read instead of Sitedigo's, with each cinema

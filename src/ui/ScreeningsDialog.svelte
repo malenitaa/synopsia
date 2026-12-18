@@ -6,6 +6,7 @@
     type Clock,
     daysOf,
     type FilmOnTheBill,
+    partOf,
     type Place,
     type Screening,
     titleIn,
@@ -47,11 +48,10 @@
       if (row) row.push(s);
       else byCinema.set(s.cinema, [s]);
     }
-    return [...byCinema].map(([cinema, screenings]) => ({
-      cinema,
-      zone: Object.hasOwn(cinemas, cinema) ? cinemas[cinema]?.zone : null,
-      screenings,
-    }));
+    return [...byCinema].map(([cinema, screenings]) => {
+      const place = Object.hasOwn(cinemas, cinema) ? cinemas[cinema] : undefined;
+      return { cinema, area: place?.area, part: place && partOf(place), screenings };
+    });
   });
 
   const dayName = (d: string) => (d === now.day ? i18n.t.showtimes.today : i18n.t.showtimes.day(d));
@@ -89,7 +89,8 @@
           <li>
             <div class="cinema">
               <strong translate="no">{row.cinema}</strong>
-              {#if row.zone}<span>{i18n.t.showtimes.inZone[row.zone]}</span>{/if}
+              {#if row.area}<span translate="no">{row.area}</span>
+              {:else if row.part}<span>{i18n.t.showtimes.parts[row.part]}</span>{/if}
             </div>
             <div class="times">
               {#each row.screenings as s (s.time)}

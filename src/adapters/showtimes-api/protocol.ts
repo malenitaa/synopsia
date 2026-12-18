@@ -68,7 +68,8 @@ export function readShowtimesResponse(body: unknown): Billboard | null {
     if (!isObject(place) || !isText(place.city)) return null;
     const zone = place.zone === null ? null : ZONES.find((z) => z === place.zone);
     if (zone === undefined) return null;
-    places.push([name, { city: place.city, zone }]);
+    if (place.area !== null && !isText(place.area)) return null;
+    places.push([name, { city: place.city, zone, area: place.area }]);
   }
   const cinemas: Record<string, Place> = Object.fromEntries(places);
   return {

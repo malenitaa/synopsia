@@ -50,8 +50,8 @@ describe('the showtimes file the scheduled job writes', () => {
       ],
       missing: [],
       cinemas: {
-        'Atlas Uno': { city: 'Buenos Aires', zone: null },
-        'Cinemark Hoyts Dos': { city: 'Buenos Aires', zone: null },
+        'Atlas Uno': { city: 'Buenos Aires', zone: null, area: null },
+        'Cinemark Hoyts Dos': { city: 'Buenos Aires', zone: null, area: null },
       },
       films: [
         {
@@ -127,7 +127,7 @@ describe('the billboard from that file', () => {
     credits: [{ name: 'Atlas', url: 'https://www.atlascines.com/' }],
     missing: ['Cinemark Hoyts'],
     cinemas: {
-      'Atlas Uno': { city: 'Buenos Aires', zone: 'south' },
+      'Atlas Uno': { city: 'Buenos Aires', zone: 'south', area: 'Lomas de Zamora' },
       Bad: { city: 7, zone: 'moon' },
     },
     films: [
@@ -165,7 +165,7 @@ describe('the billboard from that file', () => {
       updated: '2026-12-07T12:00',
       credits: [{ name: 'Atlas', url: 'https://www.atlascines.com/' }],
       missing: ['Cinemark Hoyts'],
-      cinemas: { 'Atlas Uno': { city: 'Buenos Aires', zone: 'south' } },
+      cinemas: { 'Atlas Uno': { city: 'Buenos Aires', zone: 'south', area: 'Lomas de Zamora' } },
       films: [
         {
           title: 'Mar de fondo',
@@ -187,6 +187,23 @@ describe('the billboard from that file', () => {
           screenings: [{ cinema: 'Atlas Uno', day: '2026-12-08', time: '18:00' }],
         },
       ],
+    });
+  });
+
+  it('finds the area of a cinema here when the file was written without it, through to the browser', () => {
+    const films = [
+      {
+        title: 'Mar de fondo',
+        year: 2026,
+        catalog: null,
+        screenings: [{ cinema: 'Cinemark Hoyts Palermo', day: '2026-12-07', time: '20:00' }],
+      },
+    ];
+    const cinemas = { 'Cinemark Hoyts Palermo': { city: 'Buenos Aires', zone: 'city' } };
+    const billboard = ownBillboardFrom({ ...file, films, cinemas }, index, '2026-12-07');
+    const read = readShowtimesResponse(JSON.parse(JSON.stringify(billboard)));
+    expect(read?.cinemas).toEqual({
+      'Cinemark Hoyts Palermo': { city: 'Buenos Aires', zone: 'city', area: 'Palermo' },
     });
   });
 
@@ -212,7 +229,7 @@ describe('the billboard from that file', () => {
 });
 
 describe('where each cinema is', () => {
-  it('knows the city and zone of the cinemas the sources list, and leaves the zone of the rest open', () => {
+  it('knows the city, zone and area of the cinemas the sources list, and leaves those of the rest open', () => {
     expect(
       placesOf([
         'Atlas Caballito',
@@ -221,10 +238,10 @@ describe('where each cinema is', () => {
         'Sala Inventada',
       ]),
     ).toEqual({
-      'Atlas Caballito': { city: 'Buenos Aires', zone: 'city' },
-      'Cinemark Hoyts Unicenter': { city: 'Buenos Aires', zone: 'north' },
-      'Multiplex Canning': { city: 'Buenos Aires', zone: 'south' },
-      'Sala Inventada': { city: 'Buenos Aires', zone: null },
+      'Atlas Caballito': { city: 'Buenos Aires', zone: 'city', area: 'Caballito' },
+      'Cinemark Hoyts Unicenter': { city: 'Buenos Aires', zone: 'north', area: 'Martínez' },
+      'Multiplex Canning': { city: 'Buenos Aires', zone: 'south', area: 'Canning' },
+      'Sala Inventada': { city: 'Buenos Aires', zone: null, area: null },
     });
   });
 });
@@ -239,6 +256,7 @@ describe('cinemas named like the keys every object has', () => {
       expect(Object.getOwnPropertyDescriptor(places, name)?.value).toEqual({
         city: 'Buenos Aires',
         zone: null,
+        area: null,
       });
   });
 

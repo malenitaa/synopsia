@@ -327,21 +327,17 @@ export const en = {
     close: 'Close',
     today: 'Today',
     city: 'City',
-    zone: 'Zone',
-    wholeCity: 'All of it',
-    zones: {
-      city: 'The city itself',
-      north: 'North of it',
-      west: 'West of it',
-      south: 'South of it',
+    area: 'Neighborhood or town',
+    everywhere: (city: string) => `All of ${city}`,
+    parts: {
+      city: 'Buenos Aires City',
+      around: 'Greater Buenos Aires',
     },
-    inZone: {
-      city: 'In the city',
-      north: 'North of the city',
-      west: 'West of the city',
-      south: 'South of the city',
+    wholePart: {
+      city: 'All of the city',
+      around: 'All of Greater Buenos Aires',
     },
-    nothingHere: 'Nothing on with this day and zone. Pick another day or zone, or all of the city.',
+    nothingHere: 'Nothing on with this day and place. Pick another day or another place.',
     day: (day: string) =>
       new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
         weekday: 'short',

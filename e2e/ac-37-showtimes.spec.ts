@@ -113,29 +113,56 @@ test.describe('AC-37 · showtimes', () => {
     await expect(dialog).not.toContainText('The Lighthouse of the South');
   });
 
-  test('given cinemas in two cities, when a city and a zone are picked, then only their screenings show, and nothing is asked of the browser', async ({
+  test('given cinemas in two cities, when a city and a neighborhood are picked, then only their screenings show, and nothing is asked of the browser', async ({
     page,
   }) => {
     await page.setViewportSize({ width: 375, height: 760 });
     await openPage(page, '/showtimes');
     const films = page.getByTestId('showtimes').getByRole('listitem');
-    const city = page.getByRole('combobox', { name: 'City' });
+    const city = page.getByRole('button', { name: 'City' });
+    const area = page.getByRole('button', { name: 'Neighborhood or town' });
 
     // Buenos Aires first: the cinema of Rosario does not show at all.
-    await expect(city).toHaveValue('Buenos Aires');
+    await expect(city).toContainText('Buenos Aires');
     await expect(films).toHaveCount(4);
     await expect(page.getByTestId('showtimes')).not.toContainText('Sala Litoral');
 
-    // A zone narrows the city: the film on only in the city itself goes away.
-    await page.getByRole('combobox', { name: 'Zone' }).selectOption('South of it');
+    // The towns around the city are apart from its own neighborhoods.
+    await area.click();
+    const areas = page.getByRole('listbox', { name: 'Neighborhood or town' });
+    await expect(
+      areas.getByRole('group', { name: 'Buenos Aires City' }).getByRole('option'),
+    ).toHaveText(['All of the city', 'Palermo']);
+    await expect(
+      areas.getByRole('group', { name: 'Greater Buenos Aires' }).getByRole('option'),
+    ).toHaveText(['All of Greater Buenos Aires', 'Lomas de Zamora']);
+    await expect(areas).toBeInViewport({ ratio: 1 });
+    await noSidewaysScroll(page);
+
+    // One narrows the showtimes: the film on only in Palermo goes away.
+    await areas.getByRole('option', { name: 'Lomas de Zamora' }).click();
+    await expect(areas).toHaveCount(0);
+    await expect(area).toContainText('Lomas de Zamora');
+    await expect(area).toBeFocused();
     await expect(films).toHaveCount(3);
     await expect(page.getByTestId('showtimes')).not.toContainText('The Lighthouse of the South');
     const mar = films.filter({ hasText: 'Mar de fondo (2026)' });
     await expect(mar.getByRole('button')).toContainText('Tue 8 Dec, 21:00');
     await expect(mar).toContainText('The only one');
 
-    // Another city is another page of films, with its zone picked anew.
-    await city.selectOption('Rosario');
+    // Another city is another page of films, with its neighborhood picked anew, and the keyboard is enough.
+    await city.focus();
+    await page.keyboard.press('ArrowDown');
+    await expect(page.getByRole('option', { name: 'Buenos Aires' })).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('listbox')).toHaveCount(0);
+    await expect(city).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('r');
+    await expect(page.getByRole('option', { name: 'Rosario' })).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(city).toContainText('Rosario');
+    await expect(area).toHaveCount(0);
     await expect(films).toHaveCount(1);
     await expect(films.first()).toContainText('The Lighthouse of the South');
     await films.first().getByRole('button').click();

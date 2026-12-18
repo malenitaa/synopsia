@@ -27,20 +27,26 @@ export interface FilmOnTheBill {
   screenings: Screening[];
 }
 
-/** The parts of a city a person can narrow the showtimes to. */
+/** Where in Greater Buenos Aires a cinema is: the city itself, or on one side of it. */
 export const ZONES = ['city', 'north', 'west', 'south'] as const;
 export type Zone = (typeof ZONES)[number];
 
-/** Where a cinema is. Without a known zone it shows only when the whole city is picked. */
+/** Where a cinema is. What is not known of it shows only when nothing narrower is picked. */
 export interface Place {
   city: string;
   zone: Zone | null;
+  /** The neighborhood, or the town when it is outside the city itself. */
+  area: string | null;
 }
 
-/** The place a person picks on the page: a city, and maybe one of its zones. */
+/** The city itself, or the towns around it, which are not part of it. */
+export type Part = 'city' | 'around';
+
+/** The place a person picks on the page: a city, and maybe a part of it and one of its areas. */
 export interface PlacePick {
   city: string;
-  zone: Zone | null;
+  part: Part | null;
+  area: string | null;
 }
 
 export interface Billboard {
@@ -100,12 +106,21 @@ export function citiesOf(cinemas: Readonly<Record<string, Place>>): string[] {
   );
 }
 
-/** The zones of a city that have a cinema, in the order of `ZONES`. */
-export function zonesOf(cinemas: Readonly<Record<string, Place>>, city: string): Zone[] {
-  const found = new Set(
-    Object.values(cinemas).flatMap((p) => (p.city === city && p.zone ? [p.zone] : [])),
-  );
-  return ZONES.filter((z) => found.has(z));
+export const partOf = ({ zone }: Place): Part | null =>
+  zone === null ? null : zone === 'city' ? 'city' : 'around';
+
+/** The parts of a city that have a cinema, the city itself first, with their areas by name. */
+export function areasOf(
+  cinemas: Readonly<Record<string, Place>>,
+  city: string,
+): { part: Part; areas: string[] }[] {
+  return (['city', 'around'] as const).flatMap((part) => {
+    const places = Object.values(cinemas).filter((p) => p.city === city && partOf(p) === part);
+    const areas = new Set(places.flatMap((p) => (p.area === null ? [] : [p.area])));
+    return places.length === 0
+      ? []
+      : [{ part, areas: [...areas].sort((a, b) => a.localeCompare(b, 'es')) }];
+  });
 }
 
 /**
@@ -119,7 +134,11 @@ export function filmIn(
 ): FilmOnTheBill | null {
   const screenings = film.screenings.filter((s) => {
     const place = Object.hasOwn(cinemas, s.cinema) ? cinemas[s.cinema] : undefined;
-    return place?.city === pick.city && (pick.zone === null || place.zone === pick.zone);
+    return (
+      place?.city === pick.city &&
+      (pick.part === null || partOf(place) === pick.part) &&
+      (pick.area === null || place.area === pick.area)
+    );
   });
   if (screenings.length === 0) return null;
   return screenings.length === film.screenings.length ? film : { ...film, screenings };

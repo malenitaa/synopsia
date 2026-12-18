@@ -160,12 +160,12 @@ function inBuenosAires(updated: string): string {
 }
 
 function placeIn(x: unknown): Place | null {
-  const { city, zone } = (x ?? {}) as Record<string, unknown>;
+  const { city, zone, area } = (x ?? {}) as Record<string, unknown>;
   const name = nameOf(city);
   if (!name) return null;
-  if (zone === null) return { city: name, zone: null };
+  if (zone === null) return { city: name, zone: null, area: nameOf(area) };
   const known = ZONES.find((z) => z === zone);
-  return known ? { city: name, zone: known } : null;
+  return known ? { city: name, zone: known, area: nameOf(area) } : null;
 }
 
 /** The billboard from `today` for `DAYS` days; null when the source is not our file. */
@@ -227,15 +227,17 @@ export function ownBillboardFrom(
     const shown = nameOf(m);
     return shown ? [shown] : [];
   });
-  // Each cinema shown carries its place: the one the file gives, or else the one known here.
+  // Each cinema shown carries its place: the one the file gives, or else the one known here. A
+  // file may give the zone and not the area.
   const given = (s.cinemas ?? {}) as Record<string, unknown>;
   const shown = new Set(films.flatMap((f) => f.screenings.map((x) => x.cinema)));
   const known = placesOf(shown);
   const cinemas: Record<string, Place> = Object.fromEntries(
-    [...shown].map((cinema) => [
-      cinema,
-      placeIn(Object.hasOwn(given, cinema) ? given[cinema] : null) ?? (known[cinema] as Place),
-    ]),
+    [...shown].map((cinema) => {
+      const here = known[cinema] as Place;
+      const place = placeIn(Object.hasOwn(given, cinema) ? given[cinema] : null) ?? here;
+      return [cinema, { ...place, area: place.area ?? here.area }];
+    }),
   );
   return { updated: inBuenosAires(s.updated), credits, missing, cinemas, films };
 }

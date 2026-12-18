@@ -335,22 +335,17 @@ export const es: Messages = {
     close: 'Cerrar',
     today: 'Hoy',
     city: 'Ciudad',
-    zone: 'Zona',
-    wholeCity: 'Toda',
-    zones: {
-      city: 'La ciudad misma',
-      north: 'Zona norte',
-      west: 'Zona oeste',
-      south: 'Zona sur',
+    area: 'Barrio o localidad',
+    everywhere: (city: string) => `Todo ${city}`,
+    parts: {
+      city: 'Capital Federal',
+      around: 'Gran Buenos Aires',
     },
-    inZone: {
-      city: 'En la ciudad',
-      north: 'En zona norte',
-      west: 'En zona oeste',
-      south: 'En zona sur',
+    wholePart: {
+      city: 'Toda la Capital',
+      around: 'Todo Gran Buenos Aires',
     },
-    nothingHere:
-      'No dan nada con ese día y esa zona. Elegí otro día u otra zona, o toda la ciudad.',
+    nothingHere: 'No dan nada con ese día y ese lugar. Elegí otro día u otro lugar.',
     // Without the comma after the weekday: the time that follows brings its own.
     day: (day: string) =>
       new Date(`${day}T12:00:00Z`)

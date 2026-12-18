@@ -152,7 +152,7 @@ describe('the billboard from Sitedigo', () => {
 
   it('says where each cinema with a screening is', () => {
     const bill = billboardFrom(source([row()]), index, '2026-12-07');
-    expect(bill?.cinemas).toEqual({ 'Sala Uno': { city: 'Buenos Aires', zone: null } });
+    expect(bill?.cinemas).toEqual({ 'Sala Uno': { city: 'Buenos Aires', zone: null, area: null } });
   });
 
   it('is null for something that is not a billboard', () => {

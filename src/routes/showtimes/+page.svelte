@@ -1,9 +1,10 @@
 <script lang="ts">
   // The showtimes of the week as a wall of posters, each with its next screening, one city at a
-  // time and maybe one of its zones and one day. With an export, in the order of the person's
-  // taste: the place and the day only filter. What is picked stays on the page, it is not stored
-  // nor sent, and no location is asked of the browser.
+  // time and maybe one of its neighborhoods or the towns around it, and one day. With an export,
+  // in the order of the person's taste: the place and the day only filter. What is picked stays
+  // on the page, it is not stored nor sent, and no location is asked of the browser.
   import {
+    areasOf,
     type Billboard,
     citiesOf,
     clockInBuenosAires,
@@ -12,13 +13,13 @@
     filmFrom,
     filmIn,
     type OrderedBill,
+    type PlacePick,
     titleIn,
-    type Zone,
-    zonesOf,
   } from '#domain/showtimes.ts';
   import type { Recommendation } from '#domain/recommendations.ts';
   import BillPoster from '#ui/BillPoster.svelte';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
+  import Picker from '#ui/Picker.svelte';
   import ScreeningsDialog from '#ui/ScreeningsDialog.svelte';
   import Seo from '#ui/Seo.svelte';
   import { session } from '#ui/session.svelte.ts';
@@ -30,7 +31,8 @@
     { status: 'loading' } | { status: 'done'; billboard: Billboard } | { status: 'unavailable' }
   >({ status: 'loading' });
   let city = $state<string | null>(null);
-  let zone = $state<Zone | null>(null);
+  const ANYWHERE = { part: null, area: null };
+  let where = $state.raw<Omit<PlacePick, 'city'>>(ANYWHERE);
   let day = $state<string | null>(null);
   // Kept up to date while the page is open, so a screening goes away when it starts.
   let now = $state.raw(clockInBuenosAires(new Date()));
@@ -130,8 +132,18 @@
     {@const billboard = bill.billboard}
     {@const cities = citiesOf(billboard.cinemas)}
     {@const here = pickedCity(cities)}
-    {@const zones = zonesOf(billboard.cinemas, here)}
-    {@const pick = { city: here, zone: zone !== null && zones.includes(zone) ? zone : null }}
+    {@const parts = areasOf(billboard.cinemas, here)}
+    {@const places = [
+      { heading: null, options: [{ value: '', label: i18n.t.showtimes.everywhere(here) }] },
+      ...parts.map(({ part, areas }) => ({
+        heading: i18n.t.showtimes.parts[part],
+        options: [
+          { value: part, label: i18n.t.showtimes.wholePart[part] },
+          ...areas.map((area) => ({ value: `${part}|${area}`, label: area, name: true })),
+        ],
+      })),
+    ]}
+    {@const pick = { city: here, ...where }}
     {@const days = daysOf(billboard.films, now)}
     {@const pickedDay = day !== null && days.includes(day) ? day : null}
     {@const onShow = (f: FilmOnTheBill) => {
@@ -153,32 +165,27 @@
       </div>
     {/if}
     <div class="place" data-testid="place">
-      <label>
-        {i18n.t.showtimes.city}
-        <select
+      {#if cities.length > 1}
+        <Picker
+          label={i18n.t.showtimes.city}
+          groups={[{ heading: null, options: cities.map((c) => ({ value: c, label: c, name: true })) }]}
           value={here}
-          onchange={(e) => {
-            city = e.currentTarget.value;
-            zone = null;
+          onpick={(picked) => {
+            city = picked;
+            where = ANYWHERE;
           }}
-        >
-          {#each cities as c (c)}<option value={c} translate="no">{c}</option>{/each}
-        </select>
-      </label>
-      {#if zones.length > 1}
-        <label>
-          {i18n.t.showtimes.zone}
-          <select
-            value={pick.zone ?? ''}
-            onchange={(e) => {
-              const picked = e.currentTarget.value;
-              zone = zones.find((z) => z === picked) ?? null;
-            }}
-          >
-            <option value="">{i18n.t.showtimes.wholeCity}</option>
-            {#each zones as z (z)}<option value={z}>{i18n.t.showtimes.zones[z]}</option>{/each}
-          </select>
-        </label>
+        />
+      {/if}
+      {#if parts.some((p) => p.areas.length > 0)}
+        <Picker
+          label={i18n.t.showtimes.area}
+          groups={places}
+          value={[where.part, where.area].filter((x) => x !== null).join('|')}
+          onpick={(picked) => {
+            const [part, area = null] = picked.split('|');
+            where = { part: parts.find((p) => p.part === part)?.part ?? null, area };
+          }}
+        />
       {/if}
     </div>
     {#if billboard.missing.length > 0}
@@ -278,10 +285,9 @@
     gap: 14px 20px;
     margin-block: 0 24px;
   }
-  .place label {
-    flex: 1 1 140px;
-    max-width: 210px;
-    margin: 0;
+  .place > :global(*) {
+    flex: 0 1 300px;
+    min-width: 0;
   }
 
   .wall {
