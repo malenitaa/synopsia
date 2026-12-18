@@ -95,6 +95,24 @@ test.describe('AC-37 · showtimes', () => {
     await noSidewaysScroll(page);
   });
 
+  test('given the showtimes in Spanish, when they are opened, then each film has the title its cinemas show it under, in that order', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 375, height: 760 });
+    await openPage(page, '/es/showtimes');
+    const films = page.getByTestId('showtimes').getByRole('listitem');
+    await expect(films.locator('.title')).toHaveText([
+      'El faro del sur (2019)',
+      'Mar de fondo (2026)',
+      'Ruido blanco (2025)',
+      'Una película que no está (2026)',
+    ]);
+    await films.first().getByRole('button').click();
+    const dialog = page.getByRole('dialog', { name: 'El faro del sur (2019)' });
+    await expect(dialog).toContainText('Elegí una función');
+    await expect(dialog).not.toContainText('The Lighthouse of the South');
+  });
+
   test('given cinemas in two cities, when a city and a zone are picked, then only their screenings show, and nothing is asked of the browser', async ({
     page,
   }) => {

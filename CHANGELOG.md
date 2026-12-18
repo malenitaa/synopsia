@@ -9,6 +9,11 @@ compatibility.
 
 ### Added
 
+- The site in Spanish, at `/es`: every page, in the Spanish of Buenos Aires. A browser that
+  prefers Spanish lands there when it arrives from outside, and the footer links to the same page
+  in the other language. The language is in the address and nowhere else: still no cookie and
+  nothing stored (`docs/adr/0025`). The showtimes in Spanish give each film the title its cinemas
+  show it under.
 - The stub of the ticket on the home page moves like paper: it rips along the perforation, bends
   and trails as you pull it around, and glides when you throw it. With reduced motion it goes
   straight to its place.

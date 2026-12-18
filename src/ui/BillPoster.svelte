@@ -2,7 +2,7 @@
   // The poster of a film on the bill, with the prediction stuck on its corner when there is one.
   // A film with no poster, or one TMDB cannot give, has its title on a plain card instead.
   import type { Recommendation } from '#domain/recommendations.ts';
-  import type { FilmOnTheBill } from '#domain/showtimes.ts';
+  import { type FilmOnTheBill, titleIn } from '#domain/showtimes.ts';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
   import { posterOf } from '../composition.ts';
 
@@ -17,7 +17,7 @@
   {#if id}
     <img src={posterOf(id)} alt="" width="342" height="513" loading="lazy" onerror={() => (failed = true)} />
   {:else}
-    <span class="name" translate="no" aria-hidden="true">{film.title}</span>
+    <span class="name" translate="no" aria-hidden="true">{titleIn(film, i18n.locale)}</span>
   {/if}
   {#if stars}
     <span class="prediction">

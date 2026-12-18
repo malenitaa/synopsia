@@ -87,6 +87,31 @@ describe('the billboard from Sitedigo', () => {
     ]);
   });
 
+  it('shows a film once when the source names it in two ways, with the screenings of both', () => {
+    const capitals = { title_es: 'UNE FILM', title_en: 'UNE FILM', original_title: '', year: null };
+    const bill = billboardFrom(
+      source([row({ ...capitals, hora: '22:00' }), row(), row({ ...capitals, hora: '20:00' })]),
+      index,
+      '2026-12-07',
+    );
+    expect(bill?.films.map((f) => [f.title, f.year, f.catalog?.id])).toEqual([
+      ['A Film', 2026, 'Q1'],
+    ]);
+    expect(bill?.films[0]?.screenings.map((x) => x.time)).toEqual(['20:00', '22:00']);
+  });
+
+  it('keeps the Spanish title next to the English one, when it is another', () => {
+    const bill = billboardFrom(
+      source([row(), row({ title_es: 'Same', title_en: 'Same', original_title: 'Same' })]),
+      index,
+      '2026-12-07',
+    );
+    expect(bill?.films.map((f) => [f.title, f.spanishTitle])).toEqual([
+      ['A Film', 'Una película'],
+      ['Same', undefined],
+    ]);
+  });
+
   it('still answers the showtimes when the catalog is down, without films recognized', () => {
     const bill = billboardFrom(source([row()]), null, '2026-12-07');
     expect(bill?.films.map((f) => [f.title, f.catalog])).toEqual([['A Film', null]]);
@@ -109,8 +134,7 @@ describe('the billboard from Sitedigo', () => {
       '2026-12-07',
     );
     expect(bill?.films.map((f) => [f.title, f.year, f.screenings.length])).toEqual([
-      ['A Film', 2026, 1],
-      ['A Film', null, 1],
+      ['A Film', 2026, 2],
     ]);
   });
 

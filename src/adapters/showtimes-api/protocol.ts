@@ -35,6 +35,7 @@ function readScreening(x: unknown): Screening | null {
 
 function readFilm(x: unknown): FilmOnTheBill | null {
   if (!isObject(x) || !isText(x.title) || !Array.isArray(x.screenings)) return null;
+  if (x.spanishTitle !== undefined && !isText(x.spanishTitle)) return null;
   if (x.year !== null && !Number.isInteger(x.year)) return null;
   const catalog = x.catalog === null ? null : readCatalogFilm(x.catalog);
   if (x.catalog !== null && !catalog) return null;
@@ -42,6 +43,7 @@ function readFilm(x: unknown): FilmOnTheBill | null {
   if (screenings.some((s) => s === null)) return null;
   return {
     title: x.title,
+    ...(x.spanishTitle === undefined ? {} : { spanishTitle: x.spanishTitle }),
     year: x.year as number | null,
     catalog,
     screenings: screenings as Screening[],

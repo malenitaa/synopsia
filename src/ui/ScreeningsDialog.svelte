@@ -8,6 +8,7 @@
     type FilmOnTheBill,
     type Place,
     type Screening,
+    titleIn,
   } from '#domain/showtimes.ts';
   import BillPoster from '#ui/BillPoster.svelte';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
@@ -67,7 +68,7 @@
   <div class="body">
     <div class="film">
       <BillPoster {film} {stars} />
-      <h2 id="screenings-of" translate="no">{film.title}{film.year === null ? '' : ` (${film.year})`}</h2>
+      <h2 id="screenings-of" translate="no">{titleIn(film, i18n.locale)}{film.year === null ? '' : ` (${film.year})`}</h2>
     </div>
     <div class="pick">
       <h3>{i18n.t.showtimes.pickScreening}</h3>

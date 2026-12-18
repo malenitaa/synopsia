@@ -67,7 +67,7 @@
     {/each}
   </ul>
   {#if !session.history}
-    <p>{i18n.t.group.bringYours} <a href="/import">{i18n.t.nav.import}</a></p>
+    <p>{i18n.t.group.bringYours} <a href={i18n.href('/import')}>{i18n.t.nav.import}</a></p>
   {/if}
 </section>
 

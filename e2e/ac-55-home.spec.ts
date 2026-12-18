@@ -113,6 +113,27 @@ test.describe('AC-55 · the home page says what the site is', () => {
     });
   });
 
+  for (const path of ['/', '/es']) {
+    for (const width of [375, 1280]) {
+      test(`given ${path} at ${width} px, when each ticket is brought to the front, then they are all as tall, so the page below does not move`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(path, { waitUntil: 'networkidle' });
+        const stack = page.getByTestId('tickets');
+        const front = stack.getByTestId('front');
+        const names = await stack.locator('.peek span').allTextContents();
+        expect(names).toHaveLength(TOOLS.length - 1);
+        const height = await front.evaluate((el: HTMLElement) => el.offsetHeight);
+        for (const name of names) {
+          await stack.getByRole('button', { name }).press('Enter');
+          await expect(front.locator('.name')).toHaveText(name);
+          expect(await front.evaluate((el: HTMLElement) => el.offsetHeight), name).toBe(height);
+        }
+      });
+    }
+  }
+
   test('given a 375 px phone, when the home page loads, then there is no horizontal scroll', async ({
     page,
   }) => {

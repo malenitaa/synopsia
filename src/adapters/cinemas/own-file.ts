@@ -202,8 +202,10 @@ export function ownBillboardFrom(
       typeof f.year === 'number' && Number.isInteger(f.year) && f.year > 1880 && f.year < 2100
         ? f.year
         : null;
+    const shownAs = f.title.trim();
     films.push({
-      title: catalog ? catalog.title : f.title.trim(),
+      title: catalog ? catalog.title : shownAs,
+      ...(catalog && catalog.title !== shownAs ? { spanishTitle: shownAs } : {}),
       year: catalog ? catalog.year : year,
       catalog,
       screenings: screenings.sort(byWhen),

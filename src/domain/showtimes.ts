@@ -16,8 +16,10 @@ export interface Screening {
 }
 
 export interface FilmOnTheBill {
-  /** The title the source gives. */
+  /** The title in English when there is one, or else the one the source gives. */
   title: string;
+  /** The title the cinemas here show it under, when it is another. */
+  spanishTitle?: string;
   year: number | null;
   /** The catalog film it was recognized as; null when the catalog has none, or more than one. */
   catalog: CatalogFilm | null;
@@ -86,6 +88,10 @@ export function orderTheBill(
   const shown = new Set(ranked.map((r) => r.film));
   return { ranked, rest: billboard.films.filter((f) => !shown.has(f)) };
 }
+
+/** The title of a film for someone reading in a language. */
+export const titleIn = (film: FilmOnTheBill, language: 'en' | 'es'): string =>
+  (language === 'es' ? film.spanishTitle : undefined) ?? film.title;
 
 /** The cities of the cinemas, by name. */
 export function citiesOf(cinemas: Readonly<Record<string, Place>>): string[] {

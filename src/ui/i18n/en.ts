@@ -302,7 +302,8 @@ export const en = {
       'Films on in Buenos Aires cinemas this week, with the cinema, day and time of each screening, in the order your Letterboxd ratings predict you would like them.',
     heading: 'What is on in Buenos Aires',
     creditBefore: 'Showtimes from ',
-    creditSeparator: (i: number, n: number) => (i === 0 ? '' : i === n - 1 ? ' and ' : ', '),
+    creditSeparator: (i: number, n: number): string =>
+      i === 0 ? '' : i === n - 1 ? ' and ' : ', ',
     creditAfter: (updated: string) =>
       `, updated ${updated}. Check the time with the cinema before you go.`,
     orderedHeading: 'In the order you would like them',

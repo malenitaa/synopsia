@@ -6,6 +6,7 @@ import type { ChainScreening } from '#adapters/cinemas/screening.ts';
 import { readShowtimesResponse } from '#adapters/showtimes-api/protocol.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
 import { buildIndex } from '#domain/film-recognition.ts';
+import { catalogFilm } from '../fakes/catalog.ts';
 
 const films = JSON.parse(readFileSync('test/fixtures/catalog/films.json', 'utf8')) as CatalogFilm[];
 const index = buildIndex(films);
@@ -187,6 +188,21 @@ describe('the billboard from that file', () => {
         },
       ],
     });
+  });
+
+  it('keeps the title the cinemas show a recognized film under, when it is another, through to the browser', () => {
+    const spanish = buildIndex([catalogFilm('Q1', 'Undertow', 2026)]);
+    const screenings = [{ cinema: 'Atlas Uno', day: '2026-12-07', time: '20:00', link: null }];
+    const films = [
+      { title: 'Mar de fondo', year: 2026, catalog: 'Q1', screenings },
+      { title: 'Nadie la tiene', year: 2026, catalog: null, screenings },
+    ];
+    const billboard = ownBillboardFrom({ ...file, films }, spanish, '2026-12-07');
+    const read = readShowtimesResponse(JSON.parse(JSON.stringify(billboard)));
+    expect(read?.films.map((f) => [f.title, f.spanishTitle])).toEqual([
+      ['Nadie la tiene', undefined],
+      ['Undertow', 'Mar de fondo'],
+    ]);
   });
 
   it('is null for something that is not that file', () => {

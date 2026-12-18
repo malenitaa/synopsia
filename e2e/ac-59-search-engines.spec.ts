@@ -24,12 +24,50 @@ test.describe('AC-59 · search engines', () => {
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(0);
   });
 
+  test('given a crawler, when it asks for a page in each language, then each names itself, the other and the one for any other language', async ({
+    request,
+  }) => {
+    const english = await (await request.get('/compare')).text();
+    const spanish = await (await request.get('/es/compare')).text();
+    expect(english).toContain('<html lang="en">');
+    expect(spanish).toContain('<html lang="es">');
+    expect(english).toContain('<link rel="canonical" href="https://synopsia.vercel.app/compare"');
+    expect(spanish).toContain(
+      '<link rel="canonical" href="https://synopsia.vercel.app/es/compare"',
+    );
+    for (const html of [english, spanish]) {
+      expect(html).toContain(
+        '<link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/compare"',
+      );
+      expect(html).toContain(
+        '<link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/compare"',
+      );
+      expect(html).toContain(
+        '<link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/compare"',
+      );
+    }
+    expect(spanish).toContain('<title>Comparar · synopsia</title>');
+    expect(spanish).toContain('<meta property="og:locale" content="es_AR"');
+    expect(english).toContain('<meta property="og:locale" content="en_US"');
+  });
+
+  test('given a crawler that says no language, when it asks for the Spanish home page, then its structured data is in Spanish', async ({
+    request,
+  }) => {
+    const html = await (await request.get('/es')).text();
+    const ld = html.match(/<script type="application\/ld\+json">(.+?)<\/script>/)?.[1];
+    expect(JSON.parse(ld ?? 'null')).toMatchObject({
+      inLanguage: 'es',
+      url: 'https://synopsia.vercel.app/es',
+    });
+  });
+
   test('given a crawler, when it asks for robots.txt and the sitemap, then both are served', async ({
     request,
   }) => {
     expect(await (await request.get('/robots.txt')).text()).toContain('Disallow: /api/');
     expect(await (await request.get('/sitemap.xml')).text()).toContain(
-      '<loc>https://synopsia.vercel.app/compare</loc>',
+      '<loc>https://synopsia.vercel.app/es/compare</loc>',
     );
   });
 });
