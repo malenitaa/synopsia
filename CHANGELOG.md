@@ -101,6 +101,8 @@ compatibility.
 
 ### Fixed
 
+- A screening goes away from the showtimes when it starts, also while the page stays open: the time
+  was read only when the page loaded.
 - Films that have just opened are recognized in the showtimes, "Avengers: Doomsday" and "Duna:
   parte tres" among them: the catalog is up to date and now also keeps well-known films that have
   not been released yet.

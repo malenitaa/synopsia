@@ -31,8 +31,16 @@
   let city = $state<string | null>(null);
   let zone = $state<Zone | null>(null);
   let day = $state<string | null>(null);
-  // Read once, when the page opens: a screening does not vanish while someone looks at it.
-  const now = clockInBuenosAires(new Date());
+  // Kept up to date while the page is open, so a screening goes away when it starts.
+  let now = $state.raw(clockInBuenosAires(new Date()));
+  function readClock() {
+    const read = clockInBuenosAires(new Date());
+    if (read.time !== now.time || read.day !== now.day) now = read;
+  }
+  $effect(() => {
+    const timer = setInterval(readClock, 10_000);
+    return () => clearInterval(timer);
+  });
   // The film whose screenings are open, with every day of them.
   let open = $state<{ film: FilmOnTheBill; stars: Recommendation['stars'] } | null>(null);
   let order = $state<
@@ -79,6 +87,9 @@
       : updated;
 </script>
 
+<!-- A phone stops the timer of a page in the background. -->
+<svelte:document onvisibilitychange={readClock} />
+
 <Seo title={i18n.t.showtimes.pageTitle} description={i18n.t.showtimes.metaDescription} />
 
 {#snippet film(f: FilmOnTheBill, all: FilmOnTheBill, recommendation: Recommendation | null)}
@@ -116,22 +127,23 @@
     {@const here = pickedCity(cities)}
     {@const zones = zonesOf(billboard.cinemas, here)}
     {@const pick = { city: here, zone: zone !== null && zones.includes(zone) ? zone : null }}
+    {@const days = daysOf(billboard.films, now)}
+    {@const pickedDay = day !== null && days.includes(day) ? day : null}
     {@const onShow = (f: FilmOnTheBill) => {
       const placed = filmIn(f, billboard.cinemas, pick);
       const all = placed && filmFrom(placed, now, null);
-      const onDay = all && filmFrom(all, now, day);
+      const onDay = all && filmFrom(all, now, pickedDay);
       return all && onDay ? [{ film: onDay, all }] : [];
     }}
     {@const shown = (films: FilmOnTheBill[]) => films.flatMap(onShow)}
-    {@const days = daysOf(billboard.films, now)}
 
     {#if days.length > 0}
       <div class="days" role="group" aria-label={i18n.t.showtimes.dayLabel}>
-        <button type="button" aria-pressed={day === null} onclick={() => (day = null)}
+        <button type="button" aria-pressed={pickedDay === null} onclick={() => (day = null)}
           >{i18n.t.showtimes.anyDay}</button
         >
         {#each days as d (d)}
-          <button type="button" aria-pressed={day === d} onclick={() => (day = d)}>{dayName(d)}</button>
+          <button type="button" aria-pressed={pickedDay === d} onclick={() => (day = d)}>{dayName(d)}</button>
         {/each}
       </div>
     {/if}
@@ -211,7 +223,17 @@
     </p>
 
     {#if open}
-      <ScreeningsDialog {...open} cinemas={billboard.cinemas} {now} {day} onclose={() => (open = null)} />
+      {@const toCome = filmFrom(open.film, now, null)}
+      {#if toCome}
+        <ScreeningsDialog
+          film={toCome}
+          stars={open.stars}
+          cinemas={billboard.cinemas}
+          {now}
+          day={pickedDay}
+          onclose={() => (open = null)}
+        />
+      {/if}
     {/if}
   {/if}
 </div>

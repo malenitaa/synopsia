@@ -158,6 +158,31 @@ test.describe('AC-37 · showtimes', () => {
     await noSidewaysScroll(page);
   });
 
+  test('given the page stays open, when a screening starts, then it goes away, from the open film too', async ({
+    page,
+  }) => {
+    await page.clock.install({ time: '2026-12-07T18:30:00Z' });
+    await openPage(page, '/showtimes');
+    const films = page.getByTestId('showtimes').getByRole('listitem');
+    const mar = films.filter({ hasText: 'Mar de fondo (2026)' });
+    await expect(mar.getByRole('button')).toContainText('Today, 18:30');
+    await mar.getByRole('button').click();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByRole('button', { name: '18:30' }).click();
+    await expect(dialog).toContainText('Today, 18:30');
+
+    // 18:31 in Buenos Aires: the time and its ticket go, and the next day takes their place.
+    await page.clock.fastForward('03:01:00');
+    await expect(dialog).not.toContainText('18:30');
+    await expect(dialog.getByRole('button', { name: 'Tue 8 Dec' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
+    await expect(dialog.getByRole('button', { name: '21:00' })).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(mar.getByRole('button')).toContainText('Tue 8 Dec, 21:00');
+  });
+
   test('given the source fails, when the page is opened, then it says so and offers to pick among single films', async ({
     page,
   }) => {

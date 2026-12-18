@@ -32,10 +32,12 @@
 
   const i18n = useI18n();
   let opened = $state<string | null>(null);
-  let picked = $state<Screening | null>(null);
+  let chosen = $state.raw<Screening | null>(null);
 
   const days = $derived(daysOf([film], now));
-  const shownDay = $derived(opened ?? day ?? days[0]);
+  // A day or a time picked goes away when its screening starts.
+  const shownDay = $derived([opened, day].find((d) => d !== null && days.includes(d)) ?? days[0]);
+  const picked = $derived(film.screenings.find((s) => s === chosen) ?? null);
   const rows = $derived.by(() => {
     const byCinema = new Map<string, Screening[]>();
     for (const s of film.screenings) {
@@ -76,7 +78,7 @@
             aria-pressed={d === shownDay}
             onclick={() => {
               opened = d;
-              picked = null;
+              chosen = null;
             }}>{dayName(d)}</button
           >
         {/each}
@@ -90,7 +92,7 @@
             </div>
             <div class="times">
               {#each row.screenings as s (s.time)}
-                <button type="button" aria-pressed={picked === s} onclick={() => (picked = s)}>{s.time}</button>
+                <button type="button" aria-pressed={picked === s} onclick={() => (chosen = s)}>{s.time}</button>
               {/each}
             </div>
           </li>
