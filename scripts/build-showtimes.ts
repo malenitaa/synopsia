@@ -2,12 +2,14 @@
 // data/showtimes/showtimes.json, which git ignores. The scheduled workflow runs it a few times a
 // day and publishes the file; visitors never trigger a read of a cinema. Run it with
 // `npm run showtimes`. With TMDB_TOKEN set, a Spanish title the catalog does not know is looked
-// up in TMDB to find which catalog film it is.
+// up in TMDB to find which catalog film it is. With CINEMA_API_URL set, the showtimes come from
+// cinema-api, at that address, instead of from each chain.
 //
 // Every request says who it is, waits a second after the one before, and is not retried: a
 // chain that refuses or fails is left out of this run and named as missing.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { ATLAS_URL, atlasScreenings } from '#adapters/cinemas/atlas.ts';
+import { readCinemaApi } from '#adapters/cinemas/cinema-api.ts';
 import {
   CINEMARK_API,
   CINEMARK_HEADERS,
@@ -86,8 +88,17 @@ const within = (chain: ChainRead): ChainRead => ({
   screenings: chain.screenings?.filter((s) => s.day >= today && s.day <= until) ?? null,
 });
 
-const chains = [within(await atlas()), within(await cinemark())];
-const file = await ownFileFrom(chains, catalog, findTmdb, new Date());
+const days = Array.from({ length: DAYS + 1 }, (_, n) => daysAfter(today, n));
+const apiUrl = process.env.CINEMA_API_URL;
+const read = apiUrl
+  ? await readCinemaApi(apiUrl, days, (url) => politely(() => readJson(url)))
+  : { chains: [within(await atlas()), within(await cinemark())], places: {}, updated: new Date() };
+if (!read) {
+  console.error('cinema-api could not be read: the last file stays');
+  process.exit(1);
+}
+const { chains, places, updated } = read;
+const file = await ownFileFrom(chains, catalog, findTmdb, updated, places);
 mkdirSync(OUT, { recursive: true });
 writeFileSync(`${OUT}/showtimes.json`, `${JSON.stringify(file)}\n`);
 

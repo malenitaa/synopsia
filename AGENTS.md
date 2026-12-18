@@ -61,6 +61,7 @@ npm run rarity      # builds data/population/rarity.json: about a minute
 npm run labels      # builds data/catalog/labels.json from Wikidata: about 115 queries
 npm run people      # builds data/catalog/people.json from Wikidata: about 170 queries
 npm run showtimes   # reads the cinema chains into data/showtimes/: about 20 requests
+                    # with CINEMA_API_URL, reads them from cinema-api instead
 ```
 
 ## Conventions
