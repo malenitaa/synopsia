@@ -58,6 +58,8 @@ export interface OwnFile {
 
 export interface ChainRead {
   name: string;
+  /** Its home page, to credit it, when it is not one of `SITES`. */
+  site?: string | null;
   /** Null when the chain could not be read. */
   screenings: ChainScreening[] | null;
 }
@@ -70,13 +72,16 @@ const shouting = (title: string) => title === title.toUpperCase();
 
 /**
  * Puts the chains together. A film is recognized by its title in the catalog first, and only
- * when that fails asked to `findTmdb`, which gives a TMDB id the catalog may know.
+ * when that fails asked to `findTmdb`, which gives a TMDB id the catalog may know. A film with
+ * no year is looked up as one of the year it is on: what cinemas show is mostly new, and a bare
+ * title is many films. `places` says where the cinemas are when the source knows it.
  */
 export async function ownFileFrom(
   chains: readonly ChainRead[],
   catalog: readonly CatalogFilm[],
   findTmdb: (title: string, year: number | null) => Promise<string | null>,
   now: Date,
+  places: Readonly<Record<string, Place>> = {},
 ): Promise<OwnFile> {
   const index = buildIndex(catalog);
   const byTmdb = new Map(catalog.flatMap((f) => (f.tmdbId ? [[f.tmdbId, f.id] as const] : [])));
@@ -97,7 +102,7 @@ export async function ownFileFrom(
   const films = new Map<string, OwnFilm & { seen: Set<string> }>();
   for (const chain of chains) {
     for (const s of chain.screenings ?? []) {
-      const catalogId = await recognize(s.title, s.year);
+      const catalogId = await recognize(s.title, s.year ?? Number(s.day.slice(0, 4)));
       const key = catalogId ?? `${normalizeTitle(s.title)}|${s.year}`;
       let film = films.get(key);
       if (!film) {
@@ -123,11 +128,16 @@ export async function ownFileFrom(
     format: OWN_FORMAT,
     updated: now.toISOString(),
     credits: read.flatMap((c) => {
-      const url = SITES[c.name];
+      const url = c.site ?? SITES[c.name];
       return url ? [{ name: c.name, url }] : [];
     }),
     missing: chains.filter((c) => c.screenings === null).map((c) => c.name),
-    cinemas: placesOf(cinemas),
+    cinemas: Object.fromEntries(
+      Object.entries(placesOf(cinemas)).map(([cinema, known]) => [
+        cinema,
+        (Object.hasOwn(places, cinema) && places[cinema]) || known,
+      ]),
+    ),
     films: [...films.values()]
       .map(({ seen: _, ...film }) => ({ ...film, screenings: film.screenings.sort(byWhen) }))
       .sort((a, b) => a.title.localeCompare(b.title, 'es')),
