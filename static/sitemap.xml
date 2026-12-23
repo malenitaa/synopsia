@@ -1,13 +1,123 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://synopsia.vercel.app/</loc></url>
-  <url><loc>https://synopsia.vercel.app/import</loc></url>
-  <url><loc>https://synopsia.vercel.app/compare</loc></url>
-  <url><loc>https://synopsia.vercel.app/recommendations</loc></url>
-  <url><loc>https://synopsia.vercel.app/similar</loc></url>
-  <url><loc>https://synopsia.vercel.app/showtimes</loc></url>
-  <url><loc>https://synopsia.vercel.app/dice</loc></url>
-  <url><loc>https://synopsia.vercel.app/group</loc></url>
-  <url><loc>https://synopsia.vercel.app/code</loc></url>
-  <url><loc>https://synopsia.vercel.app/privacy</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://synopsia.vercel.app/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/import</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/import" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/import" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/import" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/es/import</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/import" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/import" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/import" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/compare</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/compare" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/compare" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/compare" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/es/compare</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/compare" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/compare" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/compare" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/recommendations</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/recommendations" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/recommendations" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/recommendations" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/es/recommendations</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/recommendations" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/recommendations" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/recommendations" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/similar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/similar" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/similar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/similar" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/es/similar</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/similar" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/similar" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/similar" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/showtimes</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/showtimes" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/showtimes" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/showtimes" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/es/showtimes</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/showtimes" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/showtimes" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/showtimes" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/dice</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/dice" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/dice" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/dice" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/es/dice</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/dice" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/dice" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/dice" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/group</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/group" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/group" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/group" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/es/group</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/group" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/group" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/group" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/code</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/code" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/code" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/code" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/es/code</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/code" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/code" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/code" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/privacy" />
+  </url>
+  <url>
+    <loc>https://synopsia.vercel.app/es/privacy</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://synopsia.vercel.app/privacy" />
+    <xhtml:link rel="alternate" hreflang="es" href="https://synopsia.vercel.app/es/privacy" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://synopsia.vercel.app/privacy" />
+  </url>
 </urlset>

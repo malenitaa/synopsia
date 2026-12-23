@@ -95,11 +95,13 @@
   "cinemas": {
     "Sala Uno": {
       "city": "Buenos Aires",
-      "zone": "city"
+      "zone": "city",
+      "area": "Palermo"
     },
     "Cine del Puerto": {
       "city": "Buenos Aires",
-      "zone": "south"
+      "zone": "south",
+      "area": "Lomas de Zamora"
     },
     "Sala Litoral": {
       "city": "Rosario",

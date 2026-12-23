@@ -20,22 +20,13 @@
 
 .home .pitch h1 {
   font-size: clamp(40px, 11vw, 78px);
-  line-height: 0.97;
+  /* Room for the ¿ and the accents of the Spanish lines, which touch the next line at 0.97. */
+  line-height: 1.05;
   margin: 8px 0 20px;
 }
 
 .home .pitch h1 span {
   color: var(--highlight);
-}
-
-.home .tagline {
-  font-size: 17px;
-  max-width: 30em;
-}
-
-.home .hint {
-  font-size: 13px;
-  margin: 0;
 }
 
 /* Sizes inside the stack follow its width, so the ticket keeps its shape on a phone. */
@@ -46,7 +37,7 @@
   max-width: 570px;
   margin-inline: auto;
   transform: rotate(-3deg);
-  /* Over the band that comes after it, so a torn stub falls in front of the band. */
+  /* Over what comes after it, so a torn stub falls in front of it. */
   z-index: 1;
 }
 
@@ -91,6 +82,12 @@
   margin-top: calc(6 * 5.4cqw);
   display: flex;
   color: var(--ink);
+}
+
+/* Each part has its own shadow, so the stub's goes with it, over the ticket too. */
+.home .body,
+.home .under,
+.home .stub {
   filter: drop-shadow(1.8cqw 2.1cqw 0 var(--shadow));
 }
 
@@ -174,6 +171,10 @@
 .home .stub {
   position: absolute;
   inset: 0;
+}
+
+.home .under,
+.home .print {
   border-radius: 0 10px 10px 0;
   display: flex;
   flex-direction: column;
@@ -206,11 +207,9 @@
 
 .home .stub {
   width: 100%;
-  justify-content: space-between;
-  padding: 3.8cqw 2.4cqw;
-  background: var(--c);
+  padding: 0;
+  background: none;
   color: var(--ink);
-  border-left: 3px dashed var(--ink);
   box-shadow: none;
   letter-spacing: 0;
   text-transform: none;
@@ -218,7 +217,55 @@
 }
 
 .home .stub:hover {
+  background: none;
+}
+
+.home .print {
+  position: absolute;
+  inset: 0;
+  justify-content: space-between;
+  padding: 3.8cqw 2.4cqw;
   background: var(--c);
+  border-left: 3px dashed var(--ink);
+}
+
+/* Off the ticket, the stub is drawn in strips that follow the bend of the paper. The flat one
+   stays, unseen, for the press and for the name of the button. */
+.home .stub.loose {
+  will-change: transform;
+}
+
+.home .stub.loose .flat {
+  opacity: 0;
+}
+
+.home .sheet {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  pointer-events: none;
+}
+
+.home .strip {
+  position: absolute;
+  inset: 0 0 auto;
+  overflow: hidden;
+  transform-origin: 0 0;
+}
+
+.home .strip .print {
+  bottom: auto;
+}
+
+.home .strip i {
+  position: absolute;
+  inset: 0;
+}
+
+/* Once torn, the perforation is a ragged edge, cut by the stub. */
+.home .stub.off .sheet .print {
+  border-left-color: transparent;
+  clip-path: var(--teeth);
 }
 
 .home .stub b {
@@ -248,33 +295,6 @@
 
 .home .stub.dragging {
   cursor: grabbing;
-  transition: none;
-}
-
-.home .band {
-  margin: 0;
-  background: var(--highlight);
-  color: var(--ink);
-  overflow: clip;
-  white-space: nowrap;
-  padding: 12px 0;
-  font: 500 14px / 1.4 var(--text);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
-.home .band span {
-  display: inline-block;
-}
-
-.home .band b {
-  font-weight: 500;
-  padding-right: 20px;
-}
-
-.home .band b::after {
-  content: "/";
-  padding-left: 20px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -282,29 +302,14 @@
     transition: translate 0.2s cubic-bezier(0.3, 1.5, 0.5, 1);
   }
 
-  .home .stub {
-    transition: transform 0.75s cubic-bezier(0.3, 1.4, 0.5, 1);
-  }
-
   .home .stub .arrow {
     animation: nudge 1.6s ease-in-out infinite;
-  }
-
-  .home .band span {
-    animation: run 40s linear infinite;
   }
 }
 
 @keyframes nudge {
   50% {
     translate: 0.6cqw 0;
-  }
-}
-
-/* The band holds its text four times: half its width is two of them, so the loop has no seam. */
-@keyframes run {
-  to {
-    transform: translateX(-50%);
   }
 }
 

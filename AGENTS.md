@@ -44,6 +44,8 @@ This file is for agents and people who develop synopsia. To use synopsia, read t
   films of each director and cast member above their mean, and `build-labels.ts`
   asks Wikidata for the names shown next to them. `build-showtimes.ts` reads the cinema chains
   into `data/showtimes/`; the `showtimes` workflow runs it and publishes the file.
+  `build-share-image.ts` draws the image a shared link shows, from the `share` section of the
+  catalogs, into `static/share/`.
 - `docs/`: methodology and decisions (`docs/adr/`).
 
 ## Build and test
@@ -61,6 +63,7 @@ npm run rarity      # builds data/population/rarity.json: about a minute
 npm run labels      # builds data/catalog/labels.json from Wikidata: about 115 queries
 npm run people      # builds data/catalog/people.json from Wikidata: about 170 queries
 npm run showtimes   # reads the cinema chains into data/showtimes/: about 20 requests
+npm run share-image # draws static/share/{en,es}.png, the image a shared link shows
 ```
 
 ## Conventions
@@ -68,7 +71,10 @@ npm run showtimes   # reads the cinema chains into data/showtimes/: about 20 req
 - Conventional commits with a scope: `feat(model): …`, `fix(import): …`, `docs: …`.
   No co-author lines.
 - Everything in English: code, comments, commit messages and docs. UI strings never go inline
-  in a component: they live in the catalog `src/ui/i18n/en.ts`. The site is in English only.
+  in a component: they live in the catalogs `src/ui/i18n/en.ts` and `src/ui/i18n/es.ts`, and a
+  string added to one is added to the other. The site is in English and, under `/es`, in the
+  Spanish of Buenos Aires; a link between pages goes through `i18n.href(…)` so it keeps the
+  language.
 - Film titles are data: render them with `translate="no"`.
 - The model never uses TMDB data: film attributes come from the Wikidata catalog. TMDB is
   only for showing posters, synopses and photos of people, and, in the showtimes job, for the

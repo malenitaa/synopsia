@@ -4,12 +4,15 @@ import { asPopulation, type ReferencePopulation } from '#adapters/movielens/popu
 import type { CatalogFilm } from '#domain/catalog.ts';
 import { filmKey } from '#domain/history.ts';
 import {
+  areasOf,
   type Billboard,
   citiesOf,
+  clockInBuenosAires,
+  daysOf,
   type FilmOnTheBill,
+  filmFrom,
   filmIn,
   orderTheBill,
-  zonesOf,
 } from '#domain/showtimes.ts';
 import { catalogFilm } from '../fakes/catalog.ts';
 import { history } from '../fakes/histories.ts';
@@ -100,30 +103,88 @@ describe('the showtimes of one place', () => {
     screenings,
   });
   const cinemas: Billboard['cinemas'] = {
-    'Sala Centro': { city: 'Buenos Aires', zone: 'city' },
-    'Sala Norte': { city: 'Buenos Aires', zone: 'north' },
-    'Sala Sin Zona': { city: 'Buenos Aires', zone: null },
-    'Sala Rosario': { city: 'Rosario', zone: 'city' },
+    'Sala Centro': { city: 'Buenos Aires', zone: 'city', area: 'Palermo' },
+    'Sala Once': { city: 'Buenos Aires', zone: 'city', area: 'Almagro' },
+    'Sala Norte': { city: 'Buenos Aires', zone: 'north', area: 'Pilar' },
+    'Sala Sur': { city: 'Buenos Aires', zone: 'south', area: 'Lomas de Zamora' },
+    'Sala Sin Barrio': { city: 'Buenos Aires', zone: 'city', area: null },
+    'Sala Sin Zona': { city: 'Buenos Aires', zone: null, area: null },
+    'Sala Rosario': { city: 'Rosario', zone: 'city', area: null },
   };
   const both = film('Both', at('Sala Centro', '2026-12-07'), at('Sala Norte', '2026-12-08'));
 
-  it('lists the cities, and the zones of a city in a fixed order, from the cinemas', () => {
+  it('lists the cities, and the areas of a city by name, the ones around it apart from its own', () => {
     expect(citiesOf(cinemas)).toEqual(['Buenos Aires', 'Rosario']);
-    expect(zonesOf(cinemas, 'Buenos Aires')).toEqual(['city', 'north']);
-    expect(zonesOf(cinemas, 'Rosario')).toEqual(['city']);
+    expect(areasOf(cinemas, 'Buenos Aires')).toEqual([
+      { part: 'city', areas: ['Almagro', 'Palermo'] },
+      { part: 'around', areas: ['Lomas de Zamora', 'Pilar'] },
+    ]);
+    expect(areasOf(cinemas, 'Rosario')).toEqual([{ part: 'city', areas: [] }]);
   });
 
   it('keeps only the screenings of the place, and no film with none left', () => {
-    expect(filmIn(both, cinemas, { city: 'Buenos Aires', zone: 'north' })).toEqual(
+    expect(filmIn(both, cinemas, { city: 'Buenos Aires', part: 'around', area: 'Pilar' })).toEqual(
       film('Both', at('Sala Norte', '2026-12-08')),
     );
-    expect(filmIn(both, cinemas, { city: 'Buenos Aires', zone: null })).toEqual(both);
-    expect(filmIn(both, cinemas, { city: 'Rosario', zone: null })).toBeNull();
+    expect(filmIn(both, cinemas, { city: 'Buenos Aires', part: null, area: null })).toEqual(both);
+    expect(filmIn(both, cinemas, { city: 'Buenos Aires', part: 'city', area: null })).toEqual(
+      film('Both', at('Sala Centro', '2026-12-07')),
+    );
+    expect(
+      filmIn(both, cinemas, { city: 'Buenos Aires', part: 'city', area: 'Almagro' }),
+    ).toBeNull();
+    expect(filmIn(both, cinemas, { city: 'Rosario', part: null, area: null })).toBeNull();
   });
 
   it('shows a cinema with no known zone only when the whole city is picked', () => {
     const unplaced = film('Unplaced', at('Sala Sin Zona', '2026-12-07'));
-    expect(filmIn(unplaced, cinemas, { city: 'Buenos Aires', zone: null })).toEqual(unplaced);
-    expect(filmIn(unplaced, cinemas, { city: 'Buenos Aires', zone: 'city' })).toBeNull();
+    expect(filmIn(unplaced, cinemas, { city: 'Buenos Aires', part: null, area: null })).toEqual(
+      unplaced,
+    );
+    expect(
+      filmIn(unplaced, cinemas, { city: 'Buenos Aires', part: 'city', area: null }),
+    ).toBeNull();
+  });
+});
+
+describe('the showtimes from now on', () => {
+  const at = (day: string, time: string) => ({ cinema: 'Sala Uno', day, time });
+  const film: FilmOnTheBill = {
+    title: 'Any',
+    year: 2026,
+    catalog: null,
+    screenings: [at('2026-12-07', '15:00'), at('2026-12-07', '18:30'), at('2026-12-09', '00:10')],
+  };
+
+  it('reads the clock of Buenos Aires, whatever the one of the person', () => {
+    expect(clockInBuenosAires(new Date('2026-12-08T02:05:00Z'))).toEqual({
+      day: '2026-12-07',
+      time: '23:05',
+    });
+    expect(clockInBuenosAires(new Date('2026-12-08T03:00:00Z'))).toEqual({
+      day: '2026-12-08',
+      time: '00:00',
+    });
+  });
+
+  it('leaves out what already started, so the first screening is the next one', () => {
+    const now = { day: '2026-12-07', time: '15:01' };
+    expect(filmFrom(film, now, null)?.screenings).toEqual(film.screenings.slice(1));
+    expect(filmFrom(film, { day: '2026-12-07', time: '15:00' }, null)).toEqual(film);
+    expect(filmFrom(film, { day: '2026-12-10', time: '00:00' }, null)).toBeNull();
+  });
+
+  it('keeps one day when a day is picked, and no film with nothing on that day', () => {
+    const now = { day: '2026-12-07', time: '10:00' };
+    expect(filmFrom(film, now, '2026-12-09')?.screenings).toEqual([at('2026-12-09', '00:10')]);
+    expect(filmFrom(film, now, '2026-12-08')).toBeNull();
+  });
+
+  it('lists the days with something still to come, in order', () => {
+    expect(daysOf([film], { day: '2026-12-07', time: '10:00' })).toEqual([
+      '2026-12-07',
+      '2026-12-09',
+    ]);
+    expect(daysOf([film], { day: '2026-12-07', time: '19:00' })).toEqual(['2026-12-09']);
   });
 });

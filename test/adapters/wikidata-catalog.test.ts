@@ -224,10 +224,11 @@ describe('Wikidata queries', () => {
     expect(filmsQuery(recent[0] as FilmSet)).toContain('YEAR(?released) = 2022');
   });
 
-  it('add animated, television, short, silent, anime and animated feature films, which Wikidata types as only that', () => {
+  it('add animated, television, short, silent, anime and animated feature films, which Wikidata types as only that, and the ones not released yet', () => {
     const classes = new Set(filmSets(2026).map((s) => s.class));
     expect([...classes].sort()).toEqual([
       'Q11424',
+      'Q18011172',
       'Q202866',
       'Q20650540',
       'Q226730',

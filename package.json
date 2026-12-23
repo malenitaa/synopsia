@@ -29,7 +29,8 @@
     "rarity": "node scripts/build-rarity.ts",
     "labels": "node scripts/build-labels.ts",
     "people": "node scripts/build-people.ts",
-    "showtimes": "node scripts/build-showtimes.ts"
+    "showtimes": "node scripts/build-showtimes.ts",
+    "share-image": "node scripts/build-share-image.ts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

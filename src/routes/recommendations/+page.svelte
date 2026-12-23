@@ -36,7 +36,7 @@
 
 {#if !session.history}
   <p>{i18n.t.recommendations.needExport}</p>
-  <a href="/import">{i18n.t.nav.import}</a>
+  <a href={i18n.href('/import')}>{i18n.t.nav.import}</a>
 {:else if shown?.status === 'done'}
   <p>{i18n.t.recommendations.intro(shown.outOf)}</p>
   {#if shown.films.some((r) => r.stars === null)}

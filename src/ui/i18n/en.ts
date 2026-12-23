@@ -45,7 +45,6 @@ export const en = {
       stub: 'Stub',
       tear: 'Tear to see',
       open: 'Open',
-      hint: 'Pick a ticket from the stack. Press the stub of the front one to tear it.',
     },
     // One ticket per tool. What is under the stub is an example or a fact about the tool,
     // never anyone's result, though the label no longer says so: the author chose a cleaner
@@ -62,8 +61,8 @@ export const en = {
         revealSmall: 'A random film from your watchlist',
       },
       compare: {
-        line1: 'Two tastes.',
-        line2: 'One ticket.',
+        line1: 'How close',
+        line2: 'are your tastes?',
         admit: 'Admit two',
         bring: 'Your export and their code',
         get: 'Where you agree and clash',
@@ -122,8 +121,6 @@ export const en = {
         revealSmall: 'days of screenings, by cinema and time',
       },
     },
-    band: ['Film club', 'Seven film tools on your own export', 'No account, no upload'],
-    tagline: 'Film tools that run on your own export.',
     intro:
       'Compare your taste with someone, get recommendations and pick what to watch. Your export is read in your browser and is never uploaded.',
     startHeading: 'How to start',
@@ -145,6 +142,12 @@ export const en = {
       showtimes:
         'what is on in Buenos Aires cinemas this week; with your export, in the order your taste predicts.',
     },
+  },
+  // The preview a shared link shows: its image is built from these words by
+  // scripts/build-share-image.ts.
+  share: {
+    headline: 'Film taste tools from your own Letterboxd export',
+    imageAlt: 'synopsia: film taste tools from your own Letterboxd export',
   },
   footer: { notAffiliated: 'synopsia is not affiliated with Letterboxd.', privacy: 'Privacy' },
   error: {
@@ -180,7 +183,7 @@ export const en = {
       'The catalog id of the film you pick in Similar films, and of the film the dice picks and the three options of a group, to show their directors, poster and synopsis, and of the few films a comparison shows with their poster. Our server asks TMDB for the poster; your browser never does.',
       'When you compare, the Wikidata ids of the directors and cast shown, to get their names. They come from the films already looked up in the catalog, and no rating goes with them.',
       'The reference data is the same for every visitor: the request that gets it carries nothing about you.',
-      'The showtimes are the same for every visitor too: our server reads them from Sitedigo, and the request that gets them carries nothing about you. Their order for your taste is worked out in your browser.',
+      'The showtimes are the same for every visitor too: our server reads them from a file we build from what the cinemas publish, and the request that gets them carries nothing about you. Their order for your taste is worked out in your browser.',
       'A Letterboxd username you give to compare with: the server reads that public profile\x27s films, ratings and likes from Letterboxd, and does not store them, not even in a cache. To stop anyone from using it to read Letterboxd at scale, it counts how many pages each address asks for, and forgets the count after ten minutes.',
     ],
     neverHeading: 'What is never stored',
@@ -196,7 +199,7 @@ export const en = {
     data: 'Film data comes from Wikidata. The reference population comes from MovieLens ratings, which are anonymous and are not about you. synopsia reads a public Letterboxd profile only when you give its username to compare with; the rest works from the export you bring. Posters, synopses and photos of people come from TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB.',
   },
   import: {
-    pageTitle: 'Bring your export · synopsia',
+    pageTitle: 'Import your Letterboxd or IMDb export · synopsia',
     metaDescription:
       'Bring your Letterboxd or IMDb export to synopsia. The zip is read in your browser, never uploaded, and no account is needed.',
     heading: 'Bring your Letterboxd export',
@@ -236,7 +239,7 @@ export const en = {
     },
   },
   dice: {
-    pageTitle: 'Roll the dice · synopsia',
+    pageTitle: 'Random film from your Letterboxd watchlist · synopsia',
     metaDescription:
       'Roll the dice on your Letterboxd watchlist: a random film to watch tonight, for when you cannot decide.',
     heading: 'Roll the dice',
@@ -251,7 +254,7 @@ export const en = {
       'Your watchlist is empty. Add films to your watchlist on Letterboxd, download the export again and bring it back.',
   },
   similar: {
-    pageTitle: 'Similar films · synopsia',
+    pageTitle: 'Films similar to one you love · synopsia',
     metaDescription:
       'Find films similar to one you love: the ones people who rated it rate the same way, with what they have in common.',
     heading: 'Similar films',
@@ -282,7 +285,7 @@ export const en = {
       'Similar films are not available right now: they need the film catalog and the reference population, and one of them could not be reached.',
   },
   recommendations: {
-    pageTitle: 'Watch next · synopsia',
+    pageTitle: 'What to watch next, from your ratings · synopsia',
     metaDescription:
       'Film recommendations from your Letterboxd ratings: films you have not watched that your taste predicts you would like, with a range in stars.',
     heading: 'Watch next',
@@ -300,16 +303,16 @@ export const en = {
       'Recommendations are not available right now: they need the film catalog and the reference population, and one of them could not be reached.',
   },
   showtimes: {
-    pageTitle: 'What is on in Buenos Aires · synopsia',
+    pageTitle: 'Buenos Aires showtimes, by your taste · synopsia',
     metaDescription:
       'Films on in Buenos Aires cinemas this week, with the cinema, day and time of each screening, in the order your Letterboxd ratings predict you would like them.',
     heading: 'What is on in Buenos Aires',
-    intro:
-      'Films on in Buenos Aires cinemas from today to six days from now, with the cinema, day and time of each screening.',
     creditBefore: 'Showtimes from ',
-    creditSeparator: (i: number, n: number) => (i === 0 ? '' : i === n - 1 ? ' and ' : ', '),
+    creditSeparator: (i: number, n: number): string =>
+      i === 0 ? '' : i === n - 1 ? ' and ' : ', ',
     creditAfter: (updated: string) =>
       `, updated ${updated}. Check the time with the cinema before you go.`,
+    orderedHeading: 'In the order you would like them',
     ordered:
       'In the order your taste profile predicts you would like them, each with the range where your rating would land.',
     needExport:
@@ -319,18 +322,28 @@ export const en = {
     alsoOnHeading: 'Also on',
     alsoOn:
       'Films you already watched, or that we could not find in our film catalog, so there is no prediction for them.',
-    screenings: (n: number, cinemas: number) =>
-      `${n} ${n === 1 ? 'screening' : 'screenings'} in ${cinemas} ${cinemas === 1 ? 'cinema' : 'cinemas'}`,
+    range: (low: number, high: number) => `${stars(low)} to ${stars(high)}`,
+    estimate: (estimate: number) => `${stars(estimate)}★`,
+    more: (n: number) => (n === 0 ? 'The only one' : `+${n.toLocaleString('en')} more`),
+    dayLabel: 'Day',
+    anyDay: 'Any day',
+    pickScreening: 'Pick a screening',
+    ticket: 'Your ticket out',
+    buy: "Buy on the cinema's site",
+    close: 'Close',
+    today: 'Today',
     city: 'City',
-    zone: 'Zone',
-    wholeCity: 'All of it',
-    zones: {
-      city: 'The city itself',
-      north: 'North of it',
-      west: 'West of it',
-      south: 'South of it',
+    area: 'Neighborhood or town',
+    everywhere: (city: string) => `All of ${city}`,
+    parts: {
+      city: 'Buenos Aires City',
+      around: 'Greater Buenos Aires',
     },
-    nothingHere: 'Nothing on in this zone these days. Pick another zone, or all of the city.',
+    wholePart: {
+      city: 'All of the city',
+      around: 'All of Greater Buenos Aires',
+    },
+    nothingHere: 'Nothing on with this day and place. Pick another day or another place.',
     day: (day: string) =>
       new Date(`${day}T12:00:00Z`).toLocaleDateString('en-GB', {
         weekday: 'short',
@@ -347,7 +360,7 @@ export const en = {
     pickAmongFilms: 'You can still pick among single films:',
   },
   compare: {
-    pageTitle: 'Compare · synopsia',
+    pageTitle: 'Letterboxd compatibility: compare film taste · synopsia',
     metaDescription:
       "How compatible is your film taste with someone else's? Compare two Letterboxd profiles: the films you agree on and the ones you clash on.",
     heading: 'Compare with someone',
@@ -513,7 +526,7 @@ export const en = {
       'We could not reach the film catalog. The dice, the group pick and the comparison still work with your films. What needs directors, cast or genres will be missing until it is back.',
   },
   code: {
-    pageTitle: 'Your profile code · synopsia',
+    pageTitle: 'Share your film taste as a profile code · synopsia',
     metaDescription:
       'Turn your Letterboxd watchlist or history into a profile code to pass to someone, so they can compare their taste with yours.',
     heading: 'Your profile code',
@@ -547,7 +560,7 @@ export const en = {
     },
   },
   group: {
-    pageTitle: 'Pick as a group · synopsia',
+    pageTitle: 'Pick a film to watch as a group · synopsia',
     metaDescription:
       'Pick a film to watch as a group: the films on the Letterboxd watchlist of more than one person, and three options to choose from.',
     heading: 'Pick as a group',

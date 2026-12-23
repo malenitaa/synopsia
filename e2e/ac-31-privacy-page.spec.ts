@@ -24,4 +24,24 @@ test.describe('AC-31 · privacy page', () => {
       'This product uses the TMDB API but is not endorsed or certified by TMDB.',
     );
   });
+
+  for (const [path, sentence] of [
+    ['/privacy', 'our server reads them from a file we build from what the cinemas publish'],
+    [
+      '/es/privacy',
+      'nuestro servidor la lee de un archivo que armamos con lo que publican los cines',
+    ],
+  ] as const) {
+    test(`given ${path}, when it says where the showtimes come from, then it is the source the server reads`, async ({
+      page,
+      request,
+    }) => {
+      // The server credits whoever it read: the cinemas, when it reads our own file.
+      const { credits } = await (await request.get('/api/showtimes')).json();
+      expect(credits.map((c: { name: string }) => c.name)).toEqual(['Atlas']);
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await expect(page.getByTestId('privacy')).toContainText(sentence);
+      await expect(page.getByTestId('privacy')).not.toContainText('Sitedigo');
+    });
+  }
 });

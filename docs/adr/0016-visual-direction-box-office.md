@@ -28,8 +28,8 @@ shadows, yellow for what matters most, a slab face for titles and a typewriter f
   of the front ticket tears when it is pressed or dragged off, and shows an example or a fact
   about the tool, with the way in. Pressed again, or dropped back near its place, it goes
   back on. It first tore under the mouse; the author found a press or a pull better.
-- **One piece moves by the person's hand, the rest stays still.** A band runs under the
-  stack. With reduced motion asked for, nothing animates and the tear is instant.
+- **One piece moves by the person's hand, the rest stays still.** With reduced motion asked
+  for, nothing animates and the tear is instant.
 - **The tool pages keep their structure:** one column, results on paper, the number that
   matters as a yellow sticker.
 - This supersedes ADR-0014.
@@ -54,6 +54,8 @@ shadows, yellow for what matters most, a slab face for titles and a typewriter f
   read them as their own.
 - **The lines of four tickets are new copy,** not yet reviewed by the author one by one.
 - **A ticket behind is picked by its top edge.** With a keyboard every ticket is a button.
+- **No band under the stack.** A running band first went under it; on 2026-12-20 the author
+  took it out, because it only repeated the tagline and the intro.
 
 ## How it is verified
 

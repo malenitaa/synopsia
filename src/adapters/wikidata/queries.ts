@@ -23,6 +23,9 @@ const FILM = 'Q11424';
 // television film, short film, silent film, anime film and animated feature film. Studio
 // Ghibli's films, for one, are typed only as anime films.
 const OTHER_CLASSES = ['Q202866', 'Q506240', 'Q24862', 'Q226730', 'Q20650540', 'Q29168811'];
+// A film is a "film project" in Wikidata until around the day it opens. Without them, what cinemas
+// have just opened would be missing from any catalog built before that day.
+const FILM_PROJECT = 'Q18011172';
 // Sitelinks stand in for popularity. The ranges keep each query under the service's time limit.
 const RANGES: [number, number][] = [
   [40, 9999],
@@ -45,7 +48,8 @@ export function filmSets(currentYear: number): FilmSet[] {
     minSitelinks,
     maxSitelinks,
   }));
-  for (const cls of OTHER_CLASSES) sets.push({ class: cls, minSitelinks: 5, maxSitelinks: 9999 });
+  for (const cls of [...OTHER_CLASSES, FILM_PROJECT])
+    sets.push({ class: cls, minSitelinks: 5, maxSitelinks: 9999 });
   for (let year = currentYear - RECENT_YEARS + 1; year <= currentYear; year++) {
     sets.push({ class: FILM, minSitelinks: 2, maxSitelinks: 4, year });
   }

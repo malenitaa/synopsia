@@ -42,7 +42,7 @@
 
 {#if !session.history}
   <p>{i18n.t.dice.needExport}</p>
-  <a href="/import">{i18n.t.nav.import}</a>
+  <a href={i18n.href('/import')}>{i18n.t.nav.import}</a>
 {:else if session.history.watchlist.length === 0}
   <p role="alert">{diceErrorMessage(i18n.t, { kind: 'empty-watchlist' })}</p>
 {:else}

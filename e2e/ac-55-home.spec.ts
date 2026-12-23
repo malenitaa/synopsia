@@ -23,7 +23,7 @@ test.describe('AC-55 · the home page says what the site is', () => {
     await expect(header.getByRole('link', { name: 'Bring my export' })).toBeVisible();
     await expect(header.getByRole('link')).toHaveCount(1);
     const heading = home.getByRole('heading', { level: 1 });
-    await expect(heading).toHaveText(/Two tastes\.\s*One ticket\./);
+    await expect(heading).toHaveText(/How close\s*are your tastes\?/);
 
     // The stack has a ticket per tool: picking another one brings it to the front, with its
     // own line and its own way in.
@@ -63,7 +63,6 @@ test.describe('AC-55 · the home page says what the site is', () => {
     await expect(front).toHaveClass(/torn/);
     const dropped = await stub.boundingBox();
     expect((dropped?.y ?? 0) - box.y).toBeGreaterThan(60);
-    await expect(home).toContainText('your own export');
     await expect(home).toContainText('never uploaded');
 
     // How to start: three steps and a way in.
@@ -112,6 +111,27 @@ test.describe('AC-55 · the home page says what the site is', () => {
       await expect(front).not.toHaveClass(/torn/);
     });
   });
+
+  for (const path of ['/', '/es']) {
+    for (const width of [375, 1280]) {
+      test(`given ${path} at ${width} px, when each ticket is brought to the front, then they are all as tall, so the page below does not move`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(path, { waitUntil: 'networkidle' });
+        const stack = page.getByTestId('tickets');
+        const front = stack.getByTestId('front');
+        const names = await stack.locator('.peek span').allTextContents();
+        expect(names).toHaveLength(TOOLS.length - 1);
+        const height = await front.evaluate((el: HTMLElement) => el.offsetHeight);
+        for (const name of names) {
+          await stack.getByRole('button', { name }).press('Enter');
+          await expect(front.locator('.name')).toHaveText(name);
+          expect(await front.evaluate((el: HTMLElement) => el.offsetHeight), name).toBe(height);
+        }
+      });
+    }
+  }
 
   test('given a 375 px phone, when the home page loads, then there is no horizontal scroll', async ({
     page,

@@ -61,11 +61,13 @@ stay.
 
 ## What it reads from Sitedigo
 
-For `/showtimes`, the server reads the Buenos Aires listings file that Sitedigo publishes, at
-most every half hour, says who it is in its user agent, does not retry and does nothing to get
-around a block. It sends nothing about the person who opens the page, and it keeps the file in
-memory only to answer the next requests. The file is data: each row is checked before it is
-shown, and a file over 16 MB is not read. See [ADR-0021](docs/adr/0021-showtimes-from-sitedigo.md).
+The site does not read Sitedigo: its showtimes come from our own file, described in the next
+section. A copy of synopsia run without `SHOWTIMES_SOURCE=own` does: for `/showtimes`, its
+server reads the Buenos Aires listings file that Sitedigo publishes, at most every half hour,
+says who it is in its user agent, does not retry and does nothing to get around a block. It
+sends nothing about the person who opens the page, and it keeps the file in memory only to
+answer the next requests. The file is data: each row is checked before it is shown, and a file
+over 16 MB is not read. See [ADR-0021](docs/adr/0021-showtimes-from-sitedigo.md).
 
 ## What it reads from the cinemas
 

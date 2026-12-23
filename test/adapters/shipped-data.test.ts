@@ -67,6 +67,28 @@ describe('the reference data in the repository', () => {
     expect(people.Q25191).toBe('525');
   });
 
+  it('recognizes films in cinemas now and the ones about to open, by the title each is known for', () => {
+    const spanish = shipped<Record<string, string[]>>('catalog/spanish-titles.json.gz');
+    const index = buildIndex(
+      shipped<CatalogFilm[]>('catalog/films.json.gz').map((f) => ({
+        ...f,
+        otherTitles: [...f.otherTitles, ...(spanish[f.id] ?? [])],
+      })),
+    );
+    for (const [title, year, id] of [
+      ['Avengers: Doomsday', 2026, 'Q113244839'],
+      ['Duna: parte tres', 2026, 'Q124714245'],
+      ['Focker-in-Law', 2026, 'Q135713425'],
+      // Wikidata types a film as a film project until it opens.
+      ['Avengers: Secret Wars', 2027, 'Q113244842'],
+    ] as const) {
+      expect(
+        candidatesFor(index, { title, year }).map((f) => f.id),
+        title,
+      ).toEqual([id]);
+    }
+  });
+
   it('recognizes films that Letterboxd names by their common or British title or that Wikidata types as anime', () => {
     const index = buildIndex(shipped<CatalogFilm[]>('catalog/films.json.gz'));
     for (const [title, year] of [
