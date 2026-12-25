@@ -1,15 +1,23 @@
 import { spawn } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { dayInBuenosAires, daysAfter } from '#adapters/sitedigo/billboard.ts';
+import { catalogFilm } from '../fakes/catalog.ts';
 
 // Runs the job itself, in a folder of its own, with synthetic answers in place of the cinemas:
-// a request to any other address fails. The workflow publishes only when it exits with 0.
+// a request to any other address fails. The catalog is one film: loading the real one here, once
+// per run, takes the processor from the tests that run at the same time. The workflow publishes
+// only when the job exits with 0.
 async function runJob(answers: Record<string, unknown>) {
   const folder = mkdtempSync(join(tmpdir(), 'showtimes-job-'));
-  symlinkSync(resolve('catalog'), join(folder, 'catalog'));
+  mkdirSync(join(folder, 'catalog'));
+  writeFileSync(
+    join(folder, 'catalog/films.json.gz'),
+    JSON.stringify([catalogFilm('Q1', 'Deep Sea', 2026)]),
+  );
+  writeFileSync(join(folder, 'catalog/spanish-titles.json.gz'), '{}');
   const fakeFetch = `const answers = ${JSON.stringify(answers)};
     globalThis.fetch = async (url) => {
       const path = Object.keys(answers).find((p) => String(url).includes(p));
