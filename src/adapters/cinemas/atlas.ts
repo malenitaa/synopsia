@@ -17,23 +17,38 @@ export const ATLAS_URL = 'https://www.atlascines.com/cines/horarios.json';
 // calendar day, like every other source.
 const NIGHT_ENDS = '06:00';
 
-/** Every screening in the file; null when it is not the Atlas file. */
+/**
+ * Every screening in the file; null when it is not the Atlas file, or when it lists something and
+ * none of it can be read: the format changed, which is not the same as having nothing on.
+ */
 export function atlasScreenings(source: unknown): ChainScreening[] | null {
   const complexes = (source as { complejos?: unknown } | null)?.complejos;
   if (!Array.isArray(complexes)) return null;
   const screenings: ChainScreening[] = [];
+  let dropped = false;
   for (const complex of complexes) {
     const c = complex as { complejo?: unknown; funciones?: unknown } | null;
     const cinema = nameOf(c?.complejo);
-    if (!cinema || !Array.isArray(c?.funciones)) continue;
+    if (!cinema || !Array.isArray(c?.funciones)) {
+      dropped = true;
+      continue;
+    }
     for (const row of c.funciones) {
       const r = (row ?? {}) as Record<string, unknown>;
       const film = titleAndYear(r.pelicula, yearOf(r.estreno));
-      if (!film || typeof r.fecha !== 'string' || !DAY.test(r.fecha)) continue;
-      if (typeof r.hora !== 'string' || !TIME.test(r.hora)) continue;
+      if (
+        !film ||
+        typeof r.fecha !== 'string' ||
+        !DAY.test(r.fecha) ||
+        typeof r.hora !== 'string' ||
+        !TIME.test(r.hora)
+      ) {
+        dropped = true;
+        continue;
+      }
       const day = r.hora < NIGHT_ENDS ? nextDay(r.fecha) : r.fecha;
       screenings.push({ cinema, day, time: r.hora, ...film, link: httpsLink(r.pagina_pelicula) });
     }
   }
-  return screenings;
+  return dropped && screenings.length === 0 ? null : screenings;
 }

@@ -148,6 +148,8 @@ compatibility.
   username brought after it.
 - Recommendations, showtimes and comparisons explain when ratings are all equal or absent,
   and when there are no unseen favorites or bridge films to show.
+- If a cinema chain changes the format of its listing, the showtimes name it as missing, and an
+  empty listing is never published over the last good one.
 
 ### Security
 
