@@ -112,6 +112,25 @@ describe('Atlas', () => {
     expect(atlasScreenings({ complejos: 'no' })).toBeNull();
     expect(atlasScreenings(null)).toBeNull();
   });
+
+  it('is null when screenings came and none could be read, because the format changed', () => {
+    const row = { pelicula: 'Mar de fondo', fecha: '02/03/2026', hora: '19:30' };
+    expect(
+      atlasScreenings({ complejos: [{ complejo: 'Atlas Sala Norte', funciones: [row] }] }),
+    ).toBeNull();
+    expect(
+      atlasScreenings({ complejos: [{ nombre: 'Atlas Sala Norte', funciones: [row] }] }),
+    ).toBeNull();
+    expect(
+      atlasScreenings({ complejos: [{ complejo: 'Atlas Sala Norte', horarios: [row] }] }),
+    ).toBeNull();
+  });
+
+  it('still counts as read when its cinemas have nothing on', () => {
+    expect(
+      atlasScreenings({ complejos: [{ complejo: 'Atlas Sala Norte', funciones: [] }] }),
+    ).toEqual([]);
+  });
 });
 
 describe('Cinemark Hoyts', () => {
@@ -193,6 +212,24 @@ describe('Cinemark Hoyts', () => {
     expect(cinemarkTheaters({})).toBeNull();
     expect(cinemarkMovies({ data: 'x' })).toBeNull();
     expect(cinemarkScreenings({ id: '1', name: 'x' }, null, new Map())).toBeNull();
+  });
+
+  it('is null when rows came and none could be read, because the format changed', () => {
+    expect(
+      cinemarkTheaters({ data: [{ id: 900, name: 'Sala', city: 'Ciudad de Buenos Aires' }] }),
+    ).toBeNull();
+    const known = cinemarkMovies(movies) ?? new Map();
+    expect(
+      cinemarkScreenings(
+        { id: '900', name: 'x' },
+        { data: [{ corporateId: '5001', startsAt: '2026-03-02T21:15:00.000Z' }] },
+        known,
+      ),
+    ).toBeNull();
+  });
+
+  it('still counts a cinema with nothing on as read', () => {
+    expect(cinemarkScreenings({ id: '900', name: 'x' }, { data: [] }, new Map())).toEqual([]);
   });
 });
 
