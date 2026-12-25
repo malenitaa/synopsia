@@ -216,6 +216,8 @@ export const en = {
     rewatches: 'Rewatches',
     inWatchlist: 'In your watchlist',
     errors: {
+      unreadableFile: (file: string) =>
+        `We could not read ${file} because a quoted field never ends. Export the file again and retry.`,
       unreadableZip: `We could not open the zip. It may be incomplete or not a zip. ${HOW_TO_EXPORT}`,
       notAnExport: `We did not find watched.csv, so it does not look like a Letterboxd export. ${HOW_TO_EXPORT}`,
       missingColumns: (file: string, columns: string) =>
@@ -224,6 +226,7 @@ export const en = {
         `In ${file}, row ${row}, the ${column} column has a value we did not expect. ${HOW_TO_EXPORT}`,
       imdbMissingColumns: (columns: string) =>
         `The file is missing the columns ${columns}, so it does not look like the ratings IMDb exports. ${HOW_TO_EXPORT_IMDB}`,
+      imdbUnreadable: `We could not read the file because a quoted field never ends. It may be incomplete. ${HOW_TO_EXPORT_IMDB}`,
       imdbInvalidValue: (row: number, column: string) =>
         `In row ${row}, the ${column} column has a value we did not expect. ${HOW_TO_EXPORT_IMDB}`,
       missingFiles: (files: string) =>

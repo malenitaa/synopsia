@@ -34,6 +34,7 @@ export interface History {
 
 /** Errors name files and expected columns, never the content of the file. */
 export type ImportError =
+  | { kind: 'unreadable-file'; file: string }
   | { kind: 'unreadable-zip' }
   | { kind: 'not-an-export' }
   | { kind: 'missing-columns'; file: string; missing: string[] }

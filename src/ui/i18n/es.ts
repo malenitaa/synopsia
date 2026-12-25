@@ -219,6 +219,8 @@ export const es: Messages = {
     rewatches: 'Revisiones',
     inWatchlist: 'En tu watchlist',
     errors: {
+      unreadableFile: (file: string) =>
+        `No pudimos leer ${file} porque a un campo le faltan las comillas de cierre. Volvé a exportar el archivo e intentá de nuevo.`,
       unreadableZip: `No pudimos abrir el zip. Puede estar incompleto o no ser un zip. ${HOW_TO_EXPORT}`,
       notAnExport: `No encontramos watched.csv, así que no parece un export de Letterboxd. ${HOW_TO_EXPORT}`,
       missingColumns: (file: string, columns: string) =>
@@ -227,6 +229,7 @@ export const es: Messages = {
         `En ${file}, fila ${row}, la columna ${column} tiene un valor que no esperábamos. ${HOW_TO_EXPORT}`,
       imdbMissingColumns: (columns: string) =>
         `Al archivo le faltan las columnas ${columns}, así que no parece el de puntajes que exporta IMDb. ${HOW_TO_EXPORT_IMDB}`,
+      imdbUnreadable: `No pudimos leer el archivo porque a un campo le faltan las comillas de cierre. Puede estar incompleto. ${HOW_TO_EXPORT_IMDB}`,
       imdbInvalidValue: (row: number, column: string) =>
         `En la fila ${row}, la columna ${column} tiene un valor que no esperábamos. ${HOW_TO_EXPORT_IMDB}`,
       missingFiles: (files: string) =>

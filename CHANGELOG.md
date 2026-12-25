@@ -109,6 +109,8 @@ compatibility.
 
 ### Fixed
 
+- A CSV with an unclosed quote now reports which file to export again instead of importing a
+  partial history.
 - Similar films shows its results for Pulp Fiction, Taxi Driver and 381 more, where someone directs
   and also acts or writes the music: the page stayed empty. A comparison no longer ends in an error
   when two favorites have the same title and year or are the same film in the catalog.

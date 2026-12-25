@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readImdbRatings } from '#adapters/imdb-export/read-ratings.ts';
 import { recognizeHistory } from '#domain/film-recognition.ts';
 import { en } from '#ui/i18n/en.ts';
+import { es } from '#ui/i18n/es.ts';
 import { importErrorMessage } from '#ui/messages.ts';
 import { catalogFilm, fakeCatalog } from '../fakes/catalog.ts';
 
@@ -133,4 +134,19 @@ describe('AC-02 · IMDb export', () => {
     expect(at(row('nm9000001', '7'))).toMatchObject({ column: 'Const', row: 2 });
     expect(at(row('tt9000001', '7', 'Movie', '19'))).toMatchObject({ column: 'Year', row: 2 });
   });
+});
+
+it('rejects an IMDb file ending inside a quoted field', () => {
+  const csv = 'Const,Your Rating,Title,Year,Title Type\ntt123,7,"Missing end,2020,Movie';
+  expect(readImdbRatings(new TextEncoder().encode(csv))).toEqual({
+    ok: false,
+    error: { kind: 'unreadable-file', file: 'the IMDb ratings file' },
+  });
+});
+
+it('says in both languages that the IMDb file is cut, with nothing of its content', () => {
+  const error = { kind: 'unreadable-file', file: 'the IMDb ratings file' } as const;
+  expect(importErrorMessage(en, error, 'imdb')).toBe(en.import.errors.imdbUnreadable);
+  expect(importErrorMessage(es, error, 'imdb')).toBe(es.import.errors.imdbUnreadable);
+  expect(importErrorMessage(es, error, 'imdb')).not.toContain('the IMDb ratings file');
 });

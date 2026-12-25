@@ -11,6 +11,8 @@ const NOT_A_FILM = /series|episode|game/i;
 
 export function readImdbRatings(csv: Uint8Array): Result<History, ImportError> {
   const r = tableWithColumns(new TextDecoder().decode(csv), COLUMNS);
+  if (!r.ok && 'unreadable' in r)
+    return { ok: false, error: { kind: 'unreadable-file', file: FILE } };
   if (!r.ok)
     return { ok: false, error: { kind: 'missing-columns', file: FILE, missing: r.missing } };
 
