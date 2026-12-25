@@ -226,6 +226,7 @@ export const en = {
         `In ${file}, row ${row}, the ${column} column has a value we did not expect. ${HOW_TO_EXPORT}`,
       imdbMissingColumns: (columns: string) =>
         `The file is missing the columns ${columns}, so it does not look like the ratings IMDb exports. ${HOW_TO_EXPORT_IMDB}`,
+      imdbUnreadable: `We could not read the file because a quoted field never ends. It may be incomplete. ${HOW_TO_EXPORT_IMDB}`,
       imdbInvalidValue: (row: number, column: string) =>
         `In row ${row}, the ${column} column has a value we did not expect. ${HOW_TO_EXPORT_IMDB}`,
       missingFiles: (files: string) =>

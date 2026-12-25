@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { readImdbRatings } from '#adapters/imdb-export/read-ratings.ts';
 import { recognizeHistory } from '#domain/film-recognition.ts';
 import { en } from '#ui/i18n/en.ts';
+import { es } from '#ui/i18n/es.ts';
 import { importErrorMessage } from '#ui/messages.ts';
 import { catalogFilm, fakeCatalog } from '../fakes/catalog.ts';
 
@@ -141,4 +142,11 @@ it('rejects an IMDb file ending inside a quoted field', () => {
     ok: false,
     error: { kind: 'unreadable-file', file: 'the IMDb ratings file' },
   });
+});
+
+it('says in both languages that the IMDb file is cut, with nothing of its content', () => {
+  const error = { kind: 'unreadable-file', file: 'the IMDb ratings file' } as const;
+  expect(importErrorMessage(en, error, 'imdb')).toBe(en.import.errors.imdbUnreadable);
+  expect(importErrorMessage(es, error, 'imdb')).toBe(es.import.errors.imdbUnreadable);
+  expect(importErrorMessage(es, error, 'imdb')).not.toContain('the IMDb ratings file');
 });

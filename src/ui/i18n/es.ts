@@ -229,6 +229,7 @@ export const es: Messages = {
         `En ${file}, fila ${row}, la columna ${column} tiene un valor que no esperábamos. ${HOW_TO_EXPORT}`,
       imdbMissingColumns: (columns: string) =>
         `Al archivo le faltan las columnas ${columns}, así que no parece el de puntajes que exporta IMDb. ${HOW_TO_EXPORT_IMDB}`,
+      imdbUnreadable: `No pudimos leer el archivo porque a un campo le faltan las comillas de cierre. Puede estar incompleto. ${HOW_TO_EXPORT_IMDB}`,
       imdbInvalidValue: (row: number, column: string) =>
         `En la fila ${row}, la columna ${column} tiene un valor que no esperábamos. ${HOW_TO_EXPORT_IMDB}`,
       missingFiles: (files: string) =>

@@ -17,6 +17,7 @@ export function importErrorMessage(
     if (error.kind === 'missing-columns') {
       return t.import.errors.imdbMissingColumns(error.missing.join(', '));
     }
+    if (error.kind === 'unreadable-file') return t.import.errors.imdbUnreadable;
     if (error.kind === 'invalid-value') {
       return t.import.errors.imdbInvalidValue(error.row, error.column);
     }
