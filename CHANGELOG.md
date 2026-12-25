@@ -146,6 +146,8 @@ compatibility.
 - A link with a profile code also opens when the comparison is already open in that tab.
 - A Letterboxd username that takes long to read no longer replaces the export, the code or the
   username brought after it.
+- Recommendations, showtimes and comparisons explain when ratings are all equal or absent,
+  and when there are no unseen favorites or bridge films to show.
 
 ### Security
 

@@ -201,7 +201,11 @@
       {@const rest = shown(order.ordered.rest)}
       {#if ranked.length > 0}
         <h2>{i18n.t.showtimes.orderedHeading}</h2>
-        <p>{i18n.t.showtimes.ordered}</p>
+        <p>
+          {ranked.some((r) => r.recommendation.stars !== null)
+            ? i18n.t.showtimes.ordered
+            : i18n.t.showtimes.noRatings}
+        </p>
         <ol class="wall" data-testid="showtimes-ranked">
           {#each ranked as r (r.recommendation.film.id)}{@render film(r.film, r.all, r.recommendation)}{/each}
         </ol>

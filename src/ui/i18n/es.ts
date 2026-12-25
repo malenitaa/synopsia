@@ -301,7 +301,7 @@ export const es: Messages = {
     predicted: (estimate: number, low: number, high: number) =>
       `Cerca de ${stars(estimate)}★, entre ${stars(low)}★ y ${stars(high)}★`,
     noRatings:
-      'Tu export no tiene puntajes contra los que leer las predicciones, así que se muestran en orden y sin estrellas.',
+      'Tus puntajes son todos iguales, o no hay puntajes, así que las predicciones se muestran en orden y sin estrellas.',
     loading: 'Calculando tus recomendaciones…',
     unavailable:
       'Las recomendaciones no están disponibles en este momento: necesitan el catálogo de películas y la población de referencia, y no se pudo llegar a alguno de los dos.',
@@ -318,6 +318,8 @@ export const es: Messages = {
     orderedHeading: 'En el orden en que te gustarían',
     ordered:
       'En el orden en que tu perfil de gusto predice que te van a gustar, cada una con el rango donde caería tu puntaje.',
+    noRatings:
+      'Tus puntajes son todos iguales, o no hay puntajes, así que no se pueden mostrar rangos de estrellas.',
     needExport:
       'Traé tu export de Letterboxd para verlas en el orden en que tu gusto predice que te van a gustar.',
     orderUnavailable:
@@ -492,10 +494,8 @@ export const es: Messages = {
       intro: 'Para cada persona, una favorita de la otra que no vio y que probablemente le guste.',
       forYou: 'Para vos',
       forThem: 'Para la otra persona',
-      noneForYou:
-        'Ninguna de sus favoritas tiene una predicción por encima de lo que te suele gustar.',
-      noneForThem:
-        'Ninguna de tus favoritas tiene una predicción por encima de lo que le suele gustar.',
+      noneForYou: 'No hay una película puente para sugerirte todavía.',
+      noneForThem: 'No hay una película puente para sugerirle a la otra persona todavía.',
       yours: (estimate: number, low: number, high: number) =>
         `Una de tus favoritas. Probablemente le ponga cerca de ${stars(estimate)}★, entre ${stars(low)}★ y ${stars(high)}★.`,
       theirs: (estimate: number, low: number, high: number) =>
@@ -517,8 +517,10 @@ export const es: Messages = {
     mustWatch: 'Para ver sí o sí',
     yourFavorites: 'Tus favoritas que la otra persona no vio',
     theirFavorites: 'Sus favoritas que vos no viste',
-    noneOfYours: 'Ninguna: ya vio todas tus favoritas.',
-    noneOfTheirs: 'Ninguna: ya viste todas sus favoritas.',
+    noneOfYours:
+      'No hay favoritas sin ver para mostrar. Son películas que te gustaron o puntuaste por encima de tu propio promedio.',
+    noneOfTheirs:
+      'No hay favoritas sin ver para mostrar. Son películas que le gustaron o puntuó por encima de su propio promedio.',
     noCatalog:
       'No se pudo llegar al catálogo de películas, así que esta comparación usa solo las películas que vieron las dos personas.',
   },

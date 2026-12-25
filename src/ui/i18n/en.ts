@@ -298,7 +298,7 @@ export const en = {
     predicted: (estimate: number, low: number, high: number) =>
       `About ${stars(estimate)}★, between ${stars(low)}★ and ${stars(high)}★`,
     noRatings:
-      'Your export has no ratings to read the predictions against, so they are shown in order without stars.',
+      'Your ratings are all the same, or there are none, so the predictions are shown in order without stars.',
     loading: 'Working out your recommendations…',
     unavailable:
       'Recommendations are not available right now: they need the film catalog and the reference population, and one of them could not be reached.',
@@ -316,6 +316,7 @@ export const en = {
     orderedHeading: 'In the order you would like them',
     ordered:
       'In the order your taste profile predicts you would like them, each with the range where your rating would land.',
+    noRatings: 'Your ratings are all the same, or there are none, so no star ranges can be shown.',
     needExport:
       'Bring your Letterboxd export to see them in the order your taste predicts you would like them.',
     orderUnavailable:
@@ -487,8 +488,8 @@ export const en = {
         'For each of you, a favorite of the other that you have not seen and would probably like.',
       forYou: 'For you',
       forThem: 'For them',
-      noneForYou: 'None of their favorites is predicted above what you usually like.',
-      noneForThem: 'None of your favorites is predicted above what they usually like.',
+      noneForYou: 'No bridge film to suggest for you yet.',
+      noneForThem: 'No bridge film to suggest for them yet.',
       yours: (estimate: number, low: number, high: number) =>
         `One of your favorites. They would probably give it about ${stars(estimate)}★, between ${stars(low)}★ and ${stars(high)}★.`,
       theirs: (estimate: number, low: number, high: number) =>
@@ -509,8 +510,10 @@ export const en = {
     mustWatch: 'Must watch',
     yourFavorites: 'Your favorites the other person has not seen',
     theirFavorites: 'Their favorites you have not seen',
-    noneOfYours: 'None: they have seen all your favorites.',
-    noneOfTheirs: 'None: you have seen all their favorites.',
+    noneOfYours:
+      'No unseen favorites to show. Favorites are films you liked or rated above your own average.',
+    noneOfTheirs:
+      'No unseen favorites to show. Their favorites are films they liked or rated above their own average.',
     noCatalog:
       'The film catalog could not be reached, so this comparison uses only the films you both watched.',
   },
