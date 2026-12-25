@@ -646,6 +646,10 @@ summary {
   gap: 14px;
 }
 
+.pair-line[hidden] {
+  display: none;
+}
+
 /* ── The lower half of the comparison: wider than the column, with room for pictures ── */
 
 main > .wide {

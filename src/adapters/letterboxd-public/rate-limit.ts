@@ -21,20 +21,22 @@ export function callerOf(address: string): string {
     .join(':')}::/64`;
 }
 
-// Past this many callers, the ones whose window is over are forgotten.
-const PRUNE_AT = 10_000;
-
-/** A function that says, for a caller, whether they may read one more page now. */
+/**
+ * A function that says, for a caller, whether they may read one more page now. A caller is
+ * forgotten when their window is over, whether or not anyone asks again.
+ */
 export function rateLimit(max: number, windowMs: number, now: () => number = Date.now) {
   const seen = new Map<string, { count: number; until: number }>();
   return (caller: string): boolean => {
     const t = now();
-    if (seen.size > PRUNE_AT) {
-      for (const [key, entry] of seen) if (entry.until <= t) seen.delete(key);
-    }
     const entry = seen.get(caller);
     if (!entry || entry.until <= t) {
-      seen.set(caller, { count: 1, until: t + windowMs });
+      const fresh = { count: 1, until: t + windowMs };
+      seen.set(caller, fresh);
+      // A timer does not keep the server running.
+      setTimeout(() => {
+        if (seen.get(caller) === fresh) seen.delete(caller);
+      }, windowMs).unref();
       return true;
     }
     entry.count += 1;

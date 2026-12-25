@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { callerOf, rateLimit } from '#adapters/letterboxd-public/rate-limit.ts';
 
 describe('who the Letterboxd page limit counts', () => {
@@ -18,5 +18,27 @@ describe('who the Letterboxd page limit counts', () => {
   it('given IPv4, plain or mapped into IPv6, when it is counted, then the address itself is the caller', () => {
     expect(callerOf('203.0.113.7')).toBe('203.0.113.7');
     expect(callerOf('::ffff:203.0.113.7')).toBe('::ffff:203.0.113.7');
+  });
+});
+
+describe('how long the Letterboxd page limit remembers a caller', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  it('given a caller, when their window is over, then the server no longer holds their address, though nobody else asks', () => {
+    vi.useFakeTimers();
+    const set = vi.spyOn(Map.prototype, 'set');
+    const take = rateLimit(1, 1000);
+    take('203.0.113.7');
+    const maps = set.mock.contexts as Map<unknown, unknown>[];
+    const seen = maps.find((map) => map.has('203.0.113.7'));
+    vi.advanceTimersByTime(999);
+    expect(seen?.has('203.0.113.7')).toBe(true);
+    expect(take('203.0.113.7')).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(seen?.has('203.0.113.7')).toBe(false);
+    expect(take('203.0.113.7')).toBe(true);
   });
 });

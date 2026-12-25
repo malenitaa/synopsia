@@ -36,6 +36,8 @@ This file is for agents and people who develop synopsia. To use synopsia, read t
   the app ships with, compressed, with the notice of their license. They are aggregates of MovieLens 32M,
   under its license conditions and not under MIT. `npm run population`, `npm run similar` and
   `npm run rarity` rewrite them. Nothing else goes in that folder.
+- `static/pairs/`: the posters of the five film pairs, from TMDB and not under MIT. The
+  comparison always asks for the five, so the requests do not tell which pair came out.
 - `scripts/`: what runs outside the app. `build-catalog.ts` builds the film catalog from
   Wikidata into `data/catalog/`, which git ignores, and into `catalog/films.json.gz`.
   `build-population.ts` builds the reference population from MovieLens 32M into

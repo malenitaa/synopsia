@@ -59,6 +59,15 @@ describe('AC-50 · favorites of one the other has not seen', () => {
     expect(favoritesTheOtherHasNotSeen(A, B, 1).map((w) => w.title)).toEqual(['Favorite']);
   });
 
+  it('given a history that lists a favorite twice, when the favorites are asked for, then it comes out once, as in the counts', () => {
+    const twice = history([
+      ['Home', 5],
+      ['Home', 5],
+      ['Low', 1],
+    ]);
+    expect(favoritesTheOtherHasNotSeen(twice, NOBODY, 10).map((w) => w.title)).toEqual(['Home']);
+  });
+
   it('given the other has seen everything, when the favorites are asked for, then the list is empty', () => {
     expect(favoritesTheOtherHasNotSeen(B, A, 10)).toEqual([]);
   });

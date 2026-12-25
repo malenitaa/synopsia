@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, type Page, test } from '@playwright/test';
 import { zipSync } from 'fflate';
 import { readLetterboxdExport } from '../src/adapters/letterboxd-export/read-export.ts';
 import { codeLink } from '../src/adapters/profile-code/link.ts';
@@ -18,6 +18,13 @@ function code(level: 'history' | 'watchlist') {
   const history = readLetterboxdExport(fixtureFiles());
   if (!history.ok) throw new Error('the fixture could not be read');
   return buildCode(history.value, level);
+}
+
+async function openCodePage(page: Page) {
+  await openPage(page, '/import');
+  await page.locator(FIELD).first().setInputFiles(zip());
+  await expect(page.getByTestId('summary')).toBeVisible();
+  await page.getByRole('link', { name: 'Build my profile code' }).first().click();
 }
 
 test.describe('the profile code as a link', () => {
@@ -43,16 +50,45 @@ test.describe('the profile code as a link', () => {
     await expect(page.getByTestId('theirs-ready')).toHaveCount(0);
   });
 
-  test('given your export, when you build your code, then the page offers it as a link to the comparison', async ({
+  test('given Compare already open, when a link is opened in that same tab, then their history is there and the code leaves the address', async ({
     page,
+    baseURL,
   }) => {
-    await openPage(page, '/import');
-    await page.locator(FIELD).first().setInputFiles(zip());
-    await expect(page.getByTestId('summary')).toBeVisible();
-    await page.getByRole('link', { name: 'Build my profile code' }).first().click();
+    await openPage(page, '/compare');
+    await page.goto(codeLink(baseURL ?? '', code('history')));
+    await expect(page.getByTestId('theirs-ready')).toContainText('8 watched');
+    expect(new URL(page.url()).hash).toBe('');
+  });
+
+  test('given your export, when you share your history, then the link offered opens the comparison with your code in', async ({
+    page,
+    context,
+  }) => {
+    await openCodePage(page);
     await page.getByLabel('My history with ratings').check();
 
     const href = await page.getByTestId('code-link').getAttribute('href');
     expect(href).toBe(codeLink(new URL(page.url()).origin, code('history')));
+
+    const theirTab = await context.newPage();
+    await openPage(theirTab, href ?? '');
+    await expect(theirTab.getByTestId('theirs-ready')).toContainText('8 watched');
+  });
+
+  test('given your export, when you share only your watchlist, then no link is offered and the code opens where the page says', async ({
+    page,
+    context,
+  }) => {
+    await openCodePage(page);
+    await expect(page.getByTestId('contents')).toContainText('It does not carry your ratings');
+    await expect(page.getByTestId('code-link')).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Copy the link' })).toHaveCount(0);
+    await expect(page.getByText('adds it in Pick as a group')).toBeVisible();
+
+    const theirTab = await context.newPage();
+    await openPage(theirTab, '/group');
+    await theirTab.getByLabel('Paste the code').fill(await page.getByTestId('code').inputValue());
+    await theirTab.getByRole('button', { name: 'Open the code' }).click();
+    await expect(theirTab.getByTestId('people')).toContainText('Person 1');
   });
 });

@@ -89,6 +89,16 @@ test.describe('AC-52 · language, for a browser in Spanish', () => {
       '/es',
     );
   });
+
+  test('given an address with two slashes after /es, when it is opened, then the link to English stays on the site', async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto('/es//elsewhere.example/page');
+    const english = page.getByRole('link', { name: 'English' });
+    await expect(english).toBeVisible();
+    expect(await english.evaluate((a) => (a as HTMLAnchorElement).origin)).toBe(baseURL);
+  });
 });
 
 test.describe('AC-52 · language, for a browser in another language', () => {

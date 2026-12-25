@@ -30,17 +30,14 @@ export function postersAtTheTop(
   const top: PosterFilm[] = [];
   for (const film of films) {
     const found = catalogOf(film);
-    if (found?.tmdbId) top.push({ id: found.id, title: film.title });
+    // Two films of a history can be the same one in the catalog: its poster goes once.
+    if (found?.tmdbId && !top.some((p) => p.id === found.id)) {
+      top.push({ id: found.id, title: film.title });
+    }
     if (top.length === count) break;
   }
   return top;
 }
 
-/** The catalog film of each film pair, as the catalog that ships with the app names it. */
-export const PAIR_FILMS: Record<Band, string> = {
-  enemies: 'Q1121597',
-  rivals: 'Q190956',
-  eitherWay: 'Q471169',
-  friends: 'Q171048',
-  inseparable: 'Q127367',
-};
+/** The poster of each film pair, a file of the site: static/pairs/. */
+export const pairPoster = (band: Band) => `/pairs/${band}.jpg`;

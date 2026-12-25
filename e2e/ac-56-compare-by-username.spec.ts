@@ -72,4 +72,109 @@ test.describe('AC-56 · compare by Letterboxd username', () => {
     await page.getByRole('button', { name: 'Read their profile' }).click();
     await expect(page.getByRole('alert')).toContainText('no Letterboxd profile');
   });
+
+  // The answer to a username, held until the test lets it go.
+  async function holdTheRead(page: Page, answer: { status?: number; json: unknown }) {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/api/letterboxd', async (route) => {
+      await held;
+      await route.fulfill(answer);
+    });
+    // Resolves once the page has had the answer and the time to use it.
+    return async () => {
+      const answered = page.waitForResponse('**/api/letterboxd');
+      release();
+      await (await answered).finished();
+      await page.waitForTimeout(300);
+    };
+  }
+
+  const answers = [
+    { name: 'the profile', answer: { json: theirPage } },
+    { name: 'an error', answer: { status: 404, json: { error: 'no-such-profile' } } },
+  ];
+  const sides = [
+    {
+      side: 'their',
+      label: 'Their Letterboxd username',
+      button: 'Read their profile',
+      field: 1,
+      ready: 'theirs-ready',
+    },
+    {
+      side: 'my',
+      label: 'Your Letterboxd username',
+      button: 'Read my profile',
+      field: 0,
+      ready: 'mine-ready',
+    },
+  ];
+  for (const { side, label, button, field, ready } of sides) {
+    for (const { name, answer } of answers) {
+      test(`given a slow read of ${side} username, when the export comes first and then ${name}, then the export stays`, async ({
+        page,
+      }) => {
+        const letGo = await holdTheRead(page, answer);
+        await page.goto('/compare', { waitUntil: 'networkidle' });
+        await page.getByLabel(label).fill('someone');
+        await page.getByRole('button', { name: button }).click();
+        await page.locator('input[accept^=".zip"]').nth(field).setInputFiles(fixtureZip());
+        await expect(page.getByTestId(ready)).toContainText('8 watched');
+
+        await letGo();
+        await expect(page.getByTestId(ready)).toContainText('8 watched');
+        await expect(page.getByRole('alert')).toHaveCount(0);
+      });
+    }
+  }
+
+  test('given a slow read of my username, when I bring my export on another page, then the export stays', async ({
+    page,
+  }) => {
+    const letGo = await holdTheRead(page, { json: theirPage });
+    await page.goto('/compare', { waitUntil: 'networkidle' });
+    await page.getByLabel('Your Letterboxd username').fill('someone');
+    await page.getByRole('button', { name: 'Read my profile' }).click();
+    await page.locator('a[href="/import"]').first().click();
+    await expect(page).toHaveURL(/\/import$/);
+    await page.locator('input[accept^=".zip"]').first().setInputFiles(fixtureZip());
+    await expect(page.getByTestId('summary')).toBeVisible();
+
+    await letGo();
+    await page.locator('a[href="/compare"]').first().click();
+    await expect(page.getByTestId('mine-ready')).toContainText('8 watched');
+  });
+
+  test('given two usernames read one after the other, when the first answers late, then the second stays', async ({
+    page,
+  }) => {
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route('**/api/letterboxd', async (route) => {
+      const first = route.request().postDataJSON().username === 'first';
+      if (first) await held;
+      await route.fulfill({
+        json: first ? theirPage : { ...theirPage, films: theirPage.films.slice(0, 1) },
+      });
+    });
+    await page.goto('/compare', { waitUntil: 'networkidle' });
+    const field = page.getByLabel('Their Letterboxd username');
+    const read = page.getByRole('button', { name: 'Read their profile' });
+    await field.fill('first');
+    await read.click();
+    await field.fill('second');
+    await read.click();
+    await expect(page.getByTestId('theirs-ready')).toContainText('1 watched');
+
+    const answered = page.waitForResponse('**/api/letterboxd');
+    release();
+    await (await answered).finished();
+    await page.waitForTimeout(300);
+    await expect(page.getByTestId('theirs-ready')).toContainText('1 watched');
+  });
 });

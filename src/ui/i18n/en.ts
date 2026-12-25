@@ -542,6 +542,7 @@ export const en = {
       `This code carries your watchlist (${films(inWatchlist)}) and what you watched (${films(watched)}), with ${ratings(rated)}, your likes and your rewatches. Whoever receives it sees all your ratings.`,
     linkIntro:
       'The easiest way to send it is as a link: whoever opens it lands on the comparison with your code already in. The code rides after the # of the link, the part a browser never sends to a server.',
+    watchlistIntro: 'Send the code or its file: whoever gets it adds it in Pick as a group.',
     copyLink: 'Copy the link',
     openLink: 'The link to your code',
     copy: 'Copy the code',

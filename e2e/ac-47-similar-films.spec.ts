@@ -68,6 +68,50 @@ test.describe('AC-47 · Find Similar Films', () => {
     await expect(similar.getByRole('link', { name: /^Where to watch/ })).toHaveCount(2);
   });
 
+  test('given someone who directs and acts in both films, when similar ones are asked for, then they come out, with that name once', async ({
+    page,
+  }) => {
+    const film = (id: string, title: string) => ({
+      id,
+      title,
+      otherTitles: [],
+      year: 1994,
+      imdbId: null,
+      tmdbId: null,
+      directors: ['Q1'],
+      cast: ['Q1'],
+      countries: [],
+      composers: [],
+      genres: [],
+    });
+    await page.route('**/api/films/*/similar', (route) =>
+      route.fulfill({
+        json: {
+          citation: '',
+          film: film('Q900001', 'One'),
+          similar: [
+            {
+              film: film('Q900002', 'Two'),
+              similarity: 0.5,
+              raters: 10,
+              agreed: 0.9,
+              shared: [
+                { kind: 'directors', id: 'Q1', label: 'Someone Invented' },
+                { kind: 'cast', id: 'Q1', label: 'Someone Invented' },
+              ],
+            },
+          ],
+        },
+      }),
+    );
+    await page.goto('/similar', { waitUntil: 'networkidle' });
+    await page.getByLabel('Film title').fill('lighthouse');
+    await page.getByRole('button', { name: 'The Lighthouse of the South (2019)' }).click();
+    const similar = page.getByTestId('similar');
+    await expect(similar).toContainText('Two (1994)');
+    await expect(similar.locator('.similar-tag')).toHaveText(['Someone Invented']);
+  });
+
   test('given the table of similar films is down, when similar ones are asked for, then the page says they are not available', async ({
     page,
   }) => {

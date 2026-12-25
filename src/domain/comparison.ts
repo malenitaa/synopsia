@@ -73,7 +73,7 @@ export function favoritesTheOtherHasNotSeen(
   const seenByOther = index(other);
   // A liked film with no rating goes after the rated ones: we know they liked it, not how much.
   const worth = (w: WatchedFilm) => (w.rating === null ? 0 : own(w.rating));
-  const favorites = of.watched.filter(
+  const favorites = [...index(of).values()].filter(
     (w) => !seenByOther.has(filmKey(w)) && (w.liked || worth(w) > TOLERANCE),
   );
   const predicted = new Map(favorites.map((w) => [w, wouldLike(w) ?? -Infinity]));

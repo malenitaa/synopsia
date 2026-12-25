@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
+import type { NamedShared } from '#adapters/similar-api/protocol.ts';
 import { searchFilms, sharedAttributes, similarFilms } from '#domain/similar-films.ts';
 import { en } from '#ui/i18n/en.ts';
+import { similarTags } from '#ui/similar-tags.ts';
 import { catalogFilm } from '../fakes/catalog.ts';
 
 const kurosawa = (id: string, title: string, year: number, cast: string[]) =>
@@ -54,6 +56,23 @@ describe('AC-47 · Find Similar Films', () => {
     expect(searchFilms(pool, 'SEVEN samurái', 10).map((f) => f.id)).toEqual(['Q-seven']);
     expect(searchFilms(pool, ' ', 10)).toEqual([]);
     expect(searchFilms(pool, 'e', 1)).toHaveLength(1);
+  });
+
+  it('given someone who directs and acts in both films, when the tags are shown, then their name is there once and the next reason takes the place', () => {
+    const someone = { id: 'Q1', label: 'Someone Invented' };
+    const shared: NamedShared[] = [
+      { kind: 'directors', ...someone },
+      { kind: 'cast', ...someone },
+      { kind: 'cast', id: 'Q2', label: null },
+      { kind: 'genres', id: 'Q3', label: 'drama' },
+      { kind: 'decades', id: '1990', label: '1990' },
+      { kind: 'countries', id: 'Q4', label: 'Argentina' },
+    ];
+    expect(similarTags(shared, en.similar)).toEqual([
+      { text: 'Someone Invented', sentence: 'Directed by Someone Invented' },
+      { text: 'drama', sentence: 'Genre: drama' },
+      { text: '1990s', sentence: 'Both from the 1990s' },
+    ]);
   });
 
   it('given a reason, when it is shown, then it is said in words', () => {

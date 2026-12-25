@@ -81,12 +81,14 @@ npm run dev         # http://localhost:5173
 
 ## License
 
-[MIT](LICENSE). It covers the code. Two folders hold data, not code:
+[MIT](LICENSE). It covers the code. Three folders hold something else:
 
 - `catalog/`: built from Wikidata, which is CC0.
 - `movielens/`: aggregates derived from the MovieLens 32M dataset. They are **not under MIT**:
   they ship under the MovieLens license conditions, for no commercial purpose, as
   [its notice](movielens/NOTICE.md) says.
+- `static/pairs/`: the posters of the five film pairs, from TMDB. They are **not under MIT**:
+  they belong to their owners.
 
-The MovieLens dataset itself and the data from TMDB and the showtimes belong to their owners
-and are not in this repo.
+The MovieLens dataset itself, the rest of the data from TMDB and the showtimes belong to their
+owners and are not in this repo.

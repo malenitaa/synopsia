@@ -550,6 +550,7 @@ export const es: Messages = {
       `Este código lleva tu watchlist (${films(inWatchlist)}) y lo que viste (${films(watched)}), con ${ratings(rated)}, tus likes y tus revisiones. Quien lo recibe ve todos tus puntajes.`,
     linkIntro:
       'La forma más fácil de mandarlo es como link: quien lo abre cae en la comparación con tu código ya cargado. El código viaja después del # del link, la parte que un navegador nunca le manda a un servidor.',
+    watchlistIntro: 'Mandá el código o su archivo: quien lo recibe lo suma en Elegir en grupo.',
     copyLink: 'Copiar el link',
     openLink: 'El link a tu código',
     copy: 'Copiar el código',

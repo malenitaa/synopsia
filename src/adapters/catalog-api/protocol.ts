@@ -9,6 +9,16 @@ export const CANDIDATES_PATH = '/api/catalog/candidates';
 export const MAX_FILMS_PER_REQUEST = 2000;
 export const MAX_TITLE = 300;
 
+/**
+ * Each catalog film goes once and the lists name it by its id, so asking for the same film many
+ * times does not make the answer grow with it.
+ */
+export interface CandidatesBody {
+  films: CatalogFilm[];
+  /** The ids of the candidates of each film asked, in the order asked. */
+  candidates: string[][];
+}
+
 const isObject = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x);
 const hasOnly = (x: Record<string, unknown>, keys: readonly string[]) =>
@@ -76,16 +86,25 @@ export function readCatalogFilm(x: unknown): CatalogFilm | null {
   };
 }
 
-/** The answer has to bring one list per film asked, or it is not trusted. */
+/**
+ * The answer has to bring one list per film asked, and every film those lists name, or it is not
+ * trusted.
+ */
 export function readResponse(body: unknown, filmsAsked: number): CatalogFilm[][] | null {
-  if (!isObject(body) || !Array.isArray(body.candidates)) return null;
+  if (!isObject(body) || !Array.isArray(body.films) || !Array.isArray(body.candidates)) return null;
   if (body.candidates.length !== filmsAsked) return null;
+  const byId = new Map<string, CatalogFilm>();
+  for (const item of body.films) {
+    const film = readCatalogFilm(item);
+    if (!film) return null;
+    byId.set(film.id, film);
+  }
   const out: CatalogFilm[][] = [];
-  for (const list of body.candidates) {
-    if (!Array.isArray(list)) return null;
+  for (const ids of body.candidates) {
+    if (!isStrings(ids)) return null;
     const films: CatalogFilm[] = [];
-    for (const item of list) {
-      const film = readCatalogFilm(item);
+    for (const id of ids) {
+      const film = byId.get(id);
       if (!film) return null;
       films.push(film);
     }

@@ -67,6 +67,13 @@ describe('worst case · parsing a Letterboxd /films page', () => {
     expect(parseFilmsPage('<html>Just a moment...</html>')).toEqual({ films: [], lastPage: 1 });
     expect(parseFilmsPage('')).toEqual({ films: [], lastPage: 1 });
   });
+
+  it('given a page of 100,000 films whose list items never close, when it is parsed, then its time does not grow with the square of its size', () => {
+    const html = Array.from({ length: 100_000 }, () => '<i data-item-name="A (2001)">').join('');
+    const started = performance.now();
+    expect(parseFilmsPage(html).films).toHaveLength(100_000);
+    expect(performance.now() - started).toBeLessThan(1000);
+  });
 });
 
 describe('worst case · reading a Letterboxd page from outside', () => {

@@ -119,6 +119,9 @@ describe('AC-52 · language', () => {
     expect(inLocale('/es/compare', 'en')).toBe('/compare');
     expect(inLocale('/es/compare', 'es')).toBe('/es/compare');
     expect(inLocale('/es', 'en')).toBe('/');
+    // Two slashes at the start of a link would make the browser read what follows as a host.
+    expect(inLocale('/es//elsewhere.example/page', 'en')).toBe('/elsewhere.example/page');
+    expect(inLocale('/es///elsewhere.example', 'en')).toBe('/elsewhere.example');
   });
 
   it('given what a browser says it reads, when the language is chosen, then it is the one it prefers among ours, and English when it names neither', () => {

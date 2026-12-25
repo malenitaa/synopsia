@@ -14,7 +14,9 @@ export function localeOf(pathname: string): Locale {
 /** The page an address shows, whatever its language. */
 export function withoutLocale(pathname: string): string {
   if (localeOf(pathname) === 'en') return pathname;
-  return pathname.slice(PREFIX.length) || '/';
+  // One slash at the start, whatever came: a browser reads a link that starts with two as
+  // another site.
+  return pathname.slice(PREFIX.length).replace(/^\/*/, '/');
 }
 
 /** The address of the same page in a language. */

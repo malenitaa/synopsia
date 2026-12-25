@@ -54,9 +54,7 @@ export function parseFilmsPage(html: string): ParsedFilmsPage {
     const next = i + 1 < names.length ? (names[i + 1]?.index ?? html.length) : html.length;
     // The film's own list item ends its window too, so a rating further down the page, in
     // another section, is not taken for the last film's.
-    const end = html.indexOf('</li>', from);
-    const to = end === -1 ? next : Math.min(next, end);
-    const own = html.slice(from, to);
+    const [own = ''] = html.slice(from, next).split('</li>', 1);
     const rated = RATED.exec(own);
     const half = rated ? Number(rated[1]) : 0;
     // A class outside rated-1 to rated-10 is not a rating: the film keeps no rating rather

@@ -53,11 +53,16 @@
 
   <p data-testid="contents">{codeContentsDescription(i18n.t, contents)}</p>
 
-  <p>{i18n.t.code.linkIntro}</p>
-  <button type="button" onclick={copyLink}>
-    {copiedLink === link ? i18n.t.code.copied : i18n.t.code.copyLink}
-  </button>
-  <a data-testid="code-link" href={link} translate="no">{i18n.t.code.openLink}</a>
+  <!-- The link opens the comparison, which needs the history. -->
+  {#if level === 'history'}
+    <p>{i18n.t.code.linkIntro}</p>
+    <button type="button" onclick={copyLink}>
+      {copiedLink === link ? i18n.t.code.copied : i18n.t.code.copyLink}
+    </button>
+    <a data-testid="code-link" href={link} translate="no">{i18n.t.code.openLink}</a>
+  {:else}
+    <p>{i18n.t.code.watchlistIntro}</p>
+  {/if}
 
   <!-- "Copied" only while what was copied is the code on screen. -->
   <button type="button" onclick={copy}>

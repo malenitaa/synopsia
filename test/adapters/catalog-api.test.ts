@@ -48,7 +48,15 @@ describe('catalog answer', () => {
   it('answers the candidates of each film, in the order asked', () => {
     expect(answerCandidates(INDEX, { films: [film('Unknown'), film('Known')] })).toEqual({
       status: 200,
-      body: { candidates: [[], [KNOWN]] },
+      body: { films: [KNOWN], candidates: [[], ['Q1']] },
+    });
+  });
+
+  it('carries each catalog film once, however many times it is asked for', () => {
+    const asked = [film('Known'), film('KNOWN!'), film('Known', 2001), film('Known')];
+    expect(answerCandidates(INDEX, { films: asked })).toEqual({
+      status: 200,
+      body: { films: [KNOWN], candidates: [['Q1'], ['Q1'], ['Q1'], ['Q1']] },
     });
   });
 
@@ -66,13 +74,19 @@ describe('catalog answer', () => {
 
 describe('catalog response', () => {
   it('accepts one list of catalog films per film asked', () => {
-    expect(readResponse({ candidates: [[KNOWN], []] }, 2)).toEqual([[KNOWN], []]);
+    const body = { films: [KNOWN], candidates: [['Q1'], [], ['Q1']] };
+    expect(readResponse(body, 3)).toEqual([[KNOWN], [], [KNOWN]]);
   });
 
   it('rejects an answer with another length or another shape', () => {
-    expect(readResponse({ candidates: [[KNOWN]] }, 2)).toBeNull();
-    expect(readResponse({ candidates: [[{ id: 'Q1' }]] }, 1)).toBeNull();
-    expect(readResponse({ candidates: [[{ ...KNOWN, directors: [7] }]] }, 1)).toBeNull();
+    const candidates = [['Q1']];
+    expect(readResponse({ films: [KNOWN], candidates }, 1)).not.toBeNull();
+    expect(readResponse({ films: [KNOWN], candidates }, 2)).toBeNull();
+    expect(readResponse({ films: [{ id: 'Q1' }], candidates }, 1)).toBeNull();
+    expect(readResponse({ films: [{ ...KNOWN, directors: [7] }], candidates }, 1)).toBeNull();
+    // A list that names a film the answer does not carry.
+    expect(readResponse({ films: [], candidates }, 1)).toBeNull();
+    expect(readResponse({ candidates }, 1)).toBeNull();
     expect(readResponse('<html>', 1)).toBeNull();
   });
 });

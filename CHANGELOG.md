@@ -111,6 +111,9 @@ compatibility.
 
 - A CSV with an unclosed quote now reports which file to export again instead of importing a
   partial history.
+- Similar films shows its results for Pulp Fiction, Taxi Driver and 381 more, where someone directs
+  and also acts or writes the music: the page stayed empty. A comparison no longer ends in an error
+  when two favorites have the same title and year or are the same film in the catalog.
 - A screening goes away from the showtimes when it starts, also while the page stays open: the time
   was read only when the page loaded.
 - Films that have just opened are recognized in the showtimes, "Avengers: Doomsday" and "Duna:
@@ -138,11 +141,21 @@ compatibility.
 - Films of an export without a Letterboxd URI are all kept, not only the first.
 - A profile code pasted with the quotes, backticks or final period a chat adds still opens.
 - A large file that is not an export is told apart at once.
+- The code page offers a link only when the code carries your history, which is what the comparison
+  it opens needs. A code with only your watchlist is sent as text or as a file, for Pick as a group.
+- A link with a profile code also opens when the comparison is already open in that tab.
+- A Letterboxd username that takes long to read no longer replaces the export, the code or the
+  username brought after it.
 
 ### Security
 
+- The poster of the film pair in a comparison is now a file of the site, and the page always asks
+  for the five there are, so the requests do not tell which pair came out.
 - Only JPEG, PNG and WebP images are passed on from TMDB, with a policy that runs nothing,
   and TMDB requests time out.
+- The link to the page in the other language always stays on the site, the address counted for the
+  limit on Letterboxd reads leaves the server's memory when its ten minutes are over, and an answer
+  of the catalog lookup carries each film once.
 - A zip built to fill memory is refused, and a Letterboxd answer from another host is not read.
 - A zip is refused when its files would inflate past 50 MB in all, not only one by one, and a
   folder brought to the file field reads only the files of the export, never a video or an

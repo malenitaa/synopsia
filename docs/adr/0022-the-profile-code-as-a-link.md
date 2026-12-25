@@ -23,8 +23,10 @@ on the comparison with the other person's code already in.
   still never reaches the server or its logs.
 - The page opens the code once and takes it out of the address, so it does not stay in the
   browser's history and is not copied along by mistake.
-- The link carries what the person chose on the code page, like the code: only the watchlist,
-  or the history with ratings.
+- The link is offered only for a code that carries the history with ratings, because the
+  comparison needs it. A code with only the watchlist goes as text or as a file, to Pick as a
+  group. (Changed on 2026-12-25: the link was offered for both, and the comparison refused the
+  second one.)
 - The code as text and as a file stay, for a chat that cuts a long link.
 
 ## Alternatives

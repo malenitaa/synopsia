@@ -5,9 +5,12 @@ import { readJsonFile } from '#adapters/json-file.ts';
 import { asPopulation, type ReferencePopulation } from '#adapters/movielens/population.ts';
 import type { RarityFile } from '#adapters/rarity-api/answer.ts';
 import { readRarityResponse } from '#adapters/rarity-api/protocol.ts';
-import type { SimilarTable } from '#adapters/similar-api/answer.ts';
+import { answerSimilar, type SimilarTable } from '#adapters/similar-api/answer.ts';
 import type { CatalogFilm } from '#domain/catalog.ts';
 import { buildIndex, candidatesFor } from '#domain/film-recognition.ts';
+import { en } from '#ui/i18n/en.ts';
+import { es } from '#ui/i18n/es.ts';
+import { similarTags } from '#ui/similar-tags.ts';
 
 describe('a JSON file that ships with the app', () => {
   it('is read the same compressed or plain', () => {
@@ -44,6 +47,32 @@ describe('the reference data in the repository', () => {
     const similar = shipped<SimilarTable>('movielens/similar.json.gz');
     expect(similar.citation).toContain('https://doi.org/10.1145/2827872');
     expect(Object.keys(similar.films).sort()).toEqual([...(reference.popular ?? [])].sort());
+  });
+
+  it('has no similar film with the same tag twice, in either language', () => {
+    const table = shipped<SimilarTable>('movielens/similar.json.gz');
+    const labels = shipped<Record<string, string>>('catalog/labels.json.gz');
+    const films = new Map(shipped<CatalogFilm[]>('catalog/films.json.gz').map((f) => [f.id, f]));
+    const repeated = new Set<string>();
+    let looked = 0;
+    for (const id of Object.keys(table.films)) {
+      const answer = answerSimilar(
+        id,
+        table,
+        (x) => films.get(x),
+        (x) => labels[x],
+      );
+      if (answer.status !== 200) continue;
+      for (const { shared } of answer.body.similar) {
+        looked++;
+        for (const { similar } of [en, es]) {
+          const texts = similarTags(shared, similar).map((tag) => tag.text);
+          if (new Set(texts).size < texts.length) repeated.add(id);
+        }
+      }
+    }
+    expect(looked).toBeGreaterThan(100_000);
+    expect(repeated.size).toBe(0);
   });
 
   it('has how many people rated three or more films of each director and cast member high, with its citation', () => {

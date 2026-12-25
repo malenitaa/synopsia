@@ -1,10 +1,11 @@
 <script lang="ts">
   // Similar films: a wall of posters, each with how many agreed on a badge. Why a film is
   // there opens below its poster, so the page shows pictures first and words on demand.
-  import type { NamedShared, SimilarBody } from '#adapters/similar-api/protocol.ts';
+  import type { SimilarBody } from '#adapters/similar-api/protocol.ts';
   import type { CatalogFilm } from '#domain/catalog.ts';
   import { useI18n } from '#ui/i18n/i18n.svelte.ts';
   import Seo from '#ui/Seo.svelte';
+  import { similarTags } from '#ui/similar-tags.ts';
   import { findFilms, popularFilms, posterOf, similarTo } from '../../composition.ts';
 
   const i18n = useI18n();
@@ -33,17 +34,6 @@
       if (ask !== asked) return;
       similar = r.ok ? { status: 'done', body: r.value } : { status: 'unavailable' };
     });
-  }
-
-  /** At most this many tags fit on one line under a poster. */
-  const TAGS = 3;
-
-  /** What two films share, as short tags, the ones that have a name. */
-  function tags(shared: NamedShared[]): { text: string; sentence: string }[] {
-    return shared
-      .filter((s): s is NamedShared & { label: string } => s.label !== null)
-      .slice(0, TAGS)
-      .map((s) => ({ text: i18n.t.similar.tag(s.kind, s.label), sentence: i18n.t.similar.shared(s.kind, s.label) }));
   }
 
   // Posters that could not be loaded: their frame stays, empty, so every tile keeps its size.
@@ -139,7 +129,7 @@
               </summary>
               <div class="similar-why">
                 <ul class="similar-tags">
-                  {#each tags(s.shared) as t (t.text)}
+                  {#each similarTags(s.shared, i18n.t.similar) as t (t.text)}
                     <li class="similar-tag" translate="no" title={t.sentence}>{t.text}</li>
                   {/each}
                 </ul>
