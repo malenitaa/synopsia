@@ -61,6 +61,9 @@ describe('the names of the people a comparison shows', () => {
     expect(
       readLabelsRequest({ ids: Array.from({ length: MAX_IDS + 1 }, (_, i) => `Q${i}`) }),
     ).toBeNull();
+    // Nothing about the person can come along, not even by mistake.
+    expect(readLabelsRequest({ ids: ['Q42'], username: 'someone', rating: 4.5 })).toBeNull();
+    expect(readLabelsRequest({ ids: ['Q42'] })).toEqual(['Q42']);
     expect(answerLabels('nonsense', label)).toEqual({
       status: 400,
       body: { error: 'invalid-request' },
