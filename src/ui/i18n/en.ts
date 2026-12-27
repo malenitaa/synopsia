@@ -36,7 +36,7 @@ export const en = {
   home: {
     pageTitle: 'synopsia · Film taste tools from your own export',
     metaDescription:
-      'Compare your film taste with a friend, get recommendations and pick what to watch, from your own Letterboxd or IMDb export. No account, nothing uploaded.',
+      'Compare your film taste with a friend, get recommendations and pick what to watch, from your Letterboxd or IMDb export. No account; the file is never uploaded.',
     ticket: {
       stackLabel: 'A ticket for each tool',
       club: 'Film club',
@@ -179,7 +179,7 @@ export const en = {
     ],
     toServerHeading: 'What reaches our server',
     toServer: [
-      'The titles and years of your films, to find them in the film catalog, and from an IMDb export the id IMDb gives each film. Nothing else goes with them: a request that carries a rating or a username is rejected.',
+      'The titles and years of your films, and of the ones in an export or a code you open to compare or to pick as a group, to find them in the film catalog, and from an IMDb export the id IMDb gives each film. Nothing else goes with them: a request that carries a rating or a username is rejected.',
       'The catalog id of the film you pick in Similar films, and of the film the dice picks and the three options of a group, to show their directors, poster and synopsis, and of the few films a comparison shows with their poster. Our server asks TMDB for the poster; your browser never does.',
       'When you compare, the Wikidata ids of the directors and cast shown, to get their names. They come from the films already looked up in the catalog, and no rating goes with them.',
       'The reference data is the same for every visitor: the request that gets it carries nothing about you.',
@@ -536,7 +536,7 @@ export const en = {
     heading: 'Your profile code',
     needExport: 'To build your code, bring your Letterboxd export first.',
     intro:
-      'It is a text you hand to whoever you want. It is built here and does not go through our server: only the person who receives it sees it.',
+      'It is a text you hand to whoever you want. It is built here and does not go through our server. Whoever receives it sees what it carries, and opening it looks up the titles of its films in our catalog, never the ratings.',
     whatToShare: 'What do you want to share',
     watchlistOnly: 'Only my watchlist, to pick what to watch as a group',
     withHistory: 'My history with ratings, so they can compare their taste with mine',

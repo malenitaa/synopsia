@@ -44,7 +44,7 @@ export const es: Messages = {
   home: {
     pageTitle: 'synopsia · Herramientas de cine con tu propio export',
     metaDescription:
-      'Compará tu gusto de cine con el de alguien, recibí recomendaciones y elegí qué ver, con tu propio export de Letterboxd o IMDb. Sin cuenta y sin subir nada.',
+      'Compará tu gusto de cine con el de alguien, recibí recomendaciones y elegí qué ver, con tu export de Letterboxd o IMDb. Sin cuenta, y el archivo no se sube.',
     ticket: {
       stackLabel: 'Una entrada por herramienta',
       club: 'Cineclub',
@@ -182,7 +182,7 @@ export const es: Messages = {
     ],
     toServerHeading: 'Lo que llega a nuestro servidor',
     toServer: [
-      'Los títulos y años de tus películas, para encontrarlas en el catálogo de películas, y de un export de IMDb el id que IMDb le da a cada una. Nada más va con ellos: un pedido que lleva un puntaje o un nombre de usuario se rechaza.',
+      'Los títulos y años de tus películas, y de las que trae un export o un código que abrís para comparar o para elegir en grupo, para encontrarlas en el catálogo de películas, y de un export de IMDb el id que IMDb le da a cada una. Nada más va con ellos: un pedido que lleva un puntaje o un nombre de usuario se rechaza.',
       'El id de catálogo de la película que elegís en Películas parecidas, el de la que elige el dado y los de las tres opciones de un grupo, para mostrar sus directores, su póster y su sinopsis, y los de las pocas películas que una comparación muestra con póster. Nuestro servidor le pide el póster a TMDB; tu navegador nunca.',
       'Cuando comparás, los ids de Wikidata de los directores y el elenco que se muestran, para traer sus nombres. Salen de las películas que ya se buscaron en el catálogo, y ningún puntaje va con ellos.',
       'Los datos de referencia son los mismos para cualquiera que entra: el pedido que los trae no lleva nada sobre vos.',
@@ -543,7 +543,7 @@ export const es: Messages = {
     heading: 'Tu código de perfil',
     needExport: 'Para armar tu código, primero traé tu export de Letterboxd.',
     intro:
-      'Es un texto que le das a quien quieras. Se arma acá y no pasa por nuestro servidor: solo lo ve quien lo recibe.',
+      'Es un texto que le das a quien quieras. Se arma acá y no pasa por nuestro servidor. Quien lo recibe ve lo que lleva, y al abrirlo se buscan los títulos de sus películas en nuestro catálogo, nunca los puntajes.',
     whatToShare: 'Qué querés compartir',
     watchlistOnly: 'Solo mi watchlist, para elegir qué ver en grupo',
     withHistory: 'Mi historial con puntajes, para que comparen su gusto con el mío',
