@@ -71,6 +71,11 @@ This replaces TMDB as the metadata source named in ADR-0001, ADR-0002 and ADR-00
 - Under 1% of the films of that export match more than one catalog film with the same title
   and year. The lookup has to say so instead of picking one silently.
 - The catalog has to be rebuilt from time to time to pick up new films.
+- A rebuild can also lose films: Wikidata changes between two builds, and some edits are mistakes.
+  `npm run catalog` lists the films the catalog it replaces recognized by their title and year and
+  the new one does not. It does not refuse to write, because some of those changes are right: a
+  person reads the list before committing. What is wrong in Wikidata is kept right by hand, with
+  its reason, in `src/adapters/wikidata/corrections.ts`.
 - Wikidata needs no attribution, being CC0. TMDB posters still need the TMDB notice and logo.
 
 ## How it is verified

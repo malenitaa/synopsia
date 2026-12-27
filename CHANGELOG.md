@@ -148,6 +148,9 @@ compatibility.
   username brought after it.
 - Recommendations, showtimes and comparisons explain when ratings are all equal or absent,
   and when there are no unseen favorites or bridge films to show.
+- Companion (2025), Red Cliff (2008), Nightmare (2000), Team Thor (2016) and The First Temptation
+  of Christ (2019) are recognized again, and a rebuild of the catalog lists the films it would stop
+  recognizing.
 
 ### Security
 

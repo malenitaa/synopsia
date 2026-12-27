@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { buildCatalog, type SetAnswers, spanishTitlesFrom } from '#adapters/wikidata/catalog.ts';
+import { withCorrections } from '#adapters/wikidata/corrections.ts';
 import {
   attributeQuery,
   type FilmSet,
@@ -236,5 +237,26 @@ describe('Wikidata queries', () => {
       'Q29168811',
       'Q506240',
     ]);
+  });
+});
+
+describe('what the catalog keeps right by hand', () => {
+  it('asks for a film by its id, whatever its class and its number of articles', () => {
+    for (const query of [
+      filmsQuery({ ids: ['Q1', 'Q2'] }),
+      titlesQuery({ ids: ['Q1', 'Q2'] }),
+      spanishTitlesQuery({ ids: ['Q1', 'Q2'] }),
+      attributeQuery({ ids: ['Q1', 'Q2'] }, 'cast'),
+    ]) {
+      expect(query).toContain('VALUES ?f { wd:Q1 wd:Q2 }');
+      expect(query).not.toContain('sitelinks');
+      expect(query).not.toContain('wdt:P31');
+    }
+  });
+
+  it('replaces only what the correction names, only in its film', () => {
+    const { films } = buildCatalog([RECORDED]);
+    const corrected = withCorrections(films, { Q44578: { year: 1998 } });
+    expect(corrected).toEqual(films.map((f) => (f.id === 'Q44578' ? { ...f, year: 1998 } : f)));
   });
 });
