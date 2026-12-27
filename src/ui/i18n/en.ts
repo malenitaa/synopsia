@@ -8,20 +8,22 @@ const HOW_TO_EXPORT_IMDB =
 const HOW_TO_GET_A_CODE =
   'It has to be built again: ask the other person to generate it again from synopsia and send it whole.';
 
-const films = (n: number) => `${n} ${n === 1 ? 'film' : 'films'}`;
 // One decimal, and none when it is whole: 4.2, 5.
 const stars = (value: number) => String(Math.round(value * 10) / 10);
 // 3,865: a comma every three digits.
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const films = (n: number) => `${thousands(n)} ${n === 1 ? 'film' : 'films'}`;
 const joined = (names: string[]) =>
   names.length < 2 ? (names[0] ?? '') : `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
 const percent = (share: number) => `${Math.round(100 * share)}%`;
 // Shares of people can be small: below 1% they keep one decimal, and nothing reads as 0%.
 const fine = (share: number) =>
   share >= 0.01 ? percent(share) : `${Math.max(0.1, Math.round(1000 * share) / 10).toFixed(1)}%`;
-const ratings = (n: number) => `${n} ${n === 1 ? 'rating' : 'ratings'}`;
+const ratings = (n: number) => `${thousands(n)} ${n === 1 ? 'rating' : 'ratings'}`;
 
 export const en = {
+  // A count or a rating on its own, such as in a table.
+  numbers: { count: thousands, stars },
   nav: {
     label: 'Tools',
     import: 'Bring my export',
@@ -245,7 +247,10 @@ export const en = {
       'Roll the dice on your Letterboxd watchlist: a random film to watch tonight, for when you cannot decide.',
     heading: 'Roll the dice',
     needExport: 'To pick from your watchlist, bring your Letterboxd export first.',
-    intro: (films: number) => `A random film out of the ${films} in your watchlist.`,
+    intro: (n: number) =>
+      n === 1
+        ? 'The only film in your watchlist.'
+        : `A random film out of the ${thousands(n)} in your watchlist.`,
     roll: 'Roll the dice',
     rollAgain: 'Roll again',
     tonight: 'Tonight',
@@ -260,7 +265,7 @@ export const en = {
       'Find films similar to one you love: the ones people who rated it rate the same way, with what they have in common.',
     heading: 'Similar films',
     intro: (outOf: number) =>
-      `Pick a film you love, among the ${outOf} most rated in the reference population: these are the films the people who rated it rate the same way, and what they have in common.`,
+      `Pick a film you love, among the ${thousands(outOf)} most rated in the reference population: these are the films the people who rated it rate the same way, and what they have in common.`,
     search: 'Film title',
     noMatch: 'No film among them has that title.',
     similarTo: 'Similar to',
@@ -292,7 +297,7 @@ export const en = {
     heading: 'Watch next',
     needExport: 'To get recommendations, bring your Letterboxd export first.',
     intro: (outOf: number) =>
-      `Films you have not watched, among the ${outOf} most rated in the reference population, the ones your taste profile predicts you would like the most.`,
+      `Films you have not watched, among the ${thousands(outOf)} most rated in the reference population, the ones your taste profile predicts you would like the most.`,
     range:
       'Each range is where 9 out of 10 of your ratings of that film would land: one film is hard to predict.',
     predicted: (estimate: number, low: number, high: number) =>
@@ -370,8 +375,8 @@ export const en = {
       'You need your export and the other person’s export, or the profile code they send you. They are read here and not uploaded anywhere.',
     you: 'You',
     other: 'The other person',
-    yoursReady: (watched: number) => `Your export is in: ${watched} watched.`,
-    theirsReady: (watched: number) => `Their history is in: ${watched} watched.`,
+    yoursReady: (watched: number) => `Your history is in: ${thousands(watched)} watched.`,
+    theirsReady: (watched: number) => `Their history is in: ${thousands(watched)} watched.`,
     orYourUsername: 'Or your Letterboxd username. synopsia reads your public profile for you.',
     yourUsernameLabel: 'Your Letterboxd username',
     readYourUsername: 'Read my profile',
@@ -394,7 +399,8 @@ export const en = {
     onlyYou: 'Only you',
     both: 'Both',
     onlyOther: 'Only the other person',
-    ofRatedByBoth: (films: number) => `Of the ${films} you both rated`,
+    ofRatedByBoth: (n: number) =>
+      n === 1 ? 'Of the only film you both rated' : `Of the ${thousands(n)} you both rated`,
     compatibilityHeading: 'Your compatibility',
     compatibilityValue: (estimate: number) => percent(estimate),
     compatibilityInterval: (low: number, high: number) =>
@@ -453,7 +459,7 @@ export const en = {
       directors: 'Directors',
       cast: 'Cast',
       films: (a: number, b: number) =>
-        `${a} of your films and ${b} of theirs, each rated above your own average.`,
+        `${thousands(a)} of your films and ${thousands(b)} of theirs, each rated above your own average.`,
       share: (share: number, low: number, high: number) =>
         fine(low) === fine(high)
           ? `${fine(share)} of people have three or more of their films rated that high.`
@@ -479,7 +485,7 @@ export const en = {
       them: 'Them',
       director: 'Director',
       actor: 'Actor or actress',
-      favoriteFilms: (films: number) => `${films} films`,
+      favoriteFilms: (n: number) => films(n),
       noFavorite: 'None with three or more yet',
     },
     bridge: {
@@ -520,7 +526,7 @@ export const en = {
   recognition: {
     looking: 'Looking up your films in the catalog.',
     summary: (recognized: number, total: number) =>
-      `We recognized ${recognized} of your ${films(total)}.`,
+      `We recognized ${thousands(recognized)} of your ${films(total)}.`,
     ambiguous: (n: number) =>
       `${films(n)} ${n === 1 ? 'shares' : 'share'} title and year with another film, so we set ${n === 1 ? 'it' : 'them'} aside for now.`,
     unrecognized: (n: number) => `${films(n)} we did not recognize`,
@@ -558,7 +564,7 @@ export const en = {
     open: 'Open the code',
     fileLabel: 'Or the file they sent you',
     errors: {
-      unreadable: `We could not read that code. It may be cut off or not an synopsia code. ${HOW_TO_GET_A_CODE}`,
+      unreadable: `We could not read that code. It may be cut off or not a synopsia code. ${HOW_TO_GET_A_CODE}`,
       unknownVersion: (version: number) =>
         `That code is from a version of synopsia we do not know (version ${version}). Reload the page and, if it is still the same, it has to be built again.`,
       invalid: `That code has data we did not expect, so we did not open it. ${HOW_TO_GET_A_CODE}`,

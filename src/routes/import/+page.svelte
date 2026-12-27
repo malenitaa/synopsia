@@ -38,15 +38,15 @@
   {@const h = result.value}
   <dl data-testid="summary">
     <dt>{i18n.t.import.watched}</dt>
-    <dd>{h.watched.length}</dd>
+    <dd>{i18n.t.numbers.count(h.watched.length)}</dd>
     <dt>{i18n.t.import.rated}</dt>
-    <dd>{h.watched.filter((w) => w.rating !== null).length}</dd>
+    <dd>{i18n.t.numbers.count(h.watched.filter((w) => w.rating !== null).length)}</dd>
     <dt>{i18n.t.import.liked}</dt>
-    <dd>{h.watched.filter((w) => w.liked).length}</dd>
+    <dd>{i18n.t.numbers.count(h.watched.filter((w) => w.liked).length)}</dd>
     <dt>{i18n.t.import.rewatches}</dt>
-    <dd>{h.watched.reduce((total, w) => total + w.rewatches, 0)}</dd>
+    <dd>{i18n.t.numbers.count(h.watched.reduce((total, w) => total + w.rewatches, 0))}</dd>
     <dt>{i18n.t.import.inWatchlist}</dt>
-    <dd>{h.watchlist.length}</dd>
+    <dd>{i18n.t.numbers.count(h.watchlist.length)}</dd>
   </dl>
 
   {@const recognition = session.recognition}

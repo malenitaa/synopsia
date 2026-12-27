@@ -31,6 +31,50 @@ function arities(node: unknown, path = ''): Map<string, number> {
   return out;
 }
 
+/** Every message that takes values, as "path → what it says with `n` in the place of each". */
+function saidWith(n: number, node: unknown, path = ''): [string, string][] {
+  if (typeof node === 'function') {
+    return [[path, String(node(...Array.from({ length: Math.max(1, node.length) }, () => n)))]];
+  }
+  if (typeof node !== 'object' || node === null) return [];
+  return Object.entries(node).flatMap(([key, value]) =>
+    saidWith(n, value, path ? `${path}.${key}` : key),
+  );
+}
+
+// The messages whose values are not a count that can pass a thousand: a name, a file, a row, a
+// status, a version, stars, or the people of a group, who are six at most.
+const NOT_COUNTS = new Set([
+  'error.kicker',
+  'import.errors.unreadableFile',
+  'import.errors.missingColumns',
+  'import.errors.invalidValue',
+  'import.errors.imdbMissingColumns',
+  'import.errors.imdbInvalidValue',
+  'import.errors.missingFiles',
+  'dice.directedBy',
+  'dice.posterAlt',
+  'similar.whereToWatchLabel',
+  'similar.tag',
+  'similar.shared',
+  'recommendations.predicted',
+  'showtimes.creditAfter',
+  'showtimes.range',
+  'showtimes.estimate',
+  'showtimes.everywhere',
+  'showtimes.missing',
+  'compare.bridge.yours',
+  'compare.bridge.theirs',
+  'code.errors.unknownVersion',
+  'numbers.stars',
+  'group.person',
+  'group.full',
+  'group.groupSize',
+  'group.outOf',
+  'group.option',
+  'group.onWatchlists',
+]);
+
 describe('AC-52 · language', () => {
   it('given the site, when its catalogs are listed, then they are English and Spanish', () => {
     expect(
@@ -71,6 +115,55 @@ describe('AC-52 · language', () => {
     expect(es.group.person(2, 3)).toBe('Persona 2: 3 películas en su watchlist');
     expect(es.code.historyContents(1, 1, 1)).toContain('(1 película)');
     expect(es.code.historyContents(1, 1, 1)).toContain('1 puntaje,');
+  });
+
+  it('given every message that takes a count, when it is one, then none puts it before a plural', () => {
+    for (const catalog of [en, es]) {
+      for (const [path, text] of saidWith(1, catalog)) {
+        expect(text, path).not.toMatch(/\b1 (films|ratings|películas|puntajes|vistas)\b/);
+      }
+    }
+    expect(en.dice.intro(1)).toBe('The only film in your watchlist.');
+    expect(es.dice.intro(1)).toBe('La única película de tu watchlist.');
+    expect(en.compare.ofRatedByBoth(1)).toBe('Of the only film you both rated');
+    expect(es.compare.ofRatedByBoth(1)).toBe('De la única película que puntuaron las dos personas');
+    expect(es.compare.yoursReady(1)).toBe('Tu historial ya está: 1 vista.');
+  });
+
+  it('given every message that takes a count, when it passes a thousand, then it has the separator of its language', () => {
+    for (const [catalog, separated] of [
+      [en, '1,234'],
+      [es, '1.234'],
+    ] as const) {
+      const said = saidWith(1234, catalog);
+      for (const path of NOT_COUNTS) expect(said.map(([p]) => p)).toContain(path);
+      for (const [path, text] of said) {
+        if (!NOT_COUNTS.has(path)) expect(text, path).not.toMatch(/\b1234\b/);
+      }
+      expect(catalog.group.person(2, 1234)).toContain(`${separated} `);
+      expect(catalog.similar.intro(1234)).toContain(separated);
+      expect(catalog.recognition.summary(1234, 1234)).toContain(separated);
+      expect(catalog.numbers.count(1234)).toBe(separated);
+    }
+    expect(es.numbers.stars(4.5)).toBe('4,5');
+    expect(en.numbers.stars(4.5)).toBe('4.5');
+  });
+
+  it('given a name that starts with the sound of i, when Spanish joins it to another, then it says "e"', () => {
+    for (const name of ['Íñigo', 'Yvonne', 'Isabel', 'Hilda']) {
+      expect(es.similar.shared('cast', 'Ana', name)).toBe(`Con Ana e ${name}`);
+    }
+    for (const name of ['Yolanda', 'Hierro', 'Juan']) {
+      expect(es.similar.shared('cast', 'Ana', name)).toBe(`Con Ana y ${name}`);
+    }
+  });
+
+  it('given the catalogs, when they name rewatches and the site, then neither reads as something else', () => {
+    for (const [path, text] of flatten(es)) expect(text, path).not.toMatch(/revisi[oó]n/i);
+    for (const [path, text] of flatten(en)) expect(text, path).not.toContain('an synopsia');
+    // The history may have come from a username, with no export.
+    expect(en.compare.yoursReady(3)).not.toContain('export');
+    expect(es.compare.yoursReady(3)).not.toContain('export');
   });
 
   it('given the Spanish catalog, when it writes a number, then the decimal is a comma and the thousands a dot', () => {

@@ -10,15 +10,16 @@ const HOW_TO_EXPORT_IMDB =
 const HOW_TO_GET_A_CODE =
   'Hay que armarlo de nuevo: pedile a la otra persona que lo vuelva a generar desde synopsia y te lo mande entero.';
 
-const films = (n: number) => `${n} ${n === 1 ? 'película' : 'películas'}`;
 const decimal = (value: number, digits?: number) =>
   (digits === undefined ? String(value) : value.toFixed(digits)).replace('.', ',');
 // One decimal, and none when it is whole: 4,2 and 5.
 const stars = (value: number) => decimal(Math.round(value * 10) / 10);
 // 3.865: a dot every three digits.
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-// "y" turns into "e" before a name that starts with the sound of i.
-const and = (name: string) => (/^(i|hi)(?!e)/i.test(name) ? 'e' : 'y');
+const films = (n: number) => `${thousands(n)} ${n === 1 ? 'película' : 'películas'}`;
+const watched = (n: number) => `${thousands(n)} ${n === 1 ? 'vista' : 'vistas'}`;
+// "y" turns into "e" before a name that starts with the sound of i: Isabel, Íñigo, Hilda, Yvonne.
+const and = (name: string) => (/^(h?[ií](?!e)|y(?![aeiouáéíóú]))/i.test(name) ? 'e' : 'y');
 const joined = (names: string[]) => {
   const last = names.at(-1) ?? '';
   return names.length < 2 ? last : `${names.slice(0, -1).join(', ')} ${and(last)} ${last}`;
@@ -27,9 +28,10 @@ const percent = (share: number) => `${Math.round(100 * share)}%`;
 // Shares of people can be small: below 1% they keep one decimal, and nothing reads as 0%.
 const fine = (share: number) =>
   share >= 0.01 ? percent(share) : `${decimal(Math.max(0.1, Math.round(1000 * share) / 10), 1)}%`;
-const ratings = (n: number) => `${n} ${n === 1 ? 'puntaje' : 'puntajes'}`;
+const ratings = (n: number) => `${thousands(n)} ${n === 1 ? 'puntaje' : 'puntajes'}`;
 
 export const es: Messages = {
+  numbers: { count: thousands, stars },
   nav: {
     label: 'Herramientas',
     import: 'Traer mi export',
@@ -177,7 +179,7 @@ export const es: Messages = {
     inBrowserHeading: 'Lo que queda en tu navegador',
     inBrowser: [
       'Tu export se lee en tu navegador. El archivo no se sube nunca.',
-      'Tus puntajes, likes, revisiones y fechas del diario nunca salen de tu navegador. La compatibilidad, las recomendaciones y cada comparación se calculan ahí.',
+      'Tus puntajes, tus likes, las veces que volviste a ver una película y las fechas del diario nunca salen de tu navegador. La compatibilidad, las recomendaciones y cada comparación se calculan ahí.',
       'Tu historial vive en la memoria de la pestaña. Si la recargás o la cerrás, se va.',
     ],
     toServerHeading: 'Lo que llega a nuestro servidor',
@@ -216,7 +218,7 @@ export const es: Messages = {
     watched: 'Vistas',
     rated: 'Puntuadas',
     liked: 'Con like',
-    rewatches: 'Revisiones',
+    rewatches: 'Vistas de nuevo',
     inWatchlist: 'En tu watchlist',
     errors: {
       unreadableFile: (file: string) =>
@@ -248,7 +250,10 @@ export const es: Messages = {
       'Tirá el dado sobre tu watchlist de Letterboxd: una película al azar para ver esta noche, para cuando no te decidís.',
     heading: 'Tirar el dado',
     needExport: 'Para elegir de tu watchlist, primero traé tu export de Letterboxd.',
-    intro: (films: number) => `Una película al azar entre las ${films} de tu watchlist.`,
+    intro: (n: number) =>
+      n === 1
+        ? 'La única película de tu watchlist.'
+        : `Una película al azar entre las ${thousands(n)} de tu watchlist.`,
     roll: 'Tirar el dado',
     rollAgain: 'Tirar de nuevo',
     tonight: 'Esta noche',
@@ -263,7 +268,7 @@ export const es: Messages = {
       'Encontrá películas parecidas a una que amás: las que puntúa igual la gente que la puntuó, con lo que tienen en común.',
     heading: 'Películas parecidas',
     intro: (outOf: number) =>
-      `Elegí una película que amás, entre las ${outOf} más puntuadas de la población de referencia: estas son las que la gente que la puntuó puntúa igual, y lo que tienen en común.`,
+      `Elegí una película que amás, entre las ${thousands(outOf)} más puntuadas de la población de referencia: estas son las que la gente que la puntuó puntúa igual, y lo que tienen en común.`,
     search: 'Título de la película',
     noMatch: 'Ninguna de esas películas tiene ese título.',
     similarTo: 'Parecidas a',
@@ -295,7 +300,7 @@ export const es: Messages = {
     heading: 'Qué ver después',
     needExport: 'Para recibir recomendaciones, primero traé tu export de Letterboxd.',
     intro: (outOf: number) =>
-      `Películas que no viste, entre las ${outOf} más puntuadas de la población de referencia: las que tu perfil de gusto predice que más te van a gustar.`,
+      `Películas que no viste, entre las ${thousands(outOf)} más puntuadas de la población de referencia: las que tu perfil de gusto predice que más te van a gustar.`,
     range:
       'Cada rango es donde caerían 9 de cada 10 de tus puntajes para esa película: una sola película es difícil de predecir.',
     predicted: (estimate: number, low: number, high: number) =>
@@ -376,8 +381,8 @@ export const es: Messages = {
       'Necesitás tu export y el de la otra persona, o el código de perfil que te mande. Se leen acá y no se suben a ningún lado.',
     you: 'Vos',
     other: 'La otra persona',
-    yoursReady: (watched: number) => `Tu export ya está: ${watched} vistas.`,
-    theirsReady: (watched: number) => `Su historial ya está: ${watched} vistas.`,
+    yoursReady: (n: number) => `Tu historial ya está: ${watched(n)}.`,
+    theirsReady: (n: number) => `Su historial ya está: ${watched(n)}.`,
     orYourUsername: 'O tu nombre de usuario de Letterboxd. synopsia lee tu perfil público por vos.',
     yourUsernameLabel: 'Tu nombre de usuario de Letterboxd',
     readYourUsername: 'Leer mi perfil',
@@ -401,7 +406,10 @@ export const es: Messages = {
     onlyYou: 'Solo vos',
     both: 'Las dos personas',
     onlyOther: 'Solo la otra persona',
-    ofRatedByBoth: (films: number) => `De las ${films} que puntuaron las dos personas`,
+    ofRatedByBoth: (n: number) =>
+      n === 1
+        ? 'De la única película que puntuaron las dos personas'
+        : `De las ${thousands(n)} que puntuaron las dos personas`,
     compatibilityHeading: 'Su compatibilidad',
     compatibilityValue: (estimate: number) => percent(estimate),
     compatibilityInterval: (low: number, high: number) =>
@@ -460,7 +468,7 @@ export const es: Messages = {
       directors: 'Dirección',
       cast: 'Elenco',
       films: (a: number, b: number) =>
-        `${a} de tus películas y ${b} de las suyas, cada una puntuada por encima del propio promedio.`,
+        `${thousands(a)} de tus películas y ${thousands(b)} de las suyas, cada una puntuada por encima del propio promedio.`,
       share: (share: number, low: number, high: number) =>
         fine(low) === fine(high)
           ? `El ${fine(share)} de la gente tiene tres o más de sus películas puntuadas así de alto.`
@@ -486,7 +494,7 @@ export const es: Messages = {
       them: 'La otra persona',
       director: 'Dirección',
       actor: 'Actor o actriz',
-      favoriteFilms: (films: number) => `${films} películas`,
+      favoriteFilms: (n: number) => films(n),
       noFavorite: 'Nadie con tres o más todavía',
     },
     bridge: {
@@ -527,7 +535,7 @@ export const es: Messages = {
   recognition: {
     looking: 'Buscando tus películas en el catálogo.',
     summary: (recognized: number, total: number) =>
-      `Reconocimos ${recognized} de tus ${films(total)}.`,
+      `Reconocimos ${thousands(recognized)} de tus ${films(total)}.`,
     ambiguous: (n: number) =>
       `${films(n)} ${n === 1 ? 'comparte' : 'comparten'} título y año con otra, así que por ahora ${n === 1 ? 'la' : 'las'} dejamos aparte.`,
     unrecognized: (n: number) => `${films(n)} que no reconocimos`,
@@ -550,7 +558,7 @@ export const es: Messages = {
     watchlistOnlyContents: (inWatchlist: number) =>
       `Este código lleva tu watchlist (${films(inWatchlist)}). No lleva tus puntajes ni lo que viste.`,
     historyContents: (inWatchlist: number, watched: number, rated: number) =>
-      `Este código lleva tu watchlist (${films(inWatchlist)}) y lo que viste (${films(watched)}), con ${ratings(rated)}, tus likes y tus revisiones. Quien lo recibe ve todos tus puntajes.`,
+      `Este código lleva tu watchlist (${films(inWatchlist)}) y lo que viste (${films(watched)}), con ${ratings(rated)}, tus likes y las veces que volviste a ver una película. Quien lo recibe ve todos tus puntajes.`,
     linkIntro:
       'La forma más fácil de mandarlo es como link: quien lo abre cae en la comparación con tu código ya cargado. El código viaja después del # del link, la parte que un navegador nunca le manda a un servidor.',
     watchlistIntro: 'Mandá el código o su archivo: quien lo recibe lo suma en Elegir en grupo.',
