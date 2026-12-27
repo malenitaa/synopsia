@@ -148,6 +148,14 @@ compatibility.
   username brought after it.
 - Recommendations, showtimes and comparisons explain when ratings are all equal or absent,
   and when there are no unseen favorites or bridge films to show.
+- The dice never shows a film with the director and synopsis of the one before, and a poster that
+  fails to load no longer leaves every later roll without one.
+- Counts and ratings are written the same way everywhere: "1 film", 9,997 in English and 9.997 in
+  Spanish, and 4,5 in the Spanish tables of a comparison. In Spanish, rewatches no longer read as
+  reviews.
+- The home page, the code page, the README and SECURITY.md say what the site does and no more: the
+  file is never uploaded, and the titles of the films, also those in a code you open, are looked up
+  in the catalog. The privacy page names the links that leave the site and what goes with them.
 
 ### Security
 
@@ -164,5 +172,7 @@ compatibility.
   installer next to them.
 - The username form cannot put a username in the address, every answer asks for HTTPS, and the
   page limit counts an IPv6 caller by its /64.
+- The request for the names of people is refused when it carries anything but their ids, and an
+  image from TMDB stops being read at 5 MB also when it does not say its size.
 
 [Unreleased]: https://github.com/malenitaa/synopsia/commits/main
