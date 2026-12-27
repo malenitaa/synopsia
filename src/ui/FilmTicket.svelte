@@ -24,17 +24,18 @@
   } = $props();
 
   const i18n = useI18n();
-  let failed = $state(false);
+  // The film whose poster failed: the next one shown here still gets to load its own.
+  let failed = $state<string | null>(null);
 </script>
 
 <article class="film-card" data-testid={testid}>
-  {#if card && hasPoster && !failed}
+  {#if card && hasPoster && failed !== card.id}
     <img
       src={posterOf(card.id)}
       alt={i18n.t.dice.posterAlt(film.title)}
       width="342"
       height="513"
-      onerror={() => (failed = true)}
+      onerror={() => (failed = card.id)}
     />
   {/if}
   <div class="about">
