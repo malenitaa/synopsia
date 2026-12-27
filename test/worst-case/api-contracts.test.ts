@@ -264,4 +264,68 @@ describe('worst case · TMDB answers', () => {
     await tmdbPosters('token', send as unknown as typeof fetch).image('1');
     for (const call of send.mock.calls) expect(call[1]?.signal, String(call[0])).toBeDefined();
   });
+
+  it('given an image past 5 MB that does not say its size, when the poster is asked, then it is refused without reading past the cap', async () => {
+    const chunk = 1024 * 1024;
+    let sent = 0;
+    let cancelled = false;
+    const tooLong = new ReadableStream<Uint8Array>(
+      {
+        pull(controller) {
+          sent += chunk;
+          controller.enqueue(new Uint8Array(chunk));
+          if (sent === 20 * chunk) controller.close();
+        },
+        cancel() {
+          cancelled = true;
+        },
+      },
+      { highWaterMark: 0 },
+    );
+    const answer = new Response(tooLong, { headers: { 'content-type': 'image/jpeg' } });
+    expect((await tmdb(answer).image('1')).ok).toBe(false);
+    expect(sent).toBe(6 * chunk);
+    expect(cancelled).toBe(true);
+  });
+
+  it('given images of 5 MB and of one byte more, when the poster is asked, then only the first is passed on, whole', async () => {
+    const max = 5 * 1024 * 1024;
+    const of = (size: number) => {
+      const bytes = new Uint8Array(size).fill(7);
+      return new Response(bytes, { headers: { 'content-type': 'image/jpeg' } });
+    };
+    const whole = await tmdb(of(max)).image('1');
+    expect(whole.ok && whole.value.bytes.length).toBe(max);
+    expect(whole.ok && whole.value.bytes.every((b) => b === 7)).toBe(true);
+    expect((await tmdb(of(max + 1)).image('1')).ok).toBe(false);
+  });
+
+  it('given a TMDB that never answers, when the poster is asked, then it gives up at 8 seconds', async () => {
+    vi.useFakeTimers();
+    // The timer behind AbortSignal.timeout is not one the fake clock can move.
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) => {
+      const controller = new AbortController();
+      setTimeout(() => controller.abort(), ms);
+      return controller.signal;
+    });
+    try {
+      const never = (_url: unknown, init?: RequestInit) =>
+        new Promise<Response>((_, reject) => {
+          init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        });
+      let answer: { ok: boolean } | undefined;
+      tmdbPosters('token', never as unknown as typeof fetch)
+        .image('1')
+        .then((r) => {
+          answer = r;
+        });
+      await vi.advanceTimersByTimeAsync(7_999);
+      expect(answer).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(answer?.ok).toBe(false);
+    } finally {
+      timeout.mockRestore();
+      vi.useRealTimers();
+    }
+  });
 });
