@@ -16,18 +16,19 @@
   let roll = $state<Result<Film, DiceError> | null>(null);
   let card = $state<FilmCard | null>(null);
   let poster = $state(false);
-  // Each roll asks for its own card; an answer for an earlier roll is dropped.
+  // Each roll asks for its own card, and an answer for an earlier roll is dropped, also when
+  // the film that came out has no card to ask for.
   let rolls = 0;
 
   async function rollNow() {
     if (!session.history) return;
+    const mine = ++rolls;
     roll = rollTheDice(session.history.watchlist);
     card = null;
     poster = false;
     const recognition = session.recognition?.status === 'done' ? session.recognition.films : null;
     const found = roll.ok ? catalogFilmOf(recognition, roll.value) : undefined;
     if (!found) return;
-    const mine = ++rolls;
     const answer = await filmCard(found.id);
     if (mine === rolls && answer.ok) {
       card = answer.value;
