@@ -195,6 +195,9 @@ export const en = {
     ],
     codeHeading: 'Profile codes',
     code: 'A profile code carries your watchlist, or your history with ratings if you choose so, inside the code itself. You see what it carries before you share it, and whoever you give it to can read it. It never goes through our server.',
+    linksHeading: 'Links that leave the site',
+    links:
+      'Some links open another site, and only if you press them. Where to watch, in Similar films, opens Dónde ver with the TMDB id of that film. In the showtimes, the links to the site of a cinema open its page for the film you picked, or its home page. In Bring my export, one opens the export page on Letterboxd. Nothing about you or your history goes with them, though the site you open sees the address of your connection, as with any link.',
     hostHeading: 'The host',
     host: 'The site is hosted on Vercel. Like any web host, it processes technical data of each request, such as the IP address and the address of the page asked for, to deliver the page.',
     dataHeading: 'Where the reference data comes from',

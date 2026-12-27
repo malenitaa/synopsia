@@ -198,6 +198,9 @@ export const es: Messages = {
     ],
     codeHeading: 'Códigos de perfil',
     code: 'Un código de perfil lleva tu watchlist, o tu historial con puntajes si así lo elegís, adentro del código mismo. Ves qué lleva antes de compartirlo, y quien lo recibe puede leerlo. Nunca pasa por nuestro servidor.',
+    linksHeading: 'Los links que salen del sitio',
+    links:
+      'Algunos links abren otro sitio, y solo si los apretás. Dónde verla, en Películas parecidas, abre Dónde ver con el id que TMDB le da a esa película. En la cartelera, los links abren el sitio de un cine, en la página de la película que elegiste o en la de inicio. En Traer mi export, uno abre la página de export de Letterboxd. Con ellos no va nada sobre vos ni sobre tu historial, aunque el sitio que abrís ve la dirección de tu conexión, como con cualquier link.',
     hostHeading: 'El alojamiento',
     host: 'El sitio está alojado en Vercel. Como cualquier servicio de alojamiento web, procesa datos técnicos de cada pedido, como la dirección IP y la dirección de la página pedida, para entregar la página.',
     dataHeading: 'De dónde salen los datos de referencia',

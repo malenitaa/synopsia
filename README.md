@@ -57,6 +57,8 @@ is in [docs/methodology.md](docs/methodology.md).
 - **Your profile code:** it carries what you choose, only your watchlist or your history with
   ratings. It does not go through the server, as text, as a file or as a link (the code rides
   after the `#`). Whoever receives it sees what it carries.
+- **Links to other sites,** only if you press them: Dónde ver, with the TMDB id of the film, the
+  cinemas' own pages and Letterboxd's export page. Nothing about you or your history goes with them.
 - **Cookies:** none.
 
 ## Run and test

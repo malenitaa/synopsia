@@ -36,6 +36,9 @@
   <h2>{i18n.t.privacy.codeHeading}</h2>
   <p>{i18n.t.privacy.code}</p>
 
+  <h2>{i18n.t.privacy.linksHeading}</h2>
+  <p data-testid="links-out">{i18n.t.privacy.links}</p>
+
   <h2>{i18n.t.privacy.hostHeading}</h2>
   <p>{i18n.t.privacy.host}</p>
 
