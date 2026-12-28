@@ -134,6 +134,41 @@ describe('the reference data in the repository', () => {
     }
   });
 
+  it('recognizes the films a wrong edit in Wikidata had taken away', () => {
+    const catalog = shipped<CatalogFilm[]>('catalog/films.json.gz');
+    const index = buildIndex(catalog);
+    for (const [title, year, id] of [
+      ['Companion', 2025, 'Q125933907'],
+      ['Nightmare', 2000, 'Q387386'],
+      ['Red Cliff', 2008, 'Q142338202'],
+      ['Team Thor', 2016, 'Q50649511'],
+      ['The First Temptation of Christ', 2019, 'Q76011036'],
+    ] as const) {
+      expect(
+        candidatesFor(index, { title, year }).map((f) => f.id),
+        title,
+      ).toEqual([id]);
+    }
+    expect(catalog.find((f) => f.id === 'Q387386')?.title).toBe('Nightmare');
+  });
+
+  it('knows every film with a score, except the ones listed here with their reason', () => {
+    const accepted = [
+      // A film series in Wikidata now. The film is Q142338202, which gets its score when the
+      // MovieLens files are rebuilt.
+      'Q815606',
+      // The Power of Nightmares, a television series.
+      'Q924889',
+    ];
+    const known = new Set(shipped<CatalogFilm[]>('catalog/films.json.gz').map((f) => f.id));
+    const { films } = shipped<ReferencePopulation>('movielens/reference.json.gz');
+    expect(
+      Object.keys(films)
+        .filter((id) => !known.has(id))
+        .sort(),
+    ).toEqual(accepted);
+  });
+
   it('has the names of people, genres and countries', () => {
     const labels = shipped<Record<string, string>>('catalog/labels.json.gz');
     expect(Object.keys(labels).length).toBeGreaterThan(10_000);

@@ -10,6 +10,9 @@ export interface FilmSet {
   year?: number;
 }
 
+/** What a query asks for: a slice of films, or some films by their id. */
+export type Selection = FilmSet | { ids: readonly string[] };
+
 export const PROPERTY: Record<Attribute, string> = {
   directors: 'P57',
   cast: 'P161',
@@ -56,7 +59,8 @@ export function filmSets(currentYear: number): FilmSet[] {
   return sets;
 }
 
-export function selector(set: FilmSet): string {
+export function selector(set: Selection): string {
+  if ('ids' in set) return `VALUES ?f { ${set.ids.map((id) => `wd:${id}`).join(' ')} }`;
   const range = `?f wdt:P31 wd:${set.class} ; wikibase:sitelinks ?s . FILTER(?s >= ${set.minSitelinks} && ?s <= ${set.maxSitelinks})`;
   return set.year === undefined
     ? range
@@ -68,7 +72,7 @@ export function selector(set: FilmSet): string {
  * instead of an "en" one, so both are asked for: with "en" alone a third of the most linked
  * films would come back without a title.
  */
-export function filmsQuery(set: FilmSet): string {
+export function filmsQuery(set: Selection): string {
   return `SELECT ?f (SAMPLE(?en) AS ?label) (SAMPLE(?mul) AS ?any) (MIN(YEAR(?d)) AS ?year) (SAMPLE(?i) AS ?imdb) (SAMPLE(?m) AS ?tmdb) WHERE { ${selector(set)} OPTIONAL { ?f rdfs:label ?en FILTER(LANG(?en) = 'en') } OPTIONAL { ?f rdfs:label ?mul FILTER(LANG(?mul) = 'mul') } OPTIONAL { ?f wdt:P577 ?d } OPTIONAL { ?f wdt:P345 ?i } OPTIONAL { ?f wdt:P4947 ?m } } GROUP BY ?f`;
 }
 
@@ -79,7 +83,7 @@ export function filmsQuery(set: FilmSet): string {
  * Letterboxd also spells some titles the British way, which Wikidata keeps only in the "en-gb"
  * label: "Pyjamas" where the "en" label says "Pajamas".
  */
-export function titlesQuery(set: FilmSet): string {
+export function titlesQuery(set: Selection): string {
   return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} { ?f wdt:P1476 ?v } UNION { ?f skos:altLabel ?v FILTER(LANG(?v) IN ('en', 'mul')) } UNION { ?f rdfs:label ?v FILTER(LANG(?v) IN ('en-gb', 'en-ca')) } }`;
 }
 
@@ -87,12 +91,12 @@ export function titlesQuery(set: FilmSet): string {
  * The Spanish label and aliases of each film, asked apart from the other titles because both in
  * one query pass the service's time limit. The Buenos Aires cinemas name a film only in Spanish.
  */
-export function spanishTitlesQuery(set: FilmSet): string {
+export function spanishTitlesQuery(set: Selection): string {
   return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} { ?f rdfs:label ?v } UNION { ?f skos:altLabel ?v } FILTER(LANG(?v) IN ('es', 'es-419')) }`;
 }
 
 /** One row per film and value. Values that are not an item, such as "unknown", are left out. */
-export function attributeQuery(set: FilmSet, attribute: Attribute): string {
+export function attributeQuery(set: Selection, attribute: Attribute): string {
   return `SELECT DISTINCT ?f ?v WHERE { ${selector(set)} ?f wdt:${PROPERTY[attribute]} ?v . FILTER(isIRI(?v)) }`;
 }
 
