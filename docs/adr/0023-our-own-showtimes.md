@@ -64,7 +64,8 @@ in that order, and TMDB only with a year.
   deploy the site. The server reads it when `SHOWTIMES_SOURCE` is `own`, and Sitedigo otherwise,
   kept for half an hour as before.
 - The page credits each chain read with a link to its site, and each cinema links to its own page
-  for the film.
+  for the film. A link to anywhere but the site of one of the chains is dropped, and a chain is
+  credited with the address known here, not the one in the file.
 - Sitedigo stays the source until the workflow has run on `main`; then `SHOWTIMES_SOURCE` is set
   to `own` and ADR-0021 is superseded.
 

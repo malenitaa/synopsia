@@ -1,0 +1,31 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "x-content-type-options", "value": "nosniff" },
+        { "key": "referrer-policy", "value": "no-referrer" },
+        { "key": "permissions-policy", "value": "camera=(), microphone=(), geolocation=()" }
+      ]
+    },
+    {
+      "source": "/(_app|pairs|share)/(.*)",
+      "headers": [
+        {
+          "key": "content-security-policy",
+          "value": "default-src 'none'; frame-ancestors 'none'"
+        }
+      ]
+    },
+    {
+      "source": "/(favicon\\.svg|robots\\.txt|sitemap\\.xml|google[a-z0-9]+\\.html)",
+      "headers": [
+        {
+          "key": "content-security-policy",
+          "value": "default-src 'none'; frame-ancestors 'none'"
+        }
+      ]
+    }
+  ]
+}

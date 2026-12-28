@@ -1,3 +1,4 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { handle } from '../../src/hooks.server.ts';
 
@@ -46,9 +47,89 @@ describe('the headers every answer carries', () => {
     });
     expect(response.status).toBe(307);
     expect(response.headers.get('location')).toBe('/es/compare?username=someone');
-    expect(response.headers.get('vary')).toBe('accept-language');
     expect(response.headers.get('x-content-type-options')).toBe('nosniff');
     expect(response.headers.get('strict-transport-security')).toBe('max-age=31536000');
+  });
+});
+
+describe('the content security policy of what is not a page', () => {
+  const policyOf = async (headers: Record<string, string>) =>
+    (
+      await handle({ event: event('/api/x'), resolve: async () => new Response('x', { headers }) })
+    ).headers.get('content-security-policy');
+
+  it('lets nothing load and keeps it out of frames', async () => {
+    expect(await policyOf({ 'content-type': 'application/json' })).toBe(
+      "default-src 'none'; frame-ancestors 'none'",
+    );
+  });
+
+  it('leaves alone the one an answer already has, and a page, which has its own', async () => {
+    const own = "default-src 'none'; sandbox";
+    expect(await policyOf({ 'content-type': 'image/png', 'content-security-policy': own })).toBe(
+      own,
+    );
+    expect(await policyOf({ 'content-type': 'text/html' })).toBeNull();
+  });
+});
+
+describe('the headers the host adds to the files it serves without asking us', () => {
+  type Rule = { source: string; headers: { key: string; value: string }[] };
+  const rules = (
+    existsSync('vercel.json') ? JSON.parse(readFileSync('vercel.json', 'utf8')).headers : []
+  ) as Rule[];
+  const headersOf = (path: string) =>
+    Object.fromEntries(
+      rules
+        .filter((rule) => new RegExp(`^${rule.source}$`).test(path))
+        .flatMap((rule) => rule.headers.map((h) => [h.key.toLowerCase(), h.value])),
+    );
+
+  it('are the ones our own answers carry, on every file of static/ and of the build', async () => {
+    const ours = await handle({
+      event: event('/api/x'),
+      resolve: async () => Response.json({}),
+    });
+    const files = readdirSync('static', { recursive: true, withFileTypes: true })
+      .filter((file) => file.isFile() && !file.name.startsWith('.'))
+      .map((file) => `${file.parentPath}/${file.name}`.replace(/^static/, ''));
+    expect(files).toContain('/robots.txt');
+    for (const path of [...files, '/_app/immutable/entry/start.js', '/_app/version.json']) {
+      const given = headersOf(path);
+      for (const name of [
+        'x-content-type-options',
+        'referrer-policy',
+        'permissions-policy',
+        'content-security-policy',
+      ]) {
+        expect(given[name], `${name} of ${path}`).toBe(ours.headers.get(name));
+      }
+    }
+  });
+
+  it('never put a policy on a page, which would lose its own', () => {
+    for (const path of ['/', '/es', '/compare', '/es/compare', '/privacy', '/nope', '/apps']) {
+      expect(headersOf(path)['x-content-type-options'], path).toBe('nosniff');
+      expect(headersOf(path), path).not.toHaveProperty('content-security-policy');
+    }
+  });
+});
+
+describe('what the answer to a page depends on', () => {
+  const VARY = 'accept-language, sec-fetch-dest, sec-fetch-site';
+  const varyOf = async (path: string, headers: Record<string, string> = {}) =>
+    (
+      await handle({ event: event(path, headers), resolve: async () => new Response('x') })
+    ).headers.get('vary');
+
+  it('is said the same on the English page and on the way to the Spanish one, so a cache never mixes them', async () => {
+    expect(await varyOf('/compare')).toBe(VARY);
+    expect(await varyOf('/compare', FROM_OUTSIDE)).toBe(VARY);
+  });
+
+  it('is not said where the language changes nothing', async () => {
+    expect(await varyOf('/es/compare', FROM_OUTSIDE)).toBeNull();
+    expect(await varyOf('/api/showtimes', FROM_OUTSIDE)).toBeNull();
   });
 });
 

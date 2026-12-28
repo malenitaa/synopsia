@@ -19,7 +19,10 @@ the page script has not run.
 - **Zip:** only the CSVs of an export are inflated, and one that would inflate past 50 MB
   refuses the zip.
 - **Redirects:** a Letterboxd page may redirect within `letterboxd.com`; an answer from any
-  other host is not read.
+  other host is not read. Since 2026-12-27 no other host is even asked, and the same holds for
+  TMDB and the showtimes source. The hosts GitHub serves the files of a release from are in
+  `src/adapters/cinemas/own-file.ts`: if GitHub changes them, the showtimes stop until the new one
+  is added.
 - **Page limit:** an IPv6 caller is counted by its /64, which one subscriber usually holds
   whole. For the Node server behind a reverse proxy, `ADDRESS_HEADER` and `XFF_DEPTH` say
   where the address is; `.env.example` gives the values. Vercel needs neither.

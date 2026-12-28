@@ -77,11 +77,8 @@ describe('worst case · parsing a Letterboxd /films page', () => {
 });
 
 describe('worst case · reading a Letterboxd page from outside', () => {
-  const ok = (html: string, extra: { redirected?: boolean; url?: string } = {}) => {
-    const response = new Response(html, { status: 200 });
-    for (const [k, v] of Object.entries(extra)) Object.defineProperty(response, k, { value: v });
-    return response;
-  };
+  const ok = (html: string) => new Response(html, { status: 200 });
+  const movedTo = (location: string) => new Response(null, { status: 302, headers: { location } });
 
   it('given Letterboxd answers 500, 429, 403 or a redirect loop error, when a page is fetched, then the profile is unreachable', async () => {
     for (const status of [500, 429, 403, 503]) {
@@ -95,12 +92,14 @@ describe('worst case · reading a Letterboxd page from outside', () => {
   });
 
   it('given the answer comes from another host after a redirect, when a page is fetched, then it is not read as a profile', async () => {
-    const redirected = ok(page([film('Planted (2001)', 8)]), {
-      redirected: true,
-      url: 'https://evil.example/films/',
-    });
-    const r = await fetchFilmsPage('someone', 1, async () => redirected);
+    const send = vi.fn(async (url: string) =>
+      url.startsWith('https://letterboxd.com/')
+        ? movedTo('https://evil.example/films/')
+        : ok(page([film('Planted (2001)', 8)])),
+    );
+    const r = await fetchFilmsPage('someone', 1, send as unknown as typeof fetch);
     expect(r.ok).toBe(false);
+    expect(send).toHaveBeenCalledTimes(1);
   });
 
   it('given a request is sent, when it goes out, then it has a timeout', async () => {
@@ -134,11 +133,9 @@ describe('worst case · reading a Letterboxd page from outside', () => {
   // own site (a renamed profile, a trailing slash), so following is right; what matters is that
   // an answer from another host is not read, which the test above checks.
   it('given a redirect that stays on letterboxd.com, when a page is fetched, then it is read', async () => {
-    const moved = ok(page([film('A (2001)', 8)]), {
-      redirected: true,
-      url: 'https://letterboxd.com/renamed/films/',
-    });
-    const r = await fetchFilmsPage('someone', 1, async () => moved);
+    const send = async (url: string) =>
+      url.includes('/renamed/') ? ok(page([film('A (2001)', 8)])) : movedTo('/renamed/films/');
+    const r = await fetchFilmsPage('someone', 1, send as typeof fetch);
     expect(r.ok && r.value.films.map((f) => f.title)).toEqual(['A']);
   });
 });

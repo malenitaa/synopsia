@@ -4,6 +4,8 @@
 // refuses, the read fails and the page says so, rather than the request being disguised or
 // retried.
 
+import { fetchWithin } from '../follow.ts';
+
 export const SITEDIGO_URL = 'https://sitedigo.com/data/cartelera.json';
 
 export const USER_AGENT =
@@ -14,17 +16,24 @@ export const MAX_BYTES = 16 * 1024 * 1024;
 
 /**
  * The parsed file, or null when it could not be read, whatever the reason. Our own showtimes
- * file is read the same way, from where the scheduled job publishes it.
+ * file is read the same way, from where the scheduled job publishes it. A redirect is followed
+ * only to `hosts`.
  */
 export async function fetchSitedigo(
   send: typeof fetch = fetch,
   url: string = SITEDIGO_URL,
+  hosts: readonly string[] = ['sitedigo.com'],
 ): Promise<unknown | null> {
   try {
-    const response = await send(url, {
-      headers: { 'user-agent': USER_AGENT, accept: 'application/json' },
-      signal: AbortSignal.timeout(15_000),
-    });
+    const response = await fetchWithin(
+      hosts,
+      url,
+      {
+        headers: { 'user-agent': USER_AGENT, accept: 'application/json' },
+        signal: AbortSignal.timeout(15_000),
+      },
+      send,
+    );
     if (!response.ok) return null;
     const text = await textUpTo(response, MAX_BYTES);
     return text === null ? null : (JSON.parse(text) as unknown);

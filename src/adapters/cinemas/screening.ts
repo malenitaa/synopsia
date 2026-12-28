@@ -10,7 +10,7 @@ export interface ChainScreening {
   /** The title as the cinema writes it, in Spanish. */
   title: string;
   year: number | null;
-  /** The cinema's own page for the film, only if it is https. */
+  /** The cinema's own page for the film, only if it is on the site of its chain. */
   link: string | null;
 }
 
@@ -26,10 +26,12 @@ export function nameOf(x: unknown): string | null {
   return t !== '' && t.length <= LONGEST_NAME ? t : null;
 }
 
-export function httpsLink(x: unknown): string | null {
+/** The link, only if it is https and to one of `hosts`. */
+export function linkTo(hosts: readonly string[], x: unknown): string | null {
   if (typeof x !== 'string' || x.length > 500) return null;
   try {
-    return new URL(x).protocol === 'https:' ? x : null;
+    const { protocol, host } = new URL(x);
+    return protocol === 'https:' && hosts.includes(host) ? x : null;
   } catch {
     return null;
   }

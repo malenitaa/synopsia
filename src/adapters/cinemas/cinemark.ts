@@ -1,14 +1,6 @@
 // Cinemark Hoyts: the API its own site calls for its cinemas, films and sessions (ADR-0023).
 // One request for the cinemas, one for the films and one per cinema of Buenos Aires.
-import {
-  type ChainScreening,
-  DAY,
-  httpsLink,
-  nameOf,
-  TIME,
-  titleAndYear,
-  yearOf,
-} from './screening.ts';
+import { type ChainScreening, DAY, nameOf, TIME, titleAndYear, yearOf } from './screening.ts';
 
 export const CINEMARK_API = 'https://bff.cinemark.com.ar/api/cinema';
 /** The API answers for the country in this header. */
@@ -62,7 +54,7 @@ export function cinemarkMovies(source: unknown): Map<string, CinemarkMovie> | nu
     const film = titleAndYear(m.title, yearOf(m.openingDate));
     if (!film || typeof m.corporateId !== 'string') continue;
     const slug = typeof m.slug === 'string' && /^[a-z0-9-]{1,200}$/.test(m.slug) ? m.slug : null;
-    movies.set(m.corporateId, { ...film, link: slug ? httpsLink(FILM_PAGE + slug) : null });
+    movies.set(m.corporateId, { ...film, link: slug ? FILM_PAGE + slug : null });
   }
   return movies;
 }
