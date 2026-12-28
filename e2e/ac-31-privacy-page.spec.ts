@@ -44,4 +44,20 @@ test.describe('AC-31 · privacy page', () => {
       await expect(page.getByTestId('privacy')).not.toContainText('Sitedigo');
     });
   }
+
+  for (const [path, heading, cinemas] of [
+    ['/privacy', 'Links that leave the site', 'the site of a cinema'],
+    ['/es/privacy', 'Los links que salen del sitio', 'el sitio de un cine'],
+  ] as const) {
+    test(`given ${path}, when it says which links leave the site, then it names Dónde ver and the cinemas and what goes with them`, async ({
+      page,
+    }) => {
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await expect(page.getByRole('heading', { name: heading })).toBeVisible();
+      const links = page.getByTestId('links-out');
+      await expect(links).toContainText('Dónde ver');
+      await expect(links).toContainText('TMDB');
+      await expect(links).toContainText(cinemas);
+    });
+  }
 });

@@ -55,7 +55,7 @@ test.describe('AC-52 · language, for a browser in Spanish', () => {
     await expect(page).toHaveURL(/\/es\/compare$/);
     await page.waitForLoadState('networkidle');
     await page.locator('input[accept^=".zip"]').first().setInputFiles(zip());
-    await expect(page.getByTestId('mine-ready')).toContainText('Tu export ya está');
+    await expect(page.getByTestId('mine-ready')).toContainText('Tu historial ya está');
     await page.locator('input[accept^=".zip"]').first().setInputFiles(zip());
     await expect(page.getByTestId('theirs-ready')).toBeVisible();
 
@@ -67,6 +67,10 @@ test.describe('AC-52 · language, for a browser in Spanish', () => {
       await expect(page.getByRole('heading', { name: english, exact: true })).toHaveCount(0);
     }
     await expect(page.getByRole('heading', { name: 'En qué coinciden' })).toBeVisible();
+    // Both rated it four and a half: the table writes it with the comma of the rest of the page.
+    await expect(
+      page.getByTestId('agree').getByRole('row').filter({ hasText: 'El faro del sur' }),
+    ).toHaveText(/4,5\s*4,5/);
   });
 
   test('given a link with a code, when a browser in Spanish opens it, then the code arrives with it', async ({

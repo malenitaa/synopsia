@@ -1,13 +1,13 @@
 # synopsia
 
 **Film tools built on your Letterboxd or IMDb export: what to watch from your watchlist, how
-compatible you are with another person, and what to watch as a group; soon, from the Buenos
-Aires showtimes.**
+compatible you are with another person, what to watch as a group, and what is on this week in
+Buenos Aires cinemas.**
 
 > Status: **work in progress**. It reads a Letterboxd or IMDb export, rolls the dice on your
-> watchlist, compares two people with an interval, recommends films, finds similar films and
-> builds a profile code. Showtimes and people with your taste are still to come:
-> [CHANGELOG.md](CHANGELOG.md) lists what exists. The roadmap is in
+> watchlist, compares two people with an interval, recommends films, finds similar films, builds
+> a profile code and shows the Buenos Aires showtimes. [CHANGELOG.md](CHANGELOG.md) lists what
+> exists. The roadmap is in
 > [Issues](https://github.com/malenitaa/synopsia/issues). synopsia is not affiliated with
 > Letterboxd.
 
@@ -54,10 +54,11 @@ is in [docs/methodology.md](docs/methodology.md).
 - **The showtimes:** a scheduled job gathers what the cinemas publish a few times a day and
   writes one file. The server reads that file and sends nothing about you. The order by your
   taste is worked out in your browser. See [ADR-0023](docs/adr/0023-our-own-showtimes.md).
-- **The share link:** it carries the result, not your history.
 - **Your profile code:** it carries what you choose, only your watchlist or your history with
   ratings. It does not go through the server, as text, as a file or as a link (the code rides
   after the `#`). Whoever receives it sees what it carries.
+- **Links to other sites,** only if you press them: Dónde ver, with the TMDB id of the film, the
+  cinemas' own pages and Letterboxd's export page. Nothing about you or your history goes with them.
 - **Cookies:** none.
 
 ## Run and test

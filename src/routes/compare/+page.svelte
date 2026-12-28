@@ -387,21 +387,21 @@
     <h2>{i18n.t.compare.whatYouWatched}</h2>
     <dl>
       <dt>{i18n.t.compare.onlyYou}</dt>
-      <dd>{c.onlyA}</dd>
+      <dd>{i18n.t.numbers.count(c.onlyA)}</dd>
       <dt>{i18n.t.compare.both}</dt>
-      <dd>{c.both}</dd>
+      <dd>{i18n.t.numbers.count(c.both)}</dd>
       <dt>{i18n.t.compare.onlyOther}</dt>
-      <dd>{c.onlyB}</dd>
+      <dd>{i18n.t.numbers.count(c.onlyB)}</dd>
     </dl>
 
     <h2>{i18n.t.compare.ofRatedByBoth(c.ratedByBoth)}</h2>
     <dl>
       <dt>{i18n.t.compare.youHigher}</dt>
-      <dd>{c.aHigher}</dd>
+      <dd>{i18n.t.numbers.count(c.aHigher)}</dd>
       <dt>{i18n.t.compare.same}</dt>
-      <dd>{c.equal}</dd>
+      <dd>{i18n.t.numbers.count(c.equal)}</dd>
       <dt>{i18n.t.compare.otherHigher}</dt>
-      <dd>{c.bHigher}</dd>
+      <dd>{i18n.t.numbers.count(c.bHigher)}</dd>
     </dl>
     <p>{i18n.t.compare.countsNote}</p>
   </section>
@@ -422,7 +422,7 @@
         </thead>
         <tbody>
           {#each comparison.agree as p (name(p.film))}
-            <tr><td translate="no">{name(p.film)}</td><td>{p.a}</td><td>{p.b}</td></tr>
+            <tr><td translate="no">{name(p.film)}</td><td>{i18n.t.numbers.stars(p.a)}</td><td>{i18n.t.numbers.stars(p.b)}</td></tr>
           {/each}
         </tbody>
       </table>
@@ -445,7 +445,7 @@
         </thead>
         <tbody>
           {#each comparison.clash as p (name(p.film))}
-            <tr><td translate="no">{name(p.film)}</td><td>{p.a}</td><td>{p.b}</td></tr>
+            <tr><td translate="no">{name(p.film)}</td><td>{i18n.t.numbers.stars(p.a)}</td><td>{i18n.t.numbers.stars(p.b)}</td></tr>
           {/each}
         </tbody>
       </table>

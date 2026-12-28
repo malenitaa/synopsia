@@ -29,6 +29,25 @@ const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 // A w342 poster or a face is tens of kilobytes; anything near this is not one.
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
+/** The body, or null as soon as it passes `max` bytes: not every answer says its size. */
+async function bytesUpTo(response: Response, max: number): Promise<Uint8Array<ArrayBuffer> | null> {
+  const reader = response.body?.getReader();
+  if (!reader) return new Uint8Array();
+  const chunks: Uint8Array<ArrayBuffer>[] = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return new Uint8Array(await new Blob(chunks).arrayBuffer());
+}
+
 /** Without a key there are no posters nor synopses, and nothing is asked of TMDB. */
 export function tmdbPosters(token: string | undefined, send: typeof fetch = fetch) {
   // What TMDB answered for each film: where its poster is and its synopsis. Kept while the
@@ -87,9 +106,8 @@ export function tmdbPosters(token: string | undefined, send: typeof fetch = fetc
     // Only raster images are passed on: an SVG served from our origin could carry script.
     if (!response.ok || !IMAGE_TYPES.has(type)) return none;
     if (Number(response.headers.get('content-length') ?? 0) > MAX_IMAGE_BYTES) return none;
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    if (bytes.length > MAX_IMAGE_BYTES) return none;
-    return { ok: true, value: { bytes, type } };
+    const bytes = await bytesUpTo(response, MAX_IMAGE_BYTES);
+    return bytes ? { ok: true, value: { bytes, type } } : none;
   }
 
   return {

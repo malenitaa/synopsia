@@ -10,15 +10,16 @@ const HOW_TO_EXPORT_IMDB =
 const HOW_TO_GET_A_CODE =
   'Hay que armarlo de nuevo: pedile a la otra persona que lo vuelva a generar desde synopsia y te lo mande entero.';
 
-const films = (n: number) => `${n} ${n === 1 ? 'película' : 'películas'}`;
 const decimal = (value: number, digits?: number) =>
   (digits === undefined ? String(value) : value.toFixed(digits)).replace('.', ',');
 // One decimal, and none when it is whole: 4,2 and 5.
 const stars = (value: number) => decimal(Math.round(value * 10) / 10);
 // 3.865: a dot every three digits.
 const thousands = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-// "y" turns into "e" before a name that starts with the sound of i.
-const and = (name: string) => (/^(i|hi)(?!e)/i.test(name) ? 'e' : 'y');
+const films = (n: number) => `${thousands(n)} ${n === 1 ? 'película' : 'películas'}`;
+const watched = (n: number) => `${thousands(n)} ${n === 1 ? 'vista' : 'vistas'}`;
+// "y" turns into "e" before a name that starts with the sound of i: Isabel, Íñigo, Hilda, Yvonne.
+const and = (name: string) => (/^(h?[ií](?!e)|y(?![aeiouáéíóú]))/i.test(name) ? 'e' : 'y');
 const joined = (names: string[]) => {
   const last = names.at(-1) ?? '';
   return names.length < 2 ? last : `${names.slice(0, -1).join(', ')} ${and(last)} ${last}`;
@@ -27,9 +28,10 @@ const percent = (share: number) => `${Math.round(100 * share)}%`;
 // Shares of people can be small: below 1% they keep one decimal, and nothing reads as 0%.
 const fine = (share: number) =>
   share >= 0.01 ? percent(share) : `${decimal(Math.max(0.1, Math.round(1000 * share) / 10), 1)}%`;
-const ratings = (n: number) => `${n} ${n === 1 ? 'puntaje' : 'puntajes'}`;
+const ratings = (n: number) => `${thousands(n)} ${n === 1 ? 'puntaje' : 'puntajes'}`;
 
 export const es: Messages = {
+  numbers: { count: thousands, stars },
   nav: {
     label: 'Herramientas',
     import: 'Traer mi export',
@@ -44,7 +46,7 @@ export const es: Messages = {
   home: {
     pageTitle: 'synopsia · Herramientas de cine con tu propio export',
     metaDescription:
-      'Compará tu gusto de cine con el de alguien, recibí recomendaciones y elegí qué ver, con tu propio export de Letterboxd o IMDb. Sin cuenta y sin subir nada.',
+      'Compará tu gusto de cine con el de alguien, recibí recomendaciones y elegí qué ver, con tu export de Letterboxd o IMDb. Sin cuenta, y el archivo no se sube.',
     ticket: {
       stackLabel: 'Una entrada por herramienta',
       club: 'Cineclub',
@@ -177,12 +179,12 @@ export const es: Messages = {
     inBrowserHeading: 'Lo que queda en tu navegador',
     inBrowser: [
       'Tu export se lee en tu navegador. El archivo no se sube nunca.',
-      'Tus puntajes, likes, revisiones y fechas del diario nunca salen de tu navegador. La compatibilidad, las recomendaciones y cada comparación se calculan ahí.',
+      'Tus puntajes, tus likes, las veces que volviste a ver una película y las fechas del diario nunca salen de tu navegador. La compatibilidad, las recomendaciones y cada comparación se calculan ahí.',
       'Tu historial vive en la memoria de la pestaña. Si la recargás o la cerrás, se va.',
     ],
     toServerHeading: 'Lo que llega a nuestro servidor',
     toServer: [
-      'Los títulos y años de tus películas, para encontrarlas en el catálogo de películas, y de un export de IMDb el id que IMDb le da a cada una. Nada más va con ellos: un pedido que lleva un puntaje o un nombre de usuario se rechaza.',
+      'Los títulos y años de tus películas, y de las que trae un export o un código que abrís para comparar o para elegir en grupo, para encontrarlas en el catálogo de películas, y de un export de IMDb el id que IMDb le da a cada una. Nada más va con ellos: un pedido que lleva un puntaje o un nombre de usuario se rechaza.',
       'El id de catálogo de la película que elegís en Películas parecidas, el de la que elige el dado y los de las tres opciones de un grupo, para mostrar sus directores, su póster y su sinopsis, y los de las pocas películas que una comparación muestra con póster. Nuestro servidor le pide el póster a TMDB; tu navegador nunca.',
       'Cuando comparás, los ids de Wikidata de los directores y el elenco que se muestran, para traer sus nombres. Salen de las películas que ya se buscaron en el catálogo, y ningún puntaje va con ellos.',
       'Los datos de referencia son los mismos para cualquiera que entra: el pedido que los trae no lleva nada sobre vos.',
@@ -196,6 +198,9 @@ export const es: Messages = {
     ],
     codeHeading: 'Códigos de perfil',
     code: 'Un código de perfil lleva tu watchlist, o tu historial con puntajes si así lo elegís, adentro del código mismo. Ves qué lleva antes de compartirlo, y quien lo recibe puede leerlo. Nunca pasa por nuestro servidor.',
+    linksHeading: 'Los links que salen del sitio',
+    links:
+      'Algunos links abren otro sitio, y solo si los apretás. Dónde verla, en Películas parecidas, abre Dónde ver con el id que TMDB le da a esa película. En la cartelera, los links abren el sitio de un cine, en la página de la película que elegiste o en la de inicio. En Traer mi export, uno abre la página de export de Letterboxd. Con ellos no va nada sobre vos ni sobre tu historial, aunque el sitio que abrís ve la dirección de tu conexión, como con cualquier link.',
     hostHeading: 'El alojamiento',
     host: 'El sitio está alojado en Vercel. Como cualquier servicio de alojamiento web, procesa datos técnicos de cada pedido, como la dirección IP y la dirección de la página pedida, para entregar la página.',
     dataHeading: 'De dónde salen los datos de referencia',
@@ -216,7 +221,7 @@ export const es: Messages = {
     watched: 'Vistas',
     rated: 'Puntuadas',
     liked: 'Con like',
-    rewatches: 'Revisiones',
+    rewatches: 'Vistas de nuevo',
     inWatchlist: 'En tu watchlist',
     errors: {
       unreadableFile: (file: string) =>
@@ -248,7 +253,10 @@ export const es: Messages = {
       'Tirá el dado sobre tu watchlist de Letterboxd: una película al azar para ver esta noche, para cuando no te decidís.',
     heading: 'Tirar el dado',
     needExport: 'Para elegir de tu watchlist, primero traé tu export de Letterboxd.',
-    intro: (films: number) => `Una película al azar entre las ${films} de tu watchlist.`,
+    intro: (n: number) =>
+      n === 1
+        ? 'La única película de tu watchlist.'
+        : `Una película al azar entre las ${thousands(n)} de tu watchlist.`,
     roll: 'Tirar el dado',
     rollAgain: 'Tirar de nuevo',
     tonight: 'Esta noche',
@@ -263,7 +271,7 @@ export const es: Messages = {
       'Encontrá películas parecidas a una que amás: las que puntúa igual la gente que la puntuó, con lo que tienen en común.',
     heading: 'Películas parecidas',
     intro: (outOf: number) =>
-      `Elegí una película que amás, entre las ${outOf} más puntuadas de la población de referencia: estas son las que la gente que la puntuó puntúa igual, y lo que tienen en común.`,
+      `Elegí una película que amás, entre las ${thousands(outOf)} más puntuadas de la población de referencia: estas son las que la gente que la puntuó puntúa igual, y lo que tienen en común.`,
     search: 'Título de la película',
     noMatch: 'Ninguna de esas películas tiene ese título.',
     similarTo: 'Parecidas a',
@@ -295,7 +303,7 @@ export const es: Messages = {
     heading: 'Qué ver después',
     needExport: 'Para recibir recomendaciones, primero traé tu export de Letterboxd.',
     intro: (outOf: number) =>
-      `Películas que no viste, entre las ${outOf} más puntuadas de la población de referencia: las que tu perfil de gusto predice que más te van a gustar.`,
+      `Películas que no viste, entre las ${thousands(outOf)} más puntuadas de la población de referencia: las que tu perfil de gusto predice que más te van a gustar.`,
     range:
       'Cada rango es donde caerían 9 de cada 10 de tus puntajes para esa película: una sola película es difícil de predecir.',
     predicted: (estimate: number, low: number, high: number) =>
@@ -376,8 +384,8 @@ export const es: Messages = {
       'Necesitás tu export y el de la otra persona, o el código de perfil que te mande. Se leen acá y no se suben a ningún lado.',
     you: 'Vos',
     other: 'La otra persona',
-    yoursReady: (watched: number) => `Tu export ya está: ${watched} vistas.`,
-    theirsReady: (watched: number) => `Su historial ya está: ${watched} vistas.`,
+    yoursReady: (n: number) => `Tu historial ya está: ${watched(n)}.`,
+    theirsReady: (n: number) => `Su historial ya está: ${watched(n)}.`,
     orYourUsername: 'O tu nombre de usuario de Letterboxd. synopsia lee tu perfil público por vos.',
     yourUsernameLabel: 'Tu nombre de usuario de Letterboxd',
     readYourUsername: 'Leer mi perfil',
@@ -401,7 +409,10 @@ export const es: Messages = {
     onlyYou: 'Solo vos',
     both: 'Las dos personas',
     onlyOther: 'Solo la otra persona',
-    ofRatedByBoth: (films: number) => `De las ${films} que puntuaron las dos personas`,
+    ofRatedByBoth: (n: number) =>
+      n === 1
+        ? 'De la única película que puntuaron las dos personas'
+        : `De las ${thousands(n)} que puntuaron las dos personas`,
     compatibilityHeading: 'Su compatibilidad',
     compatibilityValue: (estimate: number) => percent(estimate),
     compatibilityInterval: (low: number, high: number) =>
@@ -460,7 +471,7 @@ export const es: Messages = {
       directors: 'Dirección',
       cast: 'Elenco',
       films: (a: number, b: number) =>
-        `${a} de tus películas y ${b} de las suyas, cada una puntuada por encima del propio promedio.`,
+        `${thousands(a)} de tus películas y ${thousands(b)} de las suyas, cada una puntuada por encima del propio promedio.`,
       share: (share: number, low: number, high: number) =>
         fine(low) === fine(high)
           ? `El ${fine(share)} de la gente tiene tres o más de sus películas puntuadas así de alto.`
@@ -486,7 +497,7 @@ export const es: Messages = {
       them: 'La otra persona',
       director: 'Dirección',
       actor: 'Actor o actriz',
-      favoriteFilms: (films: number) => `${films} películas`,
+      favoriteFilms: (n: number) => films(n),
       noFavorite: 'Nadie con tres o más todavía',
     },
     bridge: {
@@ -527,7 +538,7 @@ export const es: Messages = {
   recognition: {
     looking: 'Buscando tus películas en el catálogo.',
     summary: (recognized: number, total: number) =>
-      `Reconocimos ${recognized} de tus ${films(total)}.`,
+      `Reconocimos ${thousands(recognized)} de tus ${films(total)}.`,
     ambiguous: (n: number) =>
       `${films(n)} ${n === 1 ? 'comparte' : 'comparten'} título y año con otra, así que por ahora ${n === 1 ? 'la' : 'las'} dejamos aparte.`,
     unrecognized: (n: number) => `${films(n)} que no reconocimos`,
@@ -543,14 +554,14 @@ export const es: Messages = {
     heading: 'Tu código de perfil',
     needExport: 'Para armar tu código, primero traé tu export de Letterboxd.',
     intro:
-      'Es un texto que le das a quien quieras. Se arma acá y no pasa por nuestro servidor: solo lo ve quien lo recibe.',
+      'Es un texto que le das a quien quieras. Se arma acá y no pasa por nuestro servidor. Quien lo recibe ve lo que lleva, y al abrirlo se buscan los títulos de sus películas en nuestro catálogo, nunca los puntajes.',
     whatToShare: 'Qué querés compartir',
     watchlistOnly: 'Solo mi watchlist, para elegir qué ver en grupo',
     withHistory: 'Mi historial con puntajes, para que comparen su gusto con el mío',
     watchlistOnlyContents: (inWatchlist: number) =>
       `Este código lleva tu watchlist (${films(inWatchlist)}). No lleva tus puntajes ni lo que viste.`,
     historyContents: (inWatchlist: number, watched: number, rated: number) =>
-      `Este código lleva tu watchlist (${films(inWatchlist)}) y lo que viste (${films(watched)}), con ${ratings(rated)}, tus likes y tus revisiones. Quien lo recibe ve todos tus puntajes.`,
+      `Este código lleva tu watchlist (${films(inWatchlist)}) y lo que viste (${films(watched)}), con ${ratings(rated)}, tus likes y las veces que volviste a ver una película. Quien lo recibe ve todos tus puntajes.`,
     linkIntro:
       'La forma más fácil de mandarlo es como link: quien lo abre cae en la comparación con tu código ya cargado. El código viaja después del # del link, la parte que un navegador nunca le manda a un servidor.',
     watchlistIntro: 'Mandá el código o su archivo: quien lo recibe lo suma en Elegir en grupo.',

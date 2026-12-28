@@ -9,9 +9,10 @@ const ID = /^Q\d+$/;
 const isObject = (x: unknown): x is Record<string, unknown> =>
   typeof x === 'object' && x !== null && !Array.isArray(x);
 
-/** The ids asked for, or null if the request is not what it should be. */
+/** The ids asked for, or null when the request is not exactly those ids. */
 export function readLabelsRequest(body: unknown): string[] | null {
-  if (!isObject(body) || !Array.isArray(body.ids) || body.ids.length > MAX_IDS) return null;
+  if (!isObject(body) || Object.keys(body).length !== 1) return null;
+  if (!Array.isArray(body.ids) || body.ids.length > MAX_IDS) return null;
   return body.ids.every((id) => typeof id === 'string' && ID.test(id)) ? body.ids : null;
 }
 
