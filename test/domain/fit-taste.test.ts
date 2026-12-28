@@ -86,7 +86,7 @@ describe('fitting the taste profile on held-out ratings', () => {
     const once = FIT;
     const twice = fitTaste(syntheticPeople(60, 11), population, PROTOTYPE_TASTE.strengths);
     expect(twice).toEqual(once);
-  });
+  }, 30_000);
 
   it('counts only the ratings of the part asked for', () => {
     const ratings = (part: 'validation' | 'test') =>

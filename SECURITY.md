@@ -32,6 +32,9 @@ The table fills in as the privacy tests pass.
 | Inside a chosen or dropped folder only the files of the export are read, and no file past 50 MB is read                                            | `src/ui/brought-files.ts`                                        | `test/worst-case/brought-files.test.ts`                                                  |
 | The privacy page says what is processed, where, and what is never stored                                                                           | `src/routes/privacy/`                                            | `e2e/ac-31-privacy-page.spec.ts`                                                         |
 
+One answer has no content security policy: the 403 to a form sent from another site. SvelteKit
+gives it before our code runs. It is one short sentence, with nothing about anyone.
+
 ## What it never does
 
 - **Upload your export.** It is read in the browser.
