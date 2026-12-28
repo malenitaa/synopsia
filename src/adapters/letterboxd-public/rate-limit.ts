@@ -43,3 +43,17 @@ export function rateLimit(max: number, windowMs: number, now: () => number = Dat
     return entry.count <= max;
   };
 }
+
+/**
+ * The limit on Letterboxd pages: one for each caller and one for everyone together, which a
+ * scraper that changes address cannot get around. A caller past their own limit uses up nothing
+ * of the one for everyone.
+ */
+export function pageLimit(
+  { perCaller, inAll, windowMs }: { perCaller: number; inAll: number; windowMs: number },
+  now: () => number = Date.now,
+) {
+  const takeOwn = rateLimit(perCaller, windowMs, now);
+  const takeShared = rateLimit(inAll, windowMs, now);
+  return (caller: string): boolean => takeOwn(caller) && takeShared('everyone');
+}

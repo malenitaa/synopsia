@@ -162,6 +162,8 @@ compatibility.
 - A zip is refused when its files would inflate past 50 MB in all, not only one by one, and a
   folder brought to the file field reads only the files of the export, never a video or an
   installer next to them.
+- Letterboxd pages read by username have a limit for everyone together, besides the one for each
+  address, and a page over 5 MB is not read.
 - The username form cannot put a username in the address, every answer asks for HTTPS, and the
   page limit counts an IPv6 caller by its /64.
 

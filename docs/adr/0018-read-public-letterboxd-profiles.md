@@ -41,6 +41,10 @@ page keeps any one request small, within a host's time limit, and gentle on Lett
   so the endpoint cannot be used to read Letterboxd at scale through synopsia. The count lives
   in one server instance; a rate limit at the edge of the host is the one that holds across
   instances.
+- Everyone together reads at most 600 pages in ten minutes from one instance, so changing address
+  does not get around the limit. The cost is that someone who uses it all up leaves the others
+  without reading a username until the ten minutes end; exports and profile codes keep working.
+- A page over 5 MB is not read: a real one lists 72 films and is far smaller.
 - A username that is not a Letterboxd username is refused before any request, so nothing else
   can ride in the URL.
 - The server still stores and logs nothing: not the username, not the films. The only thing it

@@ -8,7 +8,7 @@ import { readJsonFile } from '#adapters/json-file.ts';
 import { answerLabels, type LabelsAnswer } from '#adapters/labels-api/answer.ts';
 import { answerFilmsPage, type FilmsPageAnswer } from '#adapters/letterboxd-public/answer.ts';
 import { fetchFilmsPage } from '#adapters/letterboxd-public/http-profile.ts';
-import { callerOf, rateLimit } from '#adapters/letterboxd-public/rate-limit.ts';
+import { callerOf, pageLimit } from '#adapters/letterboxd-public/rate-limit.ts';
 import type { ReferencePopulation } from '#adapters/movielens/population.ts';
 import {
   answerCandidatePool,
@@ -168,8 +168,9 @@ export async function answerPoster(id: string): Promise<Poster | null> {
 // body on an error carries only the kind, never the username or any title.
 //
 // One caller reads at most 100 pages in ten minutes: five profiles of the 20 pages a read is
-// capped at, which no comparison needs more of.
-const takePage = rateLimit(100, 10 * 60 * 1000);
+// capped at, which no comparison needs more of. Everyone together reads at most 600, about one a
+// second, however many addresses they come from.
+const takePage = pageLimit({ perCaller: 100, inAll: 600, windowMs: 10 * 60 * 1000 });
 
 export function answerLetterboxdFilmsPage(body: unknown, caller: string): Promise<FilmsPageAnswer> {
   return answerFilmsPage(body, () => takePage(callerOf(caller)), fetchFilmsPage);
