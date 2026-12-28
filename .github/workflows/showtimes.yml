@@ -29,7 +29,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
-      # Fails when no chain could be read, and then the last file published stays.
+      # Fails when there is no film to publish, and then the last file published stays.
       - run: npm run showtimes
         env:
           TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}

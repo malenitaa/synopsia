@@ -99,5 +99,6 @@ for (const chain of chains) {
 }
 const recognized = file.films.filter((f) => f.catalog !== null).length;
 console.log(`${file.films.length} films, ${recognized} recognized in the catalog`);
-// With no chain read there is nothing to publish: the workflow keeps the last file.
-if (file.missing.length === chains.length) process.exit(1);
+// With no films there is nothing to publish, whether no chain was read or the ones read had nothing
+// to show: the workflow keeps the last file.
+if (file.films.length === 0) process.exit(1);

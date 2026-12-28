@@ -31,19 +31,25 @@ const dataOf = (source: unknown): unknown[] | null => {
   return Array.isArray(data) ? data : null;
 };
 
+// Rows that came and could not be read, not one of them, mean that the format changed. A list
+// that came empty is a cinema with nothing on.
+const unlessAllDropped = <T>(rows: unknown[], read: T[]): T[] | null =>
+  rows.length > 0 && read.length === 0 ? null : read;
+
 // The API's own names for the city of Buenos Aires and its province; the rest is elsewhere.
 const BUENOS_AIRES = new Set(['CABA', 'Buenos Aires']);
 
 export function cinemarkTheaters(source: unknown): CinemarkTheater[] | null {
   const data = dataOf(source);
   if (!data) return null;
-  return data.flatMap((x) => {
+  const theaters = data.flatMap((x) => {
     const t = (x ?? {}) as Record<string, unknown>;
     const name = nameOf(t.name);
     const id = typeof t.id === 'number' || typeof t.id === 'string' ? String(t.id) : null;
     if (!name || !id || !/^\d+$/.test(id) || !BUENOS_AIRES.has(String(t.city))) return [];
     return [{ id, name: `Cinemark Hoyts ${name}` }];
   });
+  return unlessAllDropped(data, theaters);
 }
 
 /** The films on, by their corporate id. */
@@ -72,7 +78,7 @@ export function cinemarkScreenings(
 ): ChainScreening[] | null {
   const data = dataOf(source);
   if (!data) return null;
-  return data.flatMap((x) => {
+  const screenings = data.flatMap((x) => {
     const s = (x ?? {}) as Record<string, unknown>;
     const movie = typeof s.corporateId === 'string' ? movies.get(s.corporateId) : undefined;
     const when = typeof s.sessionDateTime === 'string' ? s.sessionDateTime : '';
@@ -81,4 +87,5 @@ export function cinemarkScreenings(
     if (!movie || !DAY.test(day) || !TIME.test(time)) return [];
     return [{ cinema: theater.name, day, time, ...movie }];
   });
+  return unlessAllDropped(data, screenings);
 }

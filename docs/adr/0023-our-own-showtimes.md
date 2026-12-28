@@ -50,8 +50,9 @@ in that order, and TMDB only with a year.
 - A scheduled workflow, not a visitor, runs `npm run showtimes` four times a day. It reads each
   chain once, a second apart, with a user agent that names synopsia and where to reach us, and
   no retry: a refusal, a challenge or anything that is not JSON leaves that chain out of the run
-  and named on the page as missing. If no chain is read, nothing is published and the last file
-  stays.
+  and named on the page as missing. A chain that answers with rows of which none can be
+  read counts as not read either. If the file comes out with no films, nothing is published and
+  the last one stays.
 - The file keeps eight days, and each film is recognized once in the job: by its Spanish title in
   `catalog/spanish-titles.json.gz`, which `npm run catalog` writes from Wikidata, and if that
   fails by the first TMDB result released within a year of it, whose TMDB id the catalog knows.
