@@ -54,8 +54,8 @@ When you give a username to compare with, the server fetches that profile's publ
 pages (film names, years and star ratings), says who it is in its user agent, does nothing to get
 around a block, and stores none of it, not even in a cache. The username goes in the body of
 the request, so it stays out of the host's logs. To keep anyone from reading Letterboxd at
-scale through synopsia, the server counts how many pages each address asks for (an IPv6 address by its /64), in
-memory, and forgets the count after ten minutes. See [ADR-0018](docs/adr/0018-read-public-letterboxd-profiles.md).
+scale through synopsia, the server counts how many pages each address asks for (an IPv6 address by its /64), and
+how many everyone asks for together, in memory, and forgets the count after ten minutes. See [ADR-0018](docs/adr/0018-read-public-letterboxd-profiles.md).
 For anyone whose profile is private, or who would rather not be read, exports and profile codes
 stay.
 

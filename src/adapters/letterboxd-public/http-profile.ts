@@ -3,10 +3,14 @@
 // fails and the person is told, rather than the request being disguised or retried behind a
 // proxy.
 import type { Result } from '#domain/history.ts';
+import { textUpTo } from '../sitedigo/read.ts';
 import { type ParsedFilmsPage, parseFilmsPage } from './parse-films.ts';
 
 export const USER_AGENT =
   'synopsia (+https://synopsia.vercel.app): reads a public Letterboxd film list when a person asks to compare with it';
+
+/** A page lists 72 films, well under a megabyte; one many times that is not a profile. */
+export const MAX_PAGE_BYTES = 5 * 1024 * 1024;
 
 /** Fetches and parses page `n` of `user`'s films, or says it is missing or cannot be reached. */
 export async function fetchFilmsPage(
@@ -26,7 +30,9 @@ export async function fetchFilmsPage(
     if (response.redirected && new URL(response.url).hostname !== 'letterboxd.com') {
       return { ok: false, error: 'unreachable' };
     }
-    return { ok: true, value: parseFilmsPage(await response.text()) };
+    const html = await textUpTo(response, MAX_PAGE_BYTES);
+    if (html === null) return { ok: false, error: 'unreachable' };
+    return { ok: true, value: parseFilmsPage(html) };
   } catch {
     return { ok: false, error: 'unreachable' };
   }

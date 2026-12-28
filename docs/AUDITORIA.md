@@ -99,8 +99,10 @@ window and close or rebase the old branches.
 **Where:** `src/adapters/letterboxd-public/rate-limit.ts` · **Status:** partly fixed
 **Fixed:** an IPv6 caller is counted by its /64; for the Node server behind a proxy,
 `.env.example` documents `ADDRESS_HEADER` and `XFF_DEPTH`. · **Test:** `test/adapters/rate-limit-caller.test.ts`
-**Open:** the count lives in one instance's memory, and there is no global cap. A limit at the
-edge of the host (the Vercel firewall's rate limiting) is the one that holds.
+Everyone together has a cap too, which changing address does not get around. · **Test:**
+`test/worst-case/letterboxd-public.test.ts`
+**Open:** both counts live in one instance's memory. A limit at the edge of the host (the Vercel
+firewall's rate limiting) is the one that holds across instances.
 
 ### [L1] The TMDB image proxy passed on any `image/*`, with no size limit
 

@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { answerFilmsPage } from '#adapters/letterboxd-public/answer.ts';
-import { fetchFilmsPage } from '#adapters/letterboxd-public/http-profile.ts';
+import { fetchFilmsPage, MAX_PAGE_BYTES } from '#adapters/letterboxd-public/http-profile.ts';
 import { parseFilmsPage } from '#adapters/letterboxd-public/parse-films.ts';
 import { readPageResponse } from '#adapters/letterboxd-public/protocol.ts';
-import { rateLimit } from '#adapters/letterboxd-public/rate-limit.ts';
+import { pageLimit, rateLimit } from '#adapters/letterboxd-public/rate-limit.ts';
 import { MAX_PAGES, readLetterboxdProfile } from '#adapters/letterboxd-public/read-profile.ts';
 
 const film = (name: string, rated: number | null) =>
@@ -113,6 +113,23 @@ describe('worst case · reading a Letterboxd page from outside', () => {
     expect(init?.signal).toBeDefined();
   });
 
+  it('given a page past the size cap, when it is fetched, then it is refused without being read whole', async () => {
+    const chunk = new Uint8Array(1024 * 1024).fill(32);
+    const whole = 50;
+    let sent = 0;
+    const body = new ReadableStream<Uint8Array>({
+      pull(controller) {
+        if (sent === whole) return controller.close();
+        sent += 1;
+        controller.enqueue(chunk);
+      },
+    });
+    const r = await fetchFilmsPage('someone', 1, async () => new Response(body));
+    expect(r).toEqual({ ok: false, error: 'unreachable' });
+    // One more may wait in the stream, asked for ahead of the read.
+    expect(sent * chunk.length).toBeLessThanOrEqual(MAX_PAGE_BYTES + 2 * chunk.length);
+  });
+
   // The expectation was that redirects are refused outright. Letterboxd can redirect within its
   // own site (a renamed profile, a trailing slash), so following is right; what matters is that
   // an answer from another host is not read, which the test above checks.
@@ -175,6 +192,27 @@ describe('worst case · the endpoint contract', () => {
       );
     expect(answers).toEqual([200, 200, 429, 429]);
     expect(fetchPage).toHaveBeenCalledTimes(2);
+  });
+
+  it('given a caller who changes address on every page, when they ask, then the limit for everyone cuts them', () => {
+    let t = 0;
+    const take = pageLimit({ perCaller: 2, inAll: 3, windowMs: 1000 }, () => t);
+    const asked = ['1.1.1.1', '1.1.1.2', '1.1.1.3', '1.1.1.4', '1.1.1.5'].map(take);
+    expect(asked).toEqual([true, true, true, false, false]);
+    t = 1000;
+    expect(take('1.1.1.6')).toBe(true);
+  });
+
+  it('given a caller over their own limit, when they keep asking, then they use up nothing of the limit for everyone', () => {
+    const take = pageLimit({ perCaller: 1, inAll: 2, windowMs: 1000 }, () => 0);
+    expect(Array.from({ length: 5 }, () => take('1.1.1.1'))).toEqual([
+      true,
+      false,
+      false,
+      false,
+      false,
+    ]);
+    expect(take('1.1.1.2')).toBe(true);
   });
 
   it('given the clock goes back, when a caller asks, then the limit still holds', () => {
