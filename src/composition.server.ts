@@ -181,32 +181,49 @@ export function answerLetterboxdFilmsPage(body: unknown, caller: string): Promis
 }
 
 // The Buenos Aires showtimes (ADR-0021, ADR-0023), read and kept for half an hour: the
-// file changes a few times a day, and one read serves every visitor in that time. A failed read
-// is not kept, so the next visitor tries again; there is no retry within a request.
+// file changes a few times a day, and one read serves every visitor in that time. After a failed
+// read the source is left alone for five minutes, however many visitors come; there is no retry
+// within a request. Meanwhile the last file read is still shown, since it says when it was updated.
 const SHOWTIMES_FOR = 30 * 60 * 1000;
-let showtimes: { at: number; source: Promise<unknown | null> } | undefined;
+const FAILED_READ_FOR = 5 * 60 * 1000;
+type KeptRead = { until: number; source: Promise<unknown | null> };
+let showtimes: KeptRead | undefined;
 
-function showtimesSource(now: number): Promise<unknown | null> {
+/** The billboard in either of the two files, told apart by their shape; null when it is neither. */
+const billboardIn = (source: unknown, index: CatalogIndex | null, today: string) =>
+  ownBillboardFrom(source, index, today) ?? billboardFrom(source, index, today);
+
+/** The source's file, or null when it could not be read or is not the showtimes. */
+async function readShowtimes(today: string): Promise<unknown | null> {
+  const source = OWN_SHOWTIMES
+    ? await fetchSitedigo(fetch, OWN_SHOWTIMES_URL, OWN_SHOWTIMES_HOSTS)
+    : await fetchSitedigo();
+  return billboardIn(source, null, today) ? source : null;
+}
+
+function showtimesSource(now: Date): Promise<unknown | null> {
   if (SHOWTIMES_FILE) return loadJson<unknown>(SHOWTIMES_FILE, '');
-  if (!showtimes || now - showtimes.at > SHOWTIMES_FOR) {
-    const source = OWN_SHOWTIMES
-      ? fetchSitedigo(fetch, OWN_SHOWTIMES_URL, OWN_SHOWTIMES_HOSTS)
-      : fetchSitedigo();
-    showtimes = { at: now, source };
-    source.then((s) => {
-      if (s === null && showtimes?.source === source) showtimes = undefined;
-    });
+  const at = now.getTime();
+  if (!showtimes || at > showtimes.until) {
+    const before = showtimes?.source ?? null;
+    const kept: KeptRead = {
+      until: at + SHOWTIMES_FOR,
+      source: readShowtimes(dayInBuenosAires(now)).then((source) => {
+        if (source !== null) return source;
+        kept.until = at + FAILED_READ_FOR;
+        return before;
+      }),
+    };
+    showtimes = kept;
   }
   return showtimes.source;
 }
 
 export async function answerShowtimesOfTheWeek(now = new Date()): Promise<ShowtimesAnswer> {
-  const [source, index] = await Promise.all([showtimesSource(now.getTime()), catalogIndex()]);
+  const [source, index] = await Promise.all([showtimesSource(now), catalogIndex()]);
   // A file on disk is a snapshot: its own date is its today, so the tests do not age.
   const updated = (source as { updated?: unknown } | null)?.updated;
   const today =
     SHOWTIMES_FILE && typeof updated === 'string' ? updated.slice(0, 10) : dayInBuenosAires(now);
-  return answerShowtimes(
-    ownBillboardFrom(source, index, today) ?? billboardFrom(source, index, today),
-  );
+  return answerShowtimes(billboardIn(source, index, today));
 }
