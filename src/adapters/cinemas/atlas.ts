@@ -3,7 +3,7 @@
 import {
   type ChainScreening,
   DAY,
-  httpsLink,
+  linkTo,
   nameOf,
   nextDay,
   TIME,
@@ -12,6 +12,7 @@ import {
 } from './screening.ts';
 
 export const ATLAS_URL = 'https://www.atlascines.com/cines/horarios.json';
+const ATLAS_HOST = ['www.atlascines.com'];
 
 // Atlas files a screening before 06:00 under the night it belongs to; the page shows it on its
 // calendar day, like every other source.
@@ -47,7 +48,13 @@ export function atlasScreenings(source: unknown): ChainScreening[] | null {
         continue;
       }
       const day = r.hora < NIGHT_ENDS ? nextDay(r.fecha) : r.fecha;
-      screenings.push({ cinema, day, time: r.hora, ...film, link: httpsLink(r.pagina_pelicula) });
+      screenings.push({
+        cinema,
+        day,
+        time: r.hora,
+        ...film,
+        link: linkTo(ATLAS_HOST, r.pagina_pelicula),
+      });
     }
   }
   return dropped && screenings.length === 0 ? null : screenings;

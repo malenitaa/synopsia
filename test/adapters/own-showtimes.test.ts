@@ -190,6 +190,42 @@ describe('the billboard from that file', () => {
     });
   });
 
+  it('links only to the sites of the chains, and credits a chain with its own site, whatever the file says', () => {
+    const at = (time: string, link: string) => ({
+      cinema: 'Atlas Uno',
+      day: '2026-12-07',
+      time,
+      link,
+    });
+    const planted = {
+      ...file,
+      credits: [
+        { name: 'Atlas', url: 'https://evil.example/' },
+        { name: 'Another', url: 'https://evil.example/' },
+        { name: 'constructor', url: 'https://evil.example/' },
+      ],
+      films: [
+        {
+          title: 'Mar de fondo',
+          year: 2026,
+          catalog: null,
+          screenings: [
+            at('18:00', 'https://evil.example/x'),
+            at('19:00', 'https://www.atlascines.com/pelicula/mar-de-fondo'),
+            at('20:00', 'https://www.cinemark.com.ar/pelicula/mar-de-fondo'),
+          ],
+        },
+      ],
+    };
+    const billboard = ownBillboardFrom(planted, index, '2026-12-07');
+    expect(billboard?.films[0]?.screenings.map((s) => s.link)).toEqual([
+      undefined,
+      'https://www.atlascines.com/pelicula/mar-de-fondo',
+      'https://www.cinemark.com.ar/pelicula/mar-de-fondo',
+    ]);
+    expect(billboard?.credits).toEqual([{ name: 'Atlas', url: 'https://www.atlascines.com/' }]);
+  });
+
   it('finds the area of a cinema here when the file was written without it, through to the browser', () => {
     const films = [
       {

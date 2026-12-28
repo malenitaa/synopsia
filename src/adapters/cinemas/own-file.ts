@@ -17,18 +17,21 @@ import {
   ZONES,
 } from '#domain/showtimes.ts';
 import { placesOf } from './places.ts';
-import { type ChainScreening, DAY, httpsLink, nameOf, TIME } from './screening.ts';
+import { type ChainScreening, DAY, linkTo, nameOf, TIME } from './screening.ts';
 
 export const OWN_FORMAT = 'synopsia-showtimes/1';
 /** Where the scheduled workflow publishes the file: an asset of a release kept for it. */
 export const OWN_SHOWTIMES_URL =
   'https://github.com/malenitaa/synopsia/releases/download/showtimes/showtimes.json';
+/** GitHub answers with a redirect to a host of its own for the files of a release. */
+export const OWN_SHOWTIMES_HOSTS = ['github.com', 'release-assets.githubusercontent.com'];
 
 /** The home page each chain is credited with. */
 const SITES: Record<string, string> = {
   Atlas: 'https://www.atlascines.com/',
   'Cinemark Hoyts': 'https://www.cinemark.com.ar/',
 };
+const SITE_HOSTS = Object.values(SITES).map((url) => new URL(url).host);
 
 interface OwnScreening {
   cinema: string;
@@ -193,7 +196,7 @@ export function ownBillboardFrom(
       if (!cinema || typeof day !== 'string' || !DAY.test(day) || day < today || day > last)
         return [];
       if (typeof time !== 'string' || !TIME.test(time)) return [];
-      const link = httpsLink(r.link);
+      const link = linkTo(SITE_HOSTS, r.link);
       return [link ? { cinema, day, time, link } : { cinema, day, time }];
     });
     if (screenings.length === 0) continue;
@@ -218,10 +221,9 @@ export function ownBillboardFrom(
   );
 
   const credits = (Array.isArray(s.credits) ? s.credits : []).flatMap((c) => {
-    const { name, url } = (c ?? {}) as Record<string, unknown>;
-    const shown = nameOf(name);
-    const link = httpsLink(url);
-    return shown && link ? [{ name: shown, url: link }] : [];
+    const name = nameOf((c as { name?: unknown } | null)?.name);
+    const url = name && Object.hasOwn(SITES, name) ? SITES[name] : undefined;
+    return name && url ? [{ name, url }] : [];
   });
   const missing = (Array.isArray(s.missing) ? s.missing : []).flatMap((m) => {
     const shown = nameOf(m);

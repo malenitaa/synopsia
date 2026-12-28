@@ -28,13 +28,18 @@ function spanishAddress(event: Parameters<Handle>[0]['event']): string | null {
   return `${inLocale(url.pathname, 'es')}${url.search}`;
 }
 
+// What spanishAddress looks at. Both answers of an address say it, so a cache never mixes them.
+const VARY = 'accept-language, sec-fetch-dest, sec-fetch-site';
+
 // Every answer says not to guess its type, so an image that is not one is never run as a page;
-// asks the browser to come back only over HTTPS; sends no referrer to the sites it links to; and turns off what the site never uses. The
-// content security policy is set in vite.config.ts, where SvelteKit adds its nonces.
+// asks the browser to come back only over HTTPS; sends no referrer to the sites it links to; and
+// turns off what the site never uses. The content security policy of the pages is set in
+// vite.config.ts, where SvelteKit adds its nonces; what is not a page gets one that lets nothing
+// load. The files the host serves without asking us get the same from vercel.json.
 export const handle: Handle = async ({ event, resolve }) => {
   const spanish = spanishAddress(event);
   const response = spanish
-    ? new Response(null, { status: 307, headers: { location: spanish, vary: 'accept-language' } })
+    ? new Response(null, { status: 307, headers: { location: spanish } })
     : await resolve(event, {
         // The page as written says English; the Spanish one says so in its first tag.
         transformPageChunk: ({ html }) =>
@@ -44,5 +49,11 @@ export const handle: Handle = async ({ event, resolve }) => {
   response.headers.set('strict-transport-security', 'max-age=31536000');
   response.headers.set('referrer-policy', 'no-referrer');
   response.headers.set('permissions-policy', 'camera=(), microphone=(), geolocation=()');
+  const isPage = response.headers.get('content-type')?.startsWith('text/html');
+  if (!isPage && !response.headers.has('content-security-policy')) {
+    response.headers.set('content-security-policy', "default-src 'none'; frame-ancestors 'none'");
+  }
+  const { pathname } = event.url;
+  if (hasLanguages(pathname) && localeOf(pathname) === 'en') response.headers.append('vary', VARY);
   return response;
 };

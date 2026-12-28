@@ -2,7 +2,11 @@
 // Endpoints in src/routes/ ask for what they need here.
 import { existsSync, readFileSync } from 'node:fs';
 import { answerCandidates, type CandidatesAnswer } from '#adapters/catalog-api/answer.ts';
-import { OWN_SHOWTIMES_URL, ownBillboardFrom } from '#adapters/cinemas/own-file.ts';
+import {
+  OWN_SHOWTIMES_HOSTS,
+  OWN_SHOWTIMES_URL,
+  ownBillboardFrom,
+} from '#adapters/cinemas/own-file.ts';
 import { answerFilmCard, CATALOG_ID, type FilmCardAnswer } from '#adapters/film-api/answer.ts';
 import { readJsonFile } from '#adapters/json-file.ts';
 import { answerLabels, type LabelsAnswer } from '#adapters/labels-api/answer.ts';
@@ -185,7 +189,9 @@ let showtimes: { at: number; source: Promise<unknown | null> } | undefined;
 function showtimesSource(now: number): Promise<unknown | null> {
   if (SHOWTIMES_FILE) return loadJson<unknown>(SHOWTIMES_FILE, '');
   if (!showtimes || now - showtimes.at > SHOWTIMES_FOR) {
-    const source = OWN_SHOWTIMES ? fetchSitedigo(fetch, OWN_SHOWTIMES_URL) : fetchSitedigo();
+    const source = OWN_SHOWTIMES
+      ? fetchSitedigo(fetch, OWN_SHOWTIMES_URL, OWN_SHOWTIMES_HOSTS)
+      : fetchSitedigo();
     showtimes = { at: now, source };
     source.then((s) => {
       if (s === null && showtimes?.source === source) showtimes = undefined;

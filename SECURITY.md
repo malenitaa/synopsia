@@ -25,9 +25,9 @@ The table fills in as the privacy tests pass.
 | The similar films lookup accepts the catalog id of one film and nothing else                                                                       | `src/adapters/similar-api/answer.ts`                             | `test/adapters/similar-api.test.ts`                                                      |
 | A Letterboxd username travels in the body of the request, never in the address, and accepts one username and one page and nothing else             | `src/adapters/letterboxd-public/protocol.ts`                     | `test/adapters/letterboxd-public.test.ts`, `e2e/compare-username-without-script.spec.ts` |
 | One caller reads at most a set number of Letterboxd pages in a window, and is forgotten when it ends; an IPv6 caller is counted by its /64         | `src/adapters/letterboxd-public/rate-limit.ts`                   | `test/adapters/letterboxd-public.test.ts`, `test/adapters/rate-limit-caller.test.ts`     |
-| Every answer carries a content security policy and headers that keep it to its own origin, out of frames and on HTTPS                              | `vite.config.ts`, `src/hooks.server.ts`                          | `test/adapters/security-headers.test.ts`, `e2e/security-headers.spec.ts`                 |
+| Every page carries a content security policy that keeps it to its own origin and out of frames; what is not a page has one that loads nothing      | `vite.config.ts`, `src/hooks.server.ts`, `vercel.json`           | `test/adapters/security-headers.test.ts`, `e2e/security-headers.spec.ts`                 |
 | Only JPEG, PNG and WebP images are passed on from TMDB, up to 5 MB, and a request to TMDB gives up after 8 seconds                                 | `src/adapters/tmdb/poster.ts`                                    | `test/worst-case/api-contracts.test.ts`                                                  |
-| A Letterboxd page read from any host other than `letterboxd.com`, after a redirect, is not read as a profile                                       | `src/adapters/letterboxd-public/http-profile.ts`                 | `test/worst-case/letterboxd-public.test.ts`                                              |
+| A redirect of Letterboxd, TMDB or the showtimes source to a host that is not theirs is not followed, so that host receives no request              | `src/adapters/follow.ts`                                         | `test/adapters/follow.test.ts`                                                           |
 | A zip only inflates the files of an export the history is read from, and one that would inflate past 50 MB in all is refused                       | `src/adapters/letterboxd-export/read-export.ts`                  | `test/worst-case/letterboxd-export.test.ts`                                              |
 | Inside a chosen or dropped folder only the files of the export are read, and no file past 50 MB is read                                            | `src/ui/brought-files.ts`                                        | `test/worst-case/brought-files.test.ts`                                                  |
 | The privacy page says what is processed, where, and what is never stored                                                                           | `src/routes/privacy/`                                            | `e2e/ac-31-privacy-page.spec.ts`                                                         |
@@ -76,7 +76,7 @@ request per page, a second apart, with a user agent that names synopsia and how 
 no retry. A chain that answers with a block or a challenge is left out, not worked around. The
 job looks up in TMDB, by title and year, the films the catalog does not find, and keeps only the
 TMDB id. It publishes one file, which the server reads like Sitedigo's and checks row by row; a
-link to a cinema's page is kept only if it is https. See
+link to a cinema's page is kept only if it is to the site of one of the chains. See
 [ADR-0023](docs/adr/0023-our-own-showtimes.md).
 
 ## What checks that the site is up

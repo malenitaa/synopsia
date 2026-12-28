@@ -108,6 +108,26 @@ describe('Atlas', () => {
     ]);
   });
 
+  it('gives no link when it is not to the site of Atlas', () => {
+    const [complex] = atlas.complejos;
+    const [row] = complex?.funciones ?? [];
+    for (const link of [
+      'https://evil.example/x',
+      'https://www.atlascines.com.evil.example/x',
+      'https://www.atlascines.com@evil.example/x',
+      'https://www.cinemark.com.ar/pelicula/mar-de-fondo',
+      'http://www.atlascines.com/pelicula/mar-de-fondo',
+    ]) {
+      const source = {
+        complejos: [{ ...complex, funciones: [{ ...row, pagina_pelicula: link }] }],
+      };
+      expect(
+        atlasScreenings(source)?.map((s) => s.link),
+        link,
+      ).toEqual([null]);
+    }
+  });
+
   it('is null for something that is not the Atlas file', () => {
     expect(atlasScreenings({ complejos: 'no' })).toBeNull();
     expect(atlasScreenings(null)).toBeNull();

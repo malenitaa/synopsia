@@ -2,6 +2,7 @@
 // TMDB data. The key stays on the server, and every image is passed on by our server so that
 // the person's browser never asks TMDB for anything.
 import type { Result } from '#domain/history.ts';
+import { fetchWithin } from '../follow.ts';
 
 const API = 'https://api.themoviedb.org/3/movie/';
 const PEOPLE = 'https://api.themoviedb.org/3/person/';
@@ -10,6 +11,8 @@ const IMAGES = 'https://image.tmdb.org/t/p/w342';
 // Tall enough for the big card of a director on a dense screen; the same file serves the small
 // round ones and is cached.
 const FACES = 'https://image.tmdb.org/t/p/h632';
+const API_HOST = ['api.themoviedb.org'];
+const IMAGE_HOST = ['image.tmdb.org'];
 const TMDB_ID = /^\d+$/;
 const POSTER_PATH = /^\/[\w-]+\.(jpg|jpeg|png|webp)$/;
 // Long enough for any synopsis TMDB writes; anything longer is not what we asked for.
@@ -57,10 +60,15 @@ export function tmdbPosters(token: string | undefined, send: typeof fetch = fetc
   async function detailsOf(tmdbId: string): Promise<Details> {
     const known = details.get(tmdbId);
     if (known) return known;
-    const response = await send(API + tmdbId, {
-      headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
-      signal: AbortSignal.timeout(TIMEOUT),
-    });
+    const response = await fetchWithin(
+      API_HOST,
+      API + tmdbId,
+      {
+        headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
+        signal: AbortSignal.timeout(TIMEOUT),
+      },
+      send,
+    );
     if (!response.ok) return nothing;
     const body: unknown = await response.json();
     const field = (name: string): unknown =>
@@ -85,10 +93,15 @@ export function tmdbPosters(token: string | undefined, send: typeof fetch = fetc
 
   async function faceOf(tmdbPersonId: string): Promise<string | null> {
     if (faces.has(tmdbPersonId)) return faces.get(tmdbPersonId) ?? null;
-    const response = await send(PEOPLE + tmdbPersonId, {
-      headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
-      signal: AbortSignal.timeout(TIMEOUT),
-    });
+    const response = await fetchWithin(
+      API_HOST,
+      PEOPLE + tmdbPersonId,
+      {
+        headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
+        signal: AbortSignal.timeout(TIMEOUT),
+      },
+      send,
+    );
     if (!response.ok) return null;
     const body: unknown = await response.json();
     const found =
@@ -101,7 +114,12 @@ export function tmdbPosters(token: string | undefined, send: typeof fetch = fetc
   }
 
   async function imageAt(url: string): Promise<Result<Poster, PosterError>> {
-    const response = await send(url, { signal: AbortSignal.timeout(TIMEOUT) });
+    const response = await fetchWithin(
+      IMAGE_HOST,
+      url,
+      { signal: AbortSignal.timeout(TIMEOUT) },
+      send,
+    );
     const type = (response.headers.get('content-type') ?? '').split(';')[0]?.trim() ?? '';
     // Only raster images are passed on: an SVG served from our origin could carry script.
     if (!response.ok || !IMAGE_TYPES.has(type)) return none;

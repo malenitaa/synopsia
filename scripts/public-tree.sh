@@ -6,6 +6,8 @@ ALLOWED=(
   .gitignore .gitattributes .npmrc .nvmrc .env.example
   package.json package-lock.json biome.json tsconfig.json vite.config.ts playwright.config.ts
   Dockerfile .dockerignore
+  # The headers of the files Vercel serves by itself, which never go through our server.
+  vercel.json
   '.github/*' 'scripts/*.sh' 'scripts/*.ts'
   'src/*' 'static/*' 'test/*' 'e2e/*'
   'docs/*.md' 'docs/adr/*.md'

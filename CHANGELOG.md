@@ -181,5 +181,8 @@ compatibility.
   page limit counts an IPv6 caller by its /64.
 - The request for the names of people is refused when it carries anything but their ids, and an
   image from TMDB stops being read at 5 MB also when it does not say its size.
+- A redirect of Letterboxd, TMDB or the showtimes source to another host is not followed, the
+  showtimes link only to the sites of the cinema chains, and every answer, not only the pages, says
+  what it may load and that its type is not to be guessed.
 
 [Unreleased]: https://github.com/malenitaa/synopsia/commits/main
