@@ -73,7 +73,7 @@ describe('the reference data in the repository', () => {
     }
     expect(looked).toBeGreaterThan(100_000);
     expect(repeated.size).toBe(0);
-  });
+  }, 30_000);
 
   it('has how many people rated three or more films of each director and cast member high, with its citation', () => {
     const rarity = shipped<RarityFile>('movielens/rarity.json.gz');

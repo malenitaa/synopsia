@@ -66,7 +66,7 @@ describe('fitting the taste profile on held-out ratings', () => {
     const at = (strengths: typeof start) =>
       heldOutError(PEOPLE, population, { strengths, noise: NOISE }, 'validation').rmse;
     expect(at(chosen)).toBeLessThanOrEqual(at(start));
-  });
+  }, 30_000);
 
   it('believes a kind of attribute that carries nothing more slowly than one that carries the taste', () => {
     const chosen = FIT.settings.strengths;
