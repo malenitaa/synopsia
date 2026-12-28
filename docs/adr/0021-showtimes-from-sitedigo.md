@@ -36,7 +36,9 @@ on `/showtimes`, with credit and a link to Sitedigo.**
 
 - The server reads the file at most once every half hour (`src/composition.server.ts`), and
   the host's cache keeps the answer for half an hour more: Sitedigo is read a few times an
-  hour, not once per visitor. A failed read is not kept, and it is not retried within a request.
+  hour, not once per visitor. A failed read is not retried within a request, and the server waits
+  five minutes before asking again, showing the last file it read if it has one. An answer that
+  is not the showtimes counts as a failed read.
 - The read says who it is and why in its `User-Agent`, and does nothing to get around a block:
   no proxies, no fake browser, no retries. If Sitedigo refuses, the page says the showtimes
   cannot be read right now and offers the tools that pick among single films.

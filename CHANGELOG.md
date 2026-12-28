@@ -150,6 +150,9 @@ compatibility.
   and when there are no unseen favorites or bridge films to show.
 - If a cinema chain changes the format of its listing, the showtimes name it as missing, and an
   empty listing is never published over the last good one.
+- When the showtimes cannot be read, the page shows the last ones the server still has, with the time
+  they were updated. One odd answer from their source no longer leaves the page without them for
+  half an hour.
 - Companion (2025), Red Cliff (2008), Nightmare (2000), Team Thor (2016) and The First Temptation
   of Christ (2019) are recognized again, and a rebuild of the catalog lists the films it would stop
   recognizing.
